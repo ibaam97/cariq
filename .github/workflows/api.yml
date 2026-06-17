@@ -1,0 +1,59 @@
+# CI for the CarIQ FastAPI backend — runs ruff, mypy, and pytest on every PR/push.
+
+name: API CI
+
+on:
+  push:
+    paths:
+      - 'apps/api/**'
+      - '.github/workflows/api.yml'
+  pull_request:
+    paths:
+      - 'apps/api/**'
+      - '.github/workflows/api.yml'
+
+jobs:
+  lint-and-test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Mypy type check
+        run: uv run mypy app
+
+      - name: Pytest
+        run: uv run pytest -v
+        env:
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:54322/postgres
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_ANON_KEY: placeholder
+          SUPABASE_SERVICE_KEY: placeholder
+          SUPABASE_JWT_SECRET: placeholder
+          ANTHROPIC_API_KEY: placeholder
+          OPENAI_API_KEY: placeholder
+          R2_ACCOUNT_ID: placeholder
+          R2_ACCESS_KEY: placeholder
+          R2_SECRET_KEY: placeholder
+          R2_BUCKET: cariq-media
+          GOOGLE_PLACES_KEY: placeholder
+          DVLA_API_KEY: placeholder
+          DAILY_LLM_BUDGET_PENCE: '10000'
