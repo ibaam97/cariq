@@ -1,0 +1,660 @@
+{
+  "brands": [
+    {
+      "make": "Alfa Romeo",
+      "country_of_origin": "Italy",
+      "models": [
+        {"model": "4C", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["rwd"], "production_start_year": 2013, "production_end_year": 2020},
+        {"model": "Giulia", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2015, "production_end_year": null},
+        {"model": "Giulietta", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2010, "production_end_year": 2020},
+        {"model": "MiTo", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2008, "production_end_year": 2019},
+        {"model": "Stelvio", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Tonale", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid", "phev"], "transmission_options": ["dct", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2022, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Aston Martin",
+      "country_of_origin": "United Kingdom",
+      "models": [
+        {"model": "DB11", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2016, "production_end_year": 2023},
+        {"model": "DB12", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "DBS", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2018, "production_end_year": 2023},
+        {"model": "DBX", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Rapide", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2010, "production_end_year": 2020},
+        {"model": "Vantage", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2005, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Audi",
+      "country_of_origin": "Germany",
+      "models": [
+        {"model": "A1", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "A3", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1996, "production_end_year": null},
+        {"model": "A4", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1994, "production_end_year": null},
+        {"model": "A5", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["automatic", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "A6", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1994, "production_end_year": null},
+        {"model": "A7", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "A8", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1994, "production_end_year": null},
+        {"model": "Q2", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "Q3", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2011, "production_end_year": null},
+        {"model": "Q4 e-tron", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "Q5", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "Q7", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2005, "production_end_year": null},
+        {"model": "Q8", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "R8", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2006, "production_end_year": 2023},
+        {"model": "RS3", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["awd"], "production_start_year": 2011, "production_end_year": null},
+        {"model": "RS4", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1999, "production_end_year": null},
+        {"model": "RS5", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "RS6", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "S3", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["awd"], "production_start_year": 1999, "production_end_year": null},
+        {"model": "S4", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1991, "production_end_year": null},
+        {"model": "S5", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "TT", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1998, "production_end_year": 2023},
+        {"model": "e-tron", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2018, "production_end_year": 2023},
+        {"model": "e-tron GT", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2021, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "BMW",
+      "country_of_origin": "Germany",
+      "models": [
+        {"model": "1 Series", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic", "dct"], "drivetrain_options": ["fwd", "rwd", "awd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "2 Series", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic", "dct"], "drivetrain_options": ["fwd", "rwd", "awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "3 Series", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1975, "production_end_year": null},
+        {"model": "4 Series", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "5 Series", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1972, "production_end_year": null},
+        {"model": "6 Series", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1976, "production_end_year": 2019},
+        {"model": "7 Series", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1977, "production_end_year": null},
+        {"model": "8 Series", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1989, "production_end_year": null},
+        {"model": "M2", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["rwd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "M3", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1986, "production_end_year": null},
+        {"model": "M4", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "M5", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1985, "production_end_year": null},
+        {"model": "M8", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "X1", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev", "ev"], "transmission_options": ["automatic", "dct", "single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2009, "production_end_year": null},
+        {"model": "X2", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "X3", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2003, "production_end_year": null},
+        {"model": "X4", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "X5", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1999, "production_end_year": null},
+        {"model": "X6", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "X7", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "Z4", "body_type": "roadster", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "i3", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2013, "production_end_year": 2022},
+        {"model": "i4", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "i5", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "i7", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "iX", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "iX1", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "iX3", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2020, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Bentley",
+      "country_of_origin": "United Kingdom",
+      "models": [
+        {"model": "Bentayga", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2015, "production_end_year": null},
+        {"model": "Continental GT", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["awd"], "production_start_year": 2003, "production_end_year": null},
+        {"model": "Continental GTC", "body_type": "convertible", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["awd"], "production_start_year": 2006, "production_end_year": null},
+        {"model": "Flying Spur", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["dct"], "drivetrain_options": ["awd"], "production_start_year": 2005, "production_end_year": null},
+        {"model": "Mulsanne", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2010, "production_end_year": 2020}
+      ]
+    },
+    {
+      "make": "Citroën",
+      "country_of_origin": "France",
+      "models": [
+        {"model": "Ami", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Berlingo", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1996, "production_end_year": null},
+        {"model": "C1", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2005, "production_end_year": 2022},
+        {"model": "C3", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual"], "drivetrain_options": ["fwd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "C3 Aircross", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "C4", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "C4 Cactus", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2014, "production_end_year": 2020},
+        {"model": "C4 X", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "C5", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2001, "production_end_year": 2017},
+        {"model": "C5 Aircross", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "C5 X", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "Dispatch", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1995, "production_end_year": null},
+        {"model": "Relay", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual"], "drivetrain_options": ["fwd"], "production_start_year": 1994, "production_end_year": null},
+        {"model": "ë-C4", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2020, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Cupra",
+      "country_of_origin": "Spain",
+      "models": [
+        {"model": "Ateca", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["awd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "Born", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "Formentor", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Leon", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["dct"], "drivetrain_options": ["fwd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Tavascan", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2024, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Dacia",
+      "country_of_origin": "Romania",
+      "models": [
+        {"model": "Duster", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "Jogger", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "Logan", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual"], "drivetrain_options": ["fwd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "Sandero", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "Sandero Stepway", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2009, "production_end_year": null},
+        {"model": "Spring", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2021, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Fiat",
+      "country_of_origin": "Italy",
+      "models": [
+        {"model": "124 Spider", "body_type": "roadster", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2016, "production_end_year": 2020},
+        {"model": "500", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "500L", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2012, "production_end_year": 2022},
+        {"model": "500X", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "500e", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Doblo", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual"], "drivetrain_options": ["fwd"], "production_start_year": 2000, "production_end_year": null},
+        {"model": "Ducato", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1981, "production_end_year": null},
+        {"model": "Panda", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1980, "production_end_year": null},
+        {"model": "Punto", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual"], "drivetrain_options": ["fwd"], "production_start_year": 1993, "production_end_year": 2018},
+        {"model": "Tipo", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1988, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Ford",
+      "country_of_origin": "United States",
+      "models": [
+        {"model": "C-Max", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2003, "production_end_year": 2019},
+        {"model": "EcoSport", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2003, "production_end_year": 2022},
+        {"model": "Edge", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2006, "production_end_year": null},
+        {"model": "Explorer", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["awd"], "production_start_year": 1990, "production_end_year": null},
+        {"model": "Fiesta", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1976, "production_end_year": 2023},
+        {"model": "Focus", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1998, "production_end_year": null},
+        {"model": "Galaxy", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1995, "production_end_year": 2023},
+        {"model": "Ka", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual"], "drivetrain_options": ["fwd"], "production_start_year": 1996, "production_end_year": 2008},
+        {"model": "Ka+", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual"], "drivetrain_options": ["fwd"], "production_start_year": 2016, "production_end_year": 2019},
+        {"model": "Kuga", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "Mondeo", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1993, "production_end_year": 2022},
+        {"model": "Mustang", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 1964, "production_end_year": null},
+        {"model": "Mustang Mach-E", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Puma", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "Ranger", "body_type": "pickup", "vehicle_category": "pickup", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1983, "production_end_year": null},
+        {"model": "S-Max", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2006, "production_end_year": 2023},
+        {"model": "Tourneo Connect", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "Tourneo Custom", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2012, "production_end_year": null},
+        {"model": "Transit", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd", "rwd"], "production_start_year": 1965, "production_end_year": null},
+        {"model": "Transit Custom", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "phev", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2012, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Genesis",
+      "country_of_origin": "South Korea",
+      "models": [
+        {"model": "G70", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "G80", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "G90", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2015, "production_end_year": null},
+        {"model": "GV60", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "GV70", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "GV80", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2020, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Honda",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "CR-V", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1995, "production_end_year": null},
+        {"model": "Civic", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd"], "production_start_year": 1972, "production_end_year": null},
+        {"model": "HR-V", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd"], "production_start_year": 1998, "production_end_year": null},
+        {"model": "Jazz", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd"], "production_start_year": 2001, "production_end_year": null},
+        {"model": "NSX", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["dct"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1990, "production_end_year": 2022},
+        {"model": "ZR-V", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "e", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2020, "production_end_year": 2024}
+      ]
+    },
+    {
+      "make": "Hyundai",
+      "country_of_origin": "South Korea",
+      "models": [
+        {"model": "Bayon", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "Ioniq", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["hybrid", "phev", "ev"], "transmission_options": ["dct", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2016, "production_end_year": 2022},
+        {"model": "Ioniq 5", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "Ioniq 6", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "Kona", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid", "ev"], "transmission_options": ["manual", "automatic", "dct", "single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Nexo", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hydrogen"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "Santa Fe", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2000, "production_end_year": null},
+        {"model": "Staria", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "Tucson", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "i10", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "i20", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "i30", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2007, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Isuzu",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "D-Max", "body_type": "pickup", "vehicle_category": "pickup", "fuel_types": ["diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 2002, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Jaguar",
+      "country_of_origin": "United Kingdom",
+      "models": [
+        {"model": "E-Pace", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "F-Pace", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "F-Type", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "I-Pace", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "XE", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2015, "production_end_year": 2024},
+        {"model": "XF", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "XJ", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1968, "production_end_year": 2019}
+      ]
+    },
+    {
+      "make": "Jeep",
+      "country_of_origin": "United States",
+      "models": [
+        {"model": "Avenger", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "Cherokee", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1974, "production_end_year": 2023},
+        {"model": "Compass", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "Gladiator", "body_type": "pickup", "vehicle_category": "pickup", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "Grand Cherokee", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1992, "production_end_year": null},
+        {"model": "Renegade", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "Wrangler", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1986, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Kia",
+      "country_of_origin": "South Korea",
+      "models": [
+        {"model": "Ceed", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2006, "production_end_year": null},
+        {"model": "EV6", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "EV9", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "Niro", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid", "phev", "ev"], "transmission_options": ["dct", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "Picanto", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "ProCeed", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "Rio", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2000, "production_end_year": null},
+        {"model": "Sorento", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "Soul", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "Sportage", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1993, "production_end_year": null},
+        {"model": "Stonic", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "XCeed", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "e-Niro", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2018, "production_end_year": 2022}
+      ]
+    },
+    {
+      "make": "Land Rover",
+      "country_of_origin": "United Kingdom",
+      "models": [
+        {"model": "Defender", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1983, "production_end_year": null},
+        {"model": "Discovery", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1989, "production_end_year": null},
+        {"model": "Discovery Sport", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "Freelander", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1997, "production_end_year": 2014},
+        {"model": "Range Rover", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1970, "production_end_year": null},
+        {"model": "Range Rover Evoque", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2011, "production_end_year": null},
+        {"model": "Range Rover Sport", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2005, "production_end_year": null},
+        {"model": "Range Rover Velar", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2017, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Lexus",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "CT", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd"], "production_start_year": 2011, "production_end_year": 2022},
+        {"model": "ES", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1989, "production_end_year": null},
+        {"model": "IS", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1998, "production_end_year": null},
+        {"model": "LBX", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "LC", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "LS", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1989, "production_end_year": null},
+        {"model": "NX", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid", "phev"], "transmission_options": ["cvt", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "RX", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid", "phev"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1998, "production_end_year": null},
+        {"model": "RZ", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "UX", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid", "ev"], "transmission_options": ["cvt", "single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2018, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "MG",
+      "country_of_origin": "China",
+      "models": [
+        {"model": "3", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2011, "production_end_year": null},
+        {"model": "4 EV", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "5 EV", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Cyberster", "body_type": "roadster", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2024, "production_end_year": null},
+        {"model": "HS", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "Marvel R", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "ZS", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "ZS EV", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2019, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "MINI",
+      "country_of_origin": "United Kingdom",
+      "models": [
+        {"model": "Clubman", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2007, "production_end_year": 2024},
+        {"model": "Convertible", "body_type": "convertible", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "Cooper", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2001, "production_end_year": null},
+        {"model": "Cooper S", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "Cooper SE", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Countryman", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "John Cooper Works", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "Paceman", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2012, "production_end_year": 2016}
+      ]
+    },
+    {
+      "make": "Mazda",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "2", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1996, "production_end_year": null},
+        {"model": "3", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2003, "production_end_year": null},
+        {"model": "6", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2002, "production_end_year": 2024},
+        {"model": "CX-3", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2015, "production_end_year": 2022},
+        {"model": "CX-30", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "CX-5", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2012, "production_end_year": null},
+        {"model": "CX-60", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "MX-30", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "MX-5", "body_type": "roadster", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 1989, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Mercedes-Benz",
+      "country_of_origin": "Germany",
+      "models": [
+        {"model": "A-Class", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1997, "production_end_year": null},
+        {"model": "AMG GT", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "B-Class", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "dct", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2005, "production_end_year": null},
+        {"model": "C-Class", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1993, "production_end_year": null},
+        {"model": "CLA", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "CLS", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "E-Class", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1993, "production_end_year": null},
+        {"model": "EQA", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "EQB", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "EQC", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2019, "production_end_year": 2024},
+        {"model": "EQE", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "EQS", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "G-Class", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["awd"], "production_start_year": 1979, "production_end_year": null},
+        {"model": "GLA", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "GLB", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "GLC", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2015, "production_end_year": null},
+        {"model": "GLE", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1997, "production_end_year": null},
+        {"model": "GLS", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2006, "production_end_year": null},
+        {"model": "S-Class", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1972, "production_end_year": null},
+        {"model": "SL", "body_type": "roadster", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1954, "production_end_year": null},
+        {"model": "Sprinter", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1995, "production_end_year": null},
+        {"model": "V-Class", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "Vito", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 1996, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Mitsubishi",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "ASX", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "Colt", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "Eclipse Cross", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["cvt", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "L200", "body_type": "pickup", "vehicle_category": "pickup", "fuel_types": ["diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1978, "production_end_year": null},
+        {"model": "Mirage", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd"], "production_start_year": 1978, "production_end_year": null},
+        {"model": "Outlander", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["cvt", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2001, "production_end_year": null},
+        {"model": "Outlander PHEV", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["phev"], "transmission_options": ["cvt"], "drivetrain_options": ["awd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "Shogun", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1982, "production_end_year": 2021},
+        {"model": "Shogun Sport", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["diesel"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1996, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Nissan",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "350Z", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2002, "production_end_year": 2009},
+        {"model": "370Z", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2009, "production_end_year": 2020},
+        {"model": "Ariya", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "GT-R", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["dct"], "drivetrain_options": ["awd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "Juke", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "Leaf", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "Micra", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd"], "production_start_year": 1982, "production_end_year": null},
+        {"model": "NV200", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2009, "production_end_year": 2020},
+        {"model": "NV400", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel"], "transmission_options": ["manual"], "drivetrain_options": ["fwd", "rwd"], "production_start_year": 2011, "production_end_year": 2021},
+        {"model": "Navara", "body_type": "pickup", "vehicle_category": "pickup", "fuel_types": ["diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1985, "production_end_year": null},
+        {"model": "Note", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "Qashqai", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "X-Trail", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2001, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Peugeot",
+      "country_of_origin": "France",
+      "models": [
+        {"model": "108", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2014, "production_end_year": 2021},
+        {"model": "208", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2012, "production_end_year": null},
+        {"model": "2008", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "308", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "3008", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "408", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "508", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "5008", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2009, "production_end_year": null},
+        {"model": "Boxer", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1994, "production_end_year": null},
+        {"model": "Expert", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1995, "production_end_year": null},
+        {"model": "Partner", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1996, "production_end_year": null},
+        {"model": "Rifter", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "Traveller", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "e-208", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "e-2008", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "e-308", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2023, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Polestar",
+      "country_of_origin": "Sweden",
+      "models": [
+        {"model": "1", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2019, "production_end_year": 2022},
+        {"model": "2", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "3", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "4", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2024, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Porsche",
+      "country_of_origin": "Germany",
+      "models": [
+        {"model": "718 Boxster", "body_type": "roadster", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["rwd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "718 Cayman", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["rwd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "911", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1963, "production_end_year": null},
+        {"model": "Cayenne", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "Macan", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "Panamera", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["dct"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2009, "production_end_year": null},
+        {"model": "Taycan", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2019, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Renault",
+      "country_of_origin": "France",
+      "models": [
+        {"model": "Arkana", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["dct", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "Austral", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "Captur", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "Clio", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1990, "production_end_year": null},
+        {"model": "Kadjar", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2015, "production_end_year": 2022},
+        {"model": "Kangoo", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1997, "production_end_year": null},
+        {"model": "Master", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "single_speed"], "drivetrain_options": ["fwd", "rwd"], "production_start_year": 1980, "production_end_year": null},
+        {"model": "Megane", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1995, "production_end_year": null},
+        {"model": "Megane E-Tech", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "Scenic", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1996, "production_end_year": null},
+        {"model": "Trafic", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1980, "production_end_year": null},
+        {"model": "Twingo", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd", "rwd"], "production_start_year": 1992, "production_end_year": null},
+        {"model": "Zoe", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2012, "production_end_year": 2024}
+      ]
+    },
+    {
+      "make": "Rolls-Royce",
+      "country_of_origin": "United Kingdom",
+      "models": [
+        {"model": "Cullinan", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "Dawn", "body_type": "convertible", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2016, "production_end_year": 2023},
+        {"model": "Ghost", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2009, "production_end_year": null},
+        {"model": "Phantom", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2003, "production_end_year": null},
+        {"model": "Spectre", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "Wraith", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2013, "production_end_year": 2023}
+      ]
+    },
+    {
+      "make": "SEAT",
+      "country_of_origin": "Spain",
+      "models": [
+        {"model": "Alhambra", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1996, "production_end_year": 2020},
+        {"model": "Arona", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Ateca", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "Ibiza", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1984, "production_end_year": null},
+        {"model": "Leon", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1998, "production_end_year": null},
+        {"model": "Mii", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["manual", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2011, "production_end_year": 2021},
+        {"model": "Tarraco", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2018, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Smart",
+      "country_of_origin": "Germany",
+      "models": [
+        {"model": "#1", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "#3", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "ForFour", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["manual", "dct", "single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2014, "production_end_year": 2021},
+        {"model": "ForTwo", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["manual", "dct", "single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 1998, "production_end_year": 2024}
+      ]
+    },
+    {
+      "make": "Subaru",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "BRZ", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2012, "production_end_year": null},
+        {"model": "Forester", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["awd"], "production_start_year": 1997, "production_end_year": null},
+        {"model": "Impreza", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["awd"], "production_start_year": 1992, "production_end_year": null},
+        {"model": "Levorg", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["cvt"], "drivetrain_options": ["awd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "Outback", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["awd"], "production_start_year": 1994, "production_end_year": null},
+        {"model": "Solterra", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "WRX", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["awd"], "production_start_year": 1992, "production_end_year": null},
+        {"model": "XV", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["awd"], "production_start_year": 2011, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Suzuki",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "Across", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["phev"], "transmission_options": ["cvt"], "drivetrain_options": ["awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Baleno", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd"], "production_start_year": 1995, "production_end_year": null},
+        {"model": "Ignis", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2000, "production_end_year": null},
+        {"model": "Jimny", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1970, "production_end_year": null},
+        {"model": "S-Cross", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic", "cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "Swace", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Swift", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2004, "production_end_year": null},
+        {"model": "Vitara", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1988, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Tesla",
+      "country_of_origin": "United States",
+      "models": [
+        {"model": "Cybertruck", "body_type": "pickup", "vehicle_category": "pickup", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "Model 3", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Model S", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2012, "production_end_year": null},
+        {"model": "Model X", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2015, "production_end_year": null},
+        {"model": "Model Y", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Roadster", "body_type": "roadster", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2008, "production_end_year": 2012}
+      ]
+    },
+    {
+      "make": "Toyota",
+      "country_of_origin": "Japan",
+      "models": [
+        {"model": "Aygo", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2005, "production_end_year": 2022},
+        {"model": "Aygo X", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "C-HR", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid", "phev"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "Camry", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd"], "production_start_year": 1982, "production_end_year": null},
+        {"model": "Corolla", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd"], "production_start_year": 1966, "production_end_year": null},
+        {"model": "Corolla Cross", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "GR86", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "GR Yaris", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Highlander", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["awd"], "production_start_year": 2000, "production_end_year": null},
+        {"model": "Hilux", "body_type": "pickup", "vehicle_category": "pickup", "fuel_types": ["diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 1968, "production_end_year": null},
+        {"model": "Land Cruiser", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 1951, "production_end_year": null},
+        {"model": "Mirai", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["hydrogen"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2014, "production_end_year": null},
+        {"model": "Prius", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["hybrid", "phev"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1997, "production_end_year": null},
+        {"model": "Proace", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2013, "production_end_year": null},
+        {"model": "Proace City", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "RAV4", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid", "phev"], "transmission_options": ["cvt", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1994, "production_end_year": null},
+        {"model": "Supra", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["rwd"], "production_start_year": 1978, "production_end_year": null},
+        {"model": "Yaris", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "hybrid"], "transmission_options": ["manual", "cvt"], "drivetrain_options": ["fwd"], "production_start_year": 1999, "production_end_year": null},
+        {"model": "Yaris Cross", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["hybrid"], "transmission_options": ["cvt"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "bZ4X", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2022, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Vauxhall",
+      "country_of_origin": "United Kingdom",
+      "models": [
+        {"model": "Adam", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2012, "production_end_year": 2019},
+        {"model": "Astra", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1979, "production_end_year": null},
+        {"model": "Combo", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1986, "production_end_year": null},
+        {"model": "Corsa", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 1982, "production_end_year": null},
+        {"model": "Crossland", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Grandland", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Insignia", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2008, "production_end_year": 2022},
+        {"model": "Mokka", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2012, "production_end_year": null},
+        {"model": "Movano", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "single_speed"], "drivetrain_options": ["fwd", "rwd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "Viva", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 2015, "production_end_year": 2019},
+        {"model": "Vivaro", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2001, "production_end_year": null},
+        {"model": "Zafira", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1999, "production_end_year": 2019}
+      ]
+    },
+    {
+      "make": "Volkswagen",
+      "country_of_origin": "Germany",
+      "models": [
+        {"model": "Amarok", "body_type": "pickup", "vehicle_category": "pickup", "fuel_types": ["diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["awd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "Arteon", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Caddy", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1980, "production_end_year": null},
+        {"model": "Golf", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1974, "production_end_year": null},
+        {"model": "ID.3", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "ID.4", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "ID.5", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "ID.Buzz", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2022, "production_end_year": null},
+        {"model": "Passat", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "hybrid", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1973, "production_end_year": null},
+        {"model": "Polo", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1975, "production_end_year": null},
+        {"model": "Scirocco", "body_type": "coupe", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1974, "production_end_year": 2017},
+        {"model": "Sharan", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1995, "production_end_year": 2022},
+        {"model": "T-Cross", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "T-Roc", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Tiguan", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2007, "production_end_year": null},
+        {"model": "Touareg", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2002, "production_end_year": null},
+        {"model": "Touran", "body_type": "mpv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2003, "production_end_year": null},
+        {"model": "Transporter", "body_type": "van", "vehicle_category": "light_commercial_vehicle", "fuel_types": ["diesel", "ev"], "transmission_options": ["manual", "dct", "single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 1950, "production_end_year": null},
+        {"model": "Up", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["manual", "automatic", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2011, "production_end_year": 2023}
+      ]
+    },
+    {
+      "make": "Volvo",
+      "country_of_origin": "Sweden",
+      "models": [
+        {"model": "C40", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2021, "production_end_year": null},
+        {"model": "EX30", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2023, "production_end_year": null},
+        {"model": "EX90", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["awd"], "production_start_year": 2024, "production_end_year": null},
+        {"model": "S60", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2000, "production_end_year": null},
+        {"model": "S90", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1996, "production_end_year": null},
+        {"model": "V40", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "automatic"], "drivetrain_options": ["fwd"], "production_start_year": 1995, "production_end_year": 2019},
+        {"model": "V60", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2010, "production_end_year": null},
+        {"model": "V90", "body_type": "estate", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "XC40", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "phev", "ev"], "transmission_options": ["automatic", "single_speed"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "XC60", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2008, "production_end_year": null},
+        {"model": "XC90", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["automatic"], "drivetrain_options": ["awd"], "production_start_year": 2002, "production_end_year": null}
+      ]
+    },
+    {
+      "make": "Škoda",
+      "country_of_origin": "Czech Republic",
+      "models": [
+        {"model": "Citigo", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "ev"], "transmission_options": ["manual", "single_speed"], "drivetrain_options": ["fwd"], "production_start_year": 2011, "production_end_year": 2020},
+        {"model": "Enyaq", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["ev"], "transmission_options": ["single_speed"], "drivetrain_options": ["rwd", "awd"], "production_start_year": 2020, "production_end_year": null},
+        {"model": "Fabia", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 1999, "production_end_year": null},
+        {"model": "Kamiq", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2019, "production_end_year": null},
+        {"model": "Karoq", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2017, "production_end_year": null},
+        {"model": "Kodiaq", "body_type": "suv", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2016, "production_end_year": null},
+        {"model": "Octavia", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 1996, "production_end_year": null},
+        {"model": "Rapid", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2012, "production_end_year": 2019},
+        {"model": "Scala", "body_type": "hatchback", "vehicle_category": "passenger_car", "fuel_types": ["petrol"], "transmission_options": ["manual", "dct"], "drivetrain_options": ["fwd"], "production_start_year": 2018, "production_end_year": null},
+        {"model": "Superb", "body_type": "saloon", "vehicle_category": "passenger_car", "fuel_types": ["petrol", "diesel", "phev"], "transmission_options": ["dct"], "drivetrain_options": ["fwd", "awd"], "production_start_year": 2001, "production_end_year": null}
+      ]
+    }
+  ]
+}

@@ -7,16 +7,18 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # Database
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:54322/postgres"
+    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/cariq"
 
-    # Supabase
-    supabase_url: str = "http://127.0.0.1:54321"
-    supabase_anon_key: str = ""
-    supabase_service_key: str = ""
-    supabase_jwt_secret: str = ""
+    # Auth / JWT
+    jwt_secret: str = "dev-only-change-me-in-env-32-bytes-minimum-for-hs256"
+    jwt_algorithm: str = "HS256"
+    access_token_ttl_minutes: int = 60
+    refresh_token_ttl_days: int = 30
 
     # AI providers
-    anthropic_api_key: str = ""
+    anthropic_api_key: str = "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"
+    anthropic_diagnosis_model: str = "claude-sonnet-4-6"
+    
     openai_api_key: str = ""
 
     # Cloudflare R2
@@ -34,6 +36,12 @@ class Settings(BaseSettings):
 
     # CORS: Expo dev servers
     cors_origins: list[str] = ["http://localhost:8081", "http://localhost:19006"]
+    
+    # Sentry observability
+    SENTRY_DSN: str = ""
+    ENVIRONMENT: str = "local"  # "local" | "staging" | "production"
+    GIT_SHA: str = "local"       # set by Railway/CI so regressions map to a deploy
+    
 
 
 settings = Settings()

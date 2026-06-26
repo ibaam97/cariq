@@ -5,9 +5,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.logging import configure_logging
-from app.routers import cars, chat, diagnoses, garages, reminders
+from app.routers import auth, cars, chat, diagnoses, garages, reminders, vehicle_catalogue
+from app.core.observability import init_sentry
 
 configure_logging()
+init_sentry()
 
 app = FastAPI(
     title="CarIQ API",
@@ -23,11 +25,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(cars.router)
 app.include_router(diagnoses.router)
 app.include_router(reminders.router)
 app.include_router(garages.router)
 app.include_router(chat.router)
+app.include_router(vehicle_catalogue.router)
+
+@app.get("/debug-sentry")
+async def debug_sentry():
+    raise RuntimeError("Sentry API test")
 
 
 @app.get("/health", tags=["meta"])

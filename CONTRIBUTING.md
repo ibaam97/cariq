@@ -28,13 +28,15 @@ Keep the subject line ≤ 72 characters. No trailing period.
 
 ## Working with the database
 
-Run `make db-reset` freely — it drops, recreates, runs all migrations, and loads seed data. It is fast and non-destructive to anything outside your local Supabase container. Use it whenever migrations change or you want a clean slate.
+Run `just db-reset` freely — it stops the Postgres container, drops the volume, recreates it, and re-applies all Alembic migrations. It is fast and non-destructive to anything outside the docker-compose stack. Use it whenever migrations change or you want a clean slate.
 
-Never hand-write or commit Alembic migrations. All schema changes are SQL files created with:
+Schema changes are model-first: edit a SQLAlchemy model in `apps/api/app/models/`, then run:
 
 ```bash
-supabase migration new <name>
+just migration "describe the change"
 ```
+
+Alembic diffs the models against the live DB and writes a new migration under `apps/api/alembic/versions/`. Review the generated SQL before committing, then `just migrate` to apply.
 
 ## Code style
 

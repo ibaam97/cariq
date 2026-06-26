@@ -1,7 +1,8 @@
 # CarIQ — root Makefile. Orchestrates all workspaces from one place.
 
 .PHONY: setup dev dev-api dev-mobile lint test types \
-        db-up db-down db-reset db-studio
+        db-up db-down db-reset db-shell migrate migrate-down migration \
+        seed-catalogue
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
 setup:
@@ -17,7 +18,7 @@ setup:
 
 # ── Dev servers ───────────────────────────────────────────────────────────────
 dev:
-	@echo "Start the Supabase stack first (make db-up), then run dev-api and dev-mobile in separate terminals."
+	@echo "Start Postgres first (make db-up), then run dev-api and dev-mobile in separate terminals."
 
 dev-api:
 	cd apps/api && uv run uvicorn app.main:app --reload --port 8000
@@ -38,16 +39,32 @@ test:
 types:
 	cd packages/shared-types && npm run generate
 
-# ── Supabase local stack ───────────────────────────────────────────────────────
+# ── Database (docker-compose Postgres + Alembic) ──────────────────────────────
 db-up:
-	supabase start
+	docker compose up -d postgres
 
 db-down:
-	supabase stop
+	docker compose down
 
 db-reset:
-	supabase db reset
+	docker compose down -v
+	docker compose up -d postgres
+	@until docker compose exec -T postgres pg_isready -U postgres -d cariq > /dev/null 2>&1; do sleep 1; done
+	cd apps/api && uv run alembic upgrade head
 
-db-studio:
-	@echo "Studio is at http://localhost:54323"
-	@open http://localhost:54323 2>/dev/null || xdg-open http://localhost:54323 2>/dev/null || true
+db-shell:
+	docker compose exec postgres psql -U postgres -d cariq
+
+migrate:
+	cd apps/api && uv run alembic upgrade head
+
+migrate-down:
+	cd apps/api && uv run alembic downgrade -1
+
+# Usage: make migration MSG="add foo to bar"
+migration:
+	cd apps/api && uv run alembic revision --autogenerate -m "$(MSG)"
+
+# ── Seed data ────────────────────────────────────────────────────────────────
+seed-catalogue:
+	cd apps/api && uv run python scripts/seed_vehicle_catalogue.py

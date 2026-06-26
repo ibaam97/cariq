@@ -66,3 +66,9 @@ Thumbs.db
 *.log
 *.pid
 *.seed
+
+# Eval outputs
+evals/results/*.jsonl
+apps/api/evals/results/*.jsonl
+
+LEARNINGS.MD

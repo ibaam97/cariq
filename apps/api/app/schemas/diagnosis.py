@@ -1,0 +1,121 @@
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+
+class Phase(StrEnum):
+    gathering = "gathering"
+    complete = "complete"
+
+
+class Intent(StrEnum):
+    ask = "ask"
+    redirect = "redirect"
+
+
+class Difficulty(StrEnum):
+    easy = "easy"
+    moderate = "moderate"
+    advanced = "advanced"
+    professional_only = "professional_only"
+
+
+class Currency(StrEnum):
+    GBP = "GBP"
+    EUR = "EUR"
+
+
+class NextStep(StrEnum):
+    monitor = "monitor"
+    diy_repair = "diy_repair"
+    book_garage = "book_garage"
+    seek_professional_urgent = "seek_professional_urgent"
+
+
+class CostRange(BaseModel):
+    low: int = Field(ge=0)
+    high: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validate_bounds(self) -> "CostRange":
+        if self.high < self.low:
+            raise ValueError("rule failed: cost_range requires high >= low")
+        return self
+
+
+class AlsoPossible(BaseModel):
+    cause: str = Field(min_length=1)
+    why: str = Field(min_length=1)
+
+
+class Part(BaseModel):
+    name: str = Field(min_length=1)
+    approx_cost_pence: int | None = Field(default=None, ge=0)
+
+
+class DiagnosisResult(BaseModel):
+    likely_cause: str = Field(min_length=1)
+    confidence_pct: int = Field(ge=0, le=100)
+    also_possible: list[AlsoPossible] = Field(max_length=3)
+    explanation_md: str = Field(min_length=1)
+    safety_critical: bool
+    difficulty: Difficulty
+    currency: Currency
+    diy_cost_pence: CostRange | None
+    garage_cost_pence: CostRange
+    parts: list[Part]
+    recommended_next_step: NextStep
+
+    @model_validator(mode="after")
+    def validate_internal_consistency(self) -> "DiagnosisResult":
+        if self.safety_critical:
+            if self.difficulty != Difficulty.professional_only:
+                raise ValueError(
+                    "rule failed: safety_critical=true requires difficulty=professional_only"
+                )
+            if self.diy_cost_pence is not None:
+                raise ValueError("rule failed: safety_critical=true requires diy_cost_pence=null")
+            if self.recommended_next_step != NextStep.seek_professional_urgent:
+                raise ValueError(
+                    "rule failed: safety_critical=true requires recommended_next_step=seek_professional_urgent"
+                )
+
+        if self.difficulty == Difficulty.professional_only and self.diy_cost_pence is not None:
+            raise ValueError(
+                "rule failed: difficulty=professional_only requires diy_cost_pence=null"
+            )
+
+        if self.recommended_next_step == NextStep.diy_repair:
+            if self.difficulty not in {Difficulty.easy, Difficulty.moderate}:
+                raise ValueError(
+                    "rule failed: recommended_next_step=diy_repair requires difficulty in {easy, moderate}"
+                )
+            if self.diy_cost_pence is None:
+                raise ValueError(
+                    "rule failed: recommended_next_step=diy_repair requires diy_cost_pence!=null"
+                )
+
+        repeated_cause = any(item.cause == self.likely_cause for item in self.also_possible)
+        if repeated_cause:
+            raise ValueError(
+                "rule failed: also_possible causes must not repeat likely_cause"
+            )
+
+        return self
+
+
+class GatheringTurn(BaseModel):
+    phase: Literal["gathering"]
+    intent: Intent
+    message: str = Field(min_length=1)
+
+
+class CompleteTurn(BaseModel):
+    phase: Literal["complete"]
+    result: DiagnosisResult
+
+
+DiagnosisTurn = Annotated[GatheringTurn | CompleteTurn, Field(discriminator="phase")]
