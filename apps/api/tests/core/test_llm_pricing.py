@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from evals.pricing import UnknownModelError, call_cost_pence, case_cost_pence
+from app.core.llm_pricing import UnknownModelError, call_cost_pence, case_cost_pence
 
 
 def test_call_cost_pence_known_tokens_matches_expected() -> None:

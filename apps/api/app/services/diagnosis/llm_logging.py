@@ -1,0 +1,82 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import sentry_sdk
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import settings
+from app.models.observability import LLMCall
+
+
+async def record_llm_call(
+    db: AsyncSession,
+    **fields: object,
+) -> None:
+    """Best-effort llm_calls writer.
+
+    Observability that can break the feature is not observability.
+    """
+    try:
+        db.add(LLMCall(**fields))
+        await db.commit()
+    except Exception as exc:
+        try:
+            await db.rollback()
+        except Exception:
+            pass
+        sentry_sdk.capture_exception(exc)
+        return None
+
+
+async def write_llm_call(
+    db: AsyncSession,
+    *,
+    user_id: UUID | None,
+    feature: str,
+    provider: str,
+    model: str,
+    prompt_version: str,
+    prompt_hash: str,
+    input_tokens: int,
+    output_tokens: int,
+    cost_pence: int,
+    latency_ms: int,
+    status: str,
+    error_type: str | None = None,
+    trace_id: str | None = None,
+) -> bool:
+    """Backward-compatible shim for callers expecting a boolean result."""
+    await record_llm_call(
+        db,
+        user_id=user_id,
+        feature=feature,
+        provider=provider,
+        model=model,
+        prompt_version=prompt_version,
+        prompt_hash=prompt_hash,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        cost_pence=cost_pence,
+        latency_ms=latency_ms,
+        status=status,
+        error_type=error_type,
+        trace_id=trace_id,
+    )
+    return True
+
+
+async def diagnosis_spend_today_pence(db: AsyncSession) -> int:
+    start_of_utc_day = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    stmt = select(func.coalesce(func.sum(LLMCall.cost_pence), 0)).where(
+        LLMCall.feature == "diagnosis",
+        LLMCall.created_at >= start_of_utc_day,
+    )
+    result = await db.execute(stmt)
+    return int(result.scalar_one())
+
+
+async def is_over_daily_cap(db: AsyncSession) -> bool:
+    # enforced at endpoint (Stage 1d)
+    spend_today = await diagnosis_spend_today_pence(db)
+    return spend_today >= settings.daily_llm_budget_pence

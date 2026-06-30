@@ -1,0 +1,212 @@
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+
+import pytest
+
+from app.services.diagnosis import claude_client
+from app.services.diagnosis import llm_logging
+
+
+class _FakeMessagesClient:
+    def __init__(self, response: object | None = None, error: Exception | None = None) -> None:
+        self._response = response
+        self._error = error
+
+    async def create(self, **_: object) -> object:
+        if self._error is not None:
+            raise self._error
+        return self._response
+
+
+class _FakeAnthropicClient:
+    def __init__(self, response: object | None = None, error: Exception | None = None) -> None:
+        self.messages = _FakeMessagesClient(response=response, error=error)
+
+
+class _NoopSession:
+    async def commit(self) -> None:  # pragma: no cover
+        return None
+
+    async def rollback(self) -> None:  # pragma: no cover
+        return None
+
+    def add(self, _: object) -> None:  # pragma: no cover
+        return None
+
+
+class _FakeProvider:
+    def __init__(self, result: object | None = None, error: Exception | None = None) -> None:
+        self._result = result
+        self._error = error
+
+    async def complete(self, *, system: str, messages: list[dict]) -> object:
+        assert isinstance(system, str)
+        assert isinstance(messages, list)
+        if self._error is not None:
+            raise self._error
+        return self._result
+
+
+async def test_call_diagnosis_model_success_returns_raw_text_usage_and_logs_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    async def _fake_record_llm_call(*_: object, **kwargs: object) -> None:
+        calls.append(dict(kwargs))
+
+    monkeypatch.setattr(claude_client, "record_llm_call", _fake_record_llm_call)
+
+    fake_result = claude_client.LLMResult(
+        raw_text='{"phase":"gathering"}',
+        model="claude-sonnet-4-6",
+        input_tokens=1_000_000,
+        output_tokens=1_000_000,
+        provider_response_id="msg_test_123",
+        stop_reason="end_turn",
+    )
+
+    result = await claude_client.call_diagnosis_model(
+        db=_NoopSession(),
+        system="system prompt",
+        messages=[{"role": "user", "content": "My brakes are grinding."}],
+        user_id=None,
+        feature="diagnosis",
+        provider=_FakeProvider(result=fake_result),
+        trace_id="trace-1",
+    )
+
+    assert result.raw_text == '{"phase":"gathering"}'
+    assert result.model == "claude-sonnet-4-6"
+    assert result.input_tokens == 1_000_000
+    assert result.output_tokens == 1_000_000
+    assert result.provider_response_id == "msg_test_123"
+    assert result.stop_reason == "end_turn"
+
+    assert len(calls) == 1
+    assert calls[0]["status"] == "ok"
+    assert calls[0]["input_tokens"] == 1_000_000
+    assert calls[0]["output_tokens"] == 1_000_000
+    assert calls[0]["cost_pence"] == 1422
+
+
+async def test_call_diagnosis_model_error_logs_once_and_reraises(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    async def _fake_record_llm_call(*_: object, **kwargs: object) -> None:
+        calls.append(dict(kwargs))
+
+    monkeypatch.setattr(claude_client, "record_llm_call", _fake_record_llm_call)
+
+    with pytest.raises(RuntimeError, match="anthropic boom"):
+        await claude_client.call_diagnosis_model(
+            db=_NoopSession(),
+            system="system prompt",
+            messages=[{"role": "user", "content": "My brakes are grinding."}],
+            user_id=None,
+            feature="diagnosis",
+            provider=_FakeProvider(error=RuntimeError("anthropic boom")),
+            trace_id="trace-2",
+        )
+
+    assert len(calls) == 1
+    assert calls[0]["status"] == "error"
+    assert calls[0]["error_type"] == "RuntimeError"
+    assert calls[0]["input_tokens"] == 0
+    assert calls[0]["output_tokens"] == 0
+    assert calls[0]["cost_pence"] == 0
+
+
+async def test_call_diagnosis_model_timeout_logs_timeout_and_reraises(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    async def _fake_record_llm_call(*_: object, **kwargs: object) -> None:
+        calls.append(dict(kwargs))
+
+    monkeypatch.setattr(claude_client, "record_llm_call", _fake_record_llm_call)
+
+    with pytest.raises(asyncio.TimeoutError):
+        await claude_client.call_diagnosis_model(
+            db=_NoopSession(),
+            system="system prompt",
+            messages=[{"role": "user", "content": "My brakes are grinding."}],
+            user_id=None,
+            feature="diagnosis",
+            provider=_FakeProvider(error=asyncio.TimeoutError()),
+            trace_id="trace-3",
+        )
+
+    assert len(calls) == 1
+    assert calls[0]["status"] == "timeout"
+    assert calls[0]["error_type"] == "TimeoutError"
+
+
+async def test_call_diagnosis_model_ignores_logging_failure_on_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: list[Exception] = []
+
+    def _capture_exception(exc: Exception) -> None:
+        captured.append(exc)
+
+    monkeypatch.setattr(llm_logging.sentry_sdk, "capture_exception", _capture_exception)
+
+    class _FailingSession(_NoopSession):
+        async def commit(self) -> None:
+            raise RuntimeError("logging commit failed")
+
+    result = await claude_client.call_diagnosis_model(
+        db=_FailingSession(),
+        system="system prompt",
+        messages=[{"role": "user", "content": "My brakes are grinding."}],
+        user_id=None,
+        feature="diagnosis",
+        provider=_FakeProvider(
+            result=claude_client.LLMResult(
+                raw_text='{"phase":"gathering"}',
+                model="claude-sonnet-4-6",
+                input_tokens=10,
+                output_tokens=20,
+                provider_response_id=None,
+                stop_reason=None,
+            )
+        ),
+    )
+
+    assert result.raw_text == '{"phase":"gathering"}'
+    assert len(captured) == 1
+    assert isinstance(captured[0], RuntimeError)
+
+
+async def test_call_diagnosis_model_ignores_logging_failure_on_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: list[Exception] = []
+
+    def _capture_exception(exc: Exception) -> None:
+        captured.append(exc)
+
+    monkeypatch.setattr(llm_logging.sentry_sdk, "capture_exception", _capture_exception)
+
+    class _FailingSession(_NoopSession):
+        async def commit(self) -> None:
+            raise RuntimeError("logging commit failed")
+
+    with pytest.raises(RuntimeError, match="anthropic boom"):
+        await claude_client.call_diagnosis_model(
+            db=_FailingSession(),
+            system="system prompt",
+            messages=[{"role": "user", "content": "My brakes are grinding."}],
+            user_id=None,
+            feature="diagnosis",
+            provider=_FakeProvider(error=RuntimeError("anthropic boom")),
+        )
+
+    assert len(captured) == 1
+    assert isinstance(captured[0], RuntimeError)

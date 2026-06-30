@@ -7,35 +7,34 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # Database
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/cariq"
+    database_url: str
 
     # Auth / JWT
-    jwt_secret: str = "dev-only-change-me-in-env-32-bytes-minimum-for-hs256"
-    jwt_algorithm: str = "HS256"
-    access_token_ttl_minutes: int = 60
-    refresh_token_ttl_days: int = 30
+    jwt_secret: str
+    jwt_algorithm: str
+    access_token_ttl_minutes: int
+    refresh_token_ttl_days: int
 
     # AI providers
-    anthropic_api_key: str = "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"
-    anthropic_diagnosis_model: str = "claude-sonnet-4-6"
-    
-    openai_api_key: str = ""
+    anthropic_api_key: str
+    anthropic_diagnosis_model: str
+    openai_api_key: str
 
     # Cloudflare R2
-    r2_account_id: str = ""
-    r2_access_key: str = ""
-    r2_secret_key: str = ""
-    r2_bucket: str = "cariq-media"
+    r2_account_id: str
+    r2_access_key: str
+    r2_secret_key: str
+    r2_bucket: str
 
     # External APIs
-    google_places_key: str = ""
-    dvla_api_key: str = ""
+    google_places_key: str
+    dvla_api_key: str
 
     # Cost protection
-    daily_llm_budget_pence: int = 10000
+    daily_llm_budget_pence: int
 
     # CORS: Expo dev servers
-    cors_origins: list[str] = ["http://localhost:8081", "http://localhost:19006"]
+    cors_origins: list[str]
     
     # Sentry observability
     SENTRY_DSN: str = ""
