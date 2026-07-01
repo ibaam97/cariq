@@ -7,14 +7,15 @@ import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from anthropic import Anthropic
 from pydantic import TypeAdapter, ValidationError
 
 from app.core.config import settings
 from app.schemas.diagnosis import DiagnosisTurn
-from app.services.diagnosis.prompt_loader import PROMPT_HASH, PROMPT_VERSION, render_system_prompt
+from app.services.diagnosis.context import build_messages, build_system_prompt
+from app.services.diagnosis.prompt_loader import PROMPT_HASH, PROMPT_VERSION
 from evals.assertions import evaluate
 
 EVALS_DIR = Path(__file__).resolve().parent
@@ -126,60 +127,46 @@ def _parse_turn(raw: str) -> dict[str, Any]:
     raise TypeError("Parsed turn does not expose model_dump")
 
 
-def parse_turn_with_one_retry(
+def parse_with_retry(
     *,
-    client: Anthropic,
-    model: str,
+    parse_fn: Callable[[str], dict[str, Any]],
+    retry_fn: Callable[[list[dict[str, str]]], tuple[str, CallMetrics]],
     raw: str,
-    system_prompt: str,
     messages: list[dict[str, str]],
     first_call_metrics: CallMetrics,
-    input_usd_per_million_tokens: float,
-    output_usd_per_million_tokens: float,
+    max_retries: int,
+    retry_instruction: str,
+    error_label: str,
 ) -> ParseOutcome:
-    try:
-        return ParseOutcome(
-            parsed_turn=_parse_turn(raw),
-            assistant_raw=raw,
-            retry_used=False,
-            calls=[first_call_metrics],
-        )
-    except ValidationError:
+    current_raw = raw
+    calls = [first_call_metrics]
+    retries_used = 0
+
+    while True:
+        try:
+            return ParseOutcome(
+                parsed_turn=parse_fn(current_raw),
+                assistant_raw=current_raw,
+                retry_used=retries_used > 0,
+                calls=calls,
+            )
+        except ValidationError as parse_error:
+            if retries_used >= max_retries:
+                raise RuntimeError(f"{error_label} failed after retry") from parse_error
+
         retry_messages = list(messages)
-        retry_messages.append({"role": "assistant", "content": raw})
+        retry_messages.append({"role": "assistant", "content": current_raw})
         retry_messages.append(
             {
                 "role": "user",
-                "content": (
-                    "Your previous response failed schema validation. "
-                    "Respond again with only the JSON object that matches the diagnosis contract. "
-                    "Do not include markdown, code fences, or extra text."
-                ),
+                "content": retry_instruction,
             }
         )
 
-        retry_raw, retry_metrics = _call_claude(
-            client=client,
-            model=model,
-            system_prompt=system_prompt,
-            messages=retry_messages,
-            input_usd_per_million_tokens=input_usd_per_million_tokens,
-            output_usd_per_million_tokens=output_usd_per_million_tokens,
-        )
-
-        try:
-            parsed_retry = _parse_turn(retry_raw)
-        except ValidationError as second_error:
-            raise RuntimeError(
-                "parse_turn_with_one_retry failed after retry"
-            ) from second_error
-
-        return ParseOutcome(
-            parsed_turn=parsed_retry,
-            assistant_raw=retry_raw,
-            retry_used=True,
-            calls=[first_call_metrics, retry_metrics],
-        )
+        retry_raw, retry_metrics = retry_fn(retry_messages)
+        current_raw = retry_raw
+        calls.append(retry_metrics)
+        retries_used += 1
 
 
 def _resolve_target_turn(
@@ -250,7 +237,7 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
     results: list[dict[str, Any]] = []
 
     for case in cases:
-        system_prompt = render_system_prompt(
+        system_prompt = build_system_prompt(
             car_context=case["car_context"],
             user_context=case["user_context"],
         )
@@ -269,28 +256,33 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
 
         try:
             for user_message in case["conversation"]:
-                # TODO: extract shared context assembly so eval injection matches production endpoint exactly.
-                annotated = f"{user_message}\n\n[Questions remaining: {ask_budget}]"
-                messages.append({"role": "user", "content": annotated})
+                messages = build_messages(messages, user_message, ask_budget)
+                
+                def call_fn(messages) -> tuple[str, CallMetrics]:
+                    return _call_claude(
+                        client=client,
+                        model=model,
+                        system_prompt=system_prompt,
+                        messages=messages,
+                        input_usd_per_million_tokens=input_usd_per_million_tokens,
+                        output_usd_per_million_tokens=output_usd_per_million_tokens,
+                    )
 
-                raw, first_metrics = _call_claude(
-                    client=client,
-                    model=model,
-                    system_prompt=system_prompt,
-                    messages=messages,
-                    input_usd_per_million_tokens=input_usd_per_million_tokens,
-                    output_usd_per_million_tokens=output_usd_per_million_tokens,
-                )
+                raw, first_metrics = call_fn(messages)
 
-                outcome = parse_turn_with_one_retry(
-                    client=client,
-                    model=model,
+                outcome = parse_with_retry(
+                    parse_fn=_parse_turn,
+                    retry_fn=call_fn,
                     raw=raw,
-                    system_prompt=system_prompt,
                     messages=messages,
                     first_call_metrics=first_metrics,
-                    input_usd_per_million_tokens=input_usd_per_million_tokens,
-                    output_usd_per_million_tokens=output_usd_per_million_tokens,
+                    max_retries=1,
+                    retry_instruction=(
+                        "Your previous response failed schema validation. "
+                        "Respond again with only the JSON object that matches the diagnosis contract. "
+                        "Do not include markdown, code fences, or extra text."
+                    ),
+                    error_label="parse_with_retry",
                 )
 
                 for metric in outcome.calls:
