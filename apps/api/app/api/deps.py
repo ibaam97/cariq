@@ -11,8 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import decode_token
 from app.db.session import get_db
-from app.models import Car
+from app.models import Car, Diagnosis
 from app.services.cars import get_car_for_user
+from app.services.diagnosis.store import get_diagnosis_for_user
 
 _bearer = HTTPBearer()
 
@@ -42,5 +43,15 @@ async def get_car_or_404(
     return car
 
 
-# TODO: add get_diagnosis_or_404(diagnosis_id, user_id, db) → Diagnosis ownership dep
+async def get_diagnosis_or_404(
+    diagnosis_id: UUID,
+    user_id: Annotated[str, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Diagnosis:
+    diagnosis = await get_diagnosis_for_user(db, diagnosis_id, user_id)
+    if diagnosis is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Diagnosis not found")
+    return diagnosis
+
+
 # TODO: add requireProTier(user_id, db) → enforces Pro subscription gating
