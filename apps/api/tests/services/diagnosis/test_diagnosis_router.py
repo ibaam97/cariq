@@ -61,7 +61,7 @@ async def test_cross_user_turn_access_returns_404(
 
     response = await client_b.post(
         f"/diagnosis/{diagnosis.id}/turn",
-        json={"message": "hello", "car_context": "car", "user_context": "user"},
+        json={"user_message": "hello", "car_context": "car", "user_context": "user"},
     )
 
     assert response.status_code == 404
@@ -115,7 +115,7 @@ async def test_turn_uses_persisted_history_for_questions_remaining(
 
     response = await client.post(
         f"/diagnosis/{diagnosis.id}/turn",
-        json={"message": "new symptom", "car_context": "car", "user_context": "user"},
+        json={"user_message": "new symptom", "car_context": "car", "user_context": "user"},
     )
 
     assert response.status_code == 200
@@ -135,7 +135,7 @@ async def test_turn_on_terminal_diagnosis_returns_409(
 
     response = await client.post(
         f"/diagnosis/{diagnosis.id}/turn",
-        json={"message": "still there", "car_context": "car", "user_context": "user"},
+        json={"user_message": "still there", "car_context": "car", "user_context": "user"},
     )
 
     assert response.status_code == 409

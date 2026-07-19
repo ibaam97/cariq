@@ -21,6 +21,8 @@ from app.services.diagnosis.store import (
 	append_user_message,
 	create_diagnosis,
 	get_diagnosis_for_user,
+	get_diagnosis_result,
+	list_diagnosis_messages,
 	list_message_history,
 )
 
@@ -43,7 +45,9 @@ __all__ = [
 	"create_diagnosis",
 	"diagnosis_spend_today_pence",
 	"get_diagnosis_for_user",
+	"get_diagnosis_result",
 	"is_over_daily_cap",
+	"list_diagnosis_messages",
 	"list_message_history",
 	"record_llm_call",
 	"render_system_prompt",

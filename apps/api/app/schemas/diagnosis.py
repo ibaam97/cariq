@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Literal
+from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Phase(StrEnum):
@@ -119,3 +121,41 @@ class CompleteTurn(BaseModel):
 
 
 DiagnosisTurn = Annotated[GatheringTurn | CompleteTurn, Field(discriminator="phase")]
+
+
+class MessageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    role: str
+    phase: str | None
+    intent: str | None
+    origin: str | None
+    content: str
+    created_at: datetime
+
+
+class DiagnosisResultOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    origin: str
+    likely_cause: str
+    confidence_pct: int
+    explanation_md: str
+    safety_critical: bool
+    difficulty: str
+    currency: str
+    recommended_next_step: str
+    also_possible: list[dict]
+    parts: list[dict]
+    diy_cost_low_pence: int | None
+    diy_cost_high_pence: int | None
+    garage_cost_low_pence: int
+    garage_cost_high_pence: int
+    created_at: datetime
+
+
+class DiagnosisStateOut(BaseModel):
+    id: UUID
+    status: str
+    messages: list[MessageOut]
+    result: DiagnosisResultOut | None

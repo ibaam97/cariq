@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     SENTRY_DSN: str = ""
     ENVIRONMENT: str = "local"  # "local" | "staging" | "production"
     GIT_SHA: str = "local"       # set by Railway/CI so regressions map to a deploy
+
+    # Logfire (dev-only tracing). No token => Logfire is a no-op.
+    LOGFIRE_TOKEN: str | None = None
     
 
 

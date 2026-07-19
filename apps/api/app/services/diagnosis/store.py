@@ -172,4 +172,36 @@ async def list_message_history(
         .order_by(Message.created_at.asc(), Message.id.asc())
     )
     rows = list((await db.execute(stmt)).scalars().all())
-    return [{"role": row.role.value, "content": row.content} for row in rows]
+    return [{"role": str(row.role), "content": row.content} for row in rows]
+
+
+async def list_diagnosis_messages(
+    db: AsyncSession,
+    user_id: str,
+    diagnosis_id: UUID,
+) -> list[Message]:
+    diagnosis = await get_diagnosis_for_user(db, diagnosis_id, user_id)
+    if diagnosis is None:
+        raise DiagnosisNotFoundError("Diagnosis not found")
+
+    stmt = (
+        select(Message)
+        .where(Message.diagnosis_id == diagnosis.id)
+        .order_by(Message.created_at.asc(), Message.id.asc())
+    )
+    return list((await db.execute(stmt)).scalars().all())
+
+
+async def get_diagnosis_result(
+    db: AsyncSession,
+    user_id: str,
+    diagnosis_id: UUID,
+) -> DiagnosisResultRecord | None:
+    diagnosis = await get_diagnosis_for_user(db, diagnosis_id, user_id)
+    if diagnosis is None:
+        raise DiagnosisNotFoundError("Diagnosis not found")
+
+    stmt = select(DiagnosisResultRecord).where(
+        DiagnosisResultRecord.diagnosis_id == diagnosis.id
+    )
+    return (await db.execute(stmt)).scalar_one_or_none()
