@@ -43,6 +43,9 @@ class Settings(BaseSettings):
 
     # Logfire (dev-only tracing). No token => Logfire is a no-op.
     LOGFIRE_TOKEN: str | None = None
+
+    # Record full request/response bodies (PII risk): local dev only.
+    CAPTURE_BODIES: bool = False
     
 
 

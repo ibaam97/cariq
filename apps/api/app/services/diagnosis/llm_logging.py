@@ -66,8 +66,9 @@ async def write_llm_call(
     return True
 
 
-async def diagnosis_spend_today_pence(db: AsyncSession) -> int:
-    start_of_utc_day = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+async def diagnosis_spend_today_pence(db: AsyncSession, *, now: datetime | None = None) -> int:
+    resolved_now = now or datetime.now(timezone.utc)
+    start_of_utc_day = resolved_now.replace(hour=0, minute=0, second=0, microsecond=0)
     stmt = select(func.coalesce(func.sum(LLMCall.cost_pence), 0)).where(
         LLMCall.feature == "diagnosis",
         LLMCall.created_at >= start_of_utc_day,

@@ -57,7 +57,7 @@ async def test_cross_user_turn_access_returns_404(
     client_a, user_a_id, client_b, _, _, _ = two_auth_clients
 
     async with AsyncSessionLocal() as session:
-        diagnosis = await create_diagnosis(session, user_a_id, "car", "user")
+        diagnosis = (await create_diagnosis(session, user_a_id, "car", "user")).diagnosis
 
     response = await client_b.post(
         f"/diagnosis/{diagnosis.id}/turn",
@@ -76,7 +76,7 @@ async def test_turn_uses_persisted_history_for_questions_remaining(
     client, user_id, _, _, _, _ = two_auth_clients
 
     async with AsyncSessionLocal() as session:
-        diagnosis = await create_diagnosis(session, user_id, "car", "user")
+        diagnosis = (await create_diagnosis(session, user_id, "car", "user")).diagnosis
         session.add(
             Message(
                 diagnosis_id=diagnosis.id,
@@ -129,7 +129,7 @@ async def test_turn_on_terminal_diagnosis_returns_409(
     client, user_id, _, _, _, _ = two_auth_clients
 
     async with AsyncSessionLocal() as session:
-        diagnosis = await create_diagnosis(session, user_id, "car", "user")
+        diagnosis = (await create_diagnosis(session, user_id, "car", "user")).diagnosis
         diagnosis.status = "closed"
         await session.commit()
 
@@ -137,6 +137,61 @@ async def test_turn_on_terminal_diagnosis_returns_409(
         f"/diagnosis/{diagnosis.id}/turn",
         json={"user_message": "still there", "car_context": "car", "user_context": "user"},
     )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Diagnosis is already complete or closed"
+
+
+@pytest.mark.asyncio
+async def test_abandon_closes_active_frees_slot_without_refund(
+    two_auth_clients: tuple[AsyncClient, str, AsyncClient, str, str, str],
+) -> None:
+    client, _, _, _, _, _ = two_auth_clients
+
+    created = (await client.post("/diagnosis", json={})).json()
+    assert created["resumed"] is False
+
+    abandoned = await client.post(f"/diagnosis/{created['id']}/abandon")
+    assert abandoned.status_code == 200
+    assert abandoned.json()["status"] == "closed"
+
+    # Slot freed: the next create is a genuinely new diagnosis, not a resume.
+    recreated = (await client.post("/diagnosis", json={})).json()
+    assert recreated["resumed"] is False
+    assert recreated["id"] != created["id"]
+
+    # Quota is NOT refunded on abandon: two genuine creates == two used.
+    usage = (await client.get("/usage")).json()
+    assert usage["used"] == 2
+
+
+@pytest.mark.asyncio
+async def test_abandon_cross_user_returns_404(
+    two_auth_clients: tuple[AsyncClient, str, AsyncClient, str, str, str],
+) -> None:
+    _client_a, user_a_id, client_b, _, _, _ = two_auth_clients
+
+    async with AsyncSessionLocal() as session:
+        diagnosis = (await create_diagnosis(session, user_a_id, "car", "user")).diagnosis
+
+    response = await client_b.post(f"/diagnosis/{diagnosis.id}/abandon")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Diagnosis not found"
+
+
+@pytest.mark.asyncio
+async def test_abandon_on_terminal_diagnosis_returns_409(
+    two_auth_clients: tuple[AsyncClient, str, AsyncClient, str, str, str],
+) -> None:
+    client, user_id, _, _, _, _ = two_auth_clients
+
+    async with AsyncSessionLocal() as session:
+        diagnosis = (await create_diagnosis(session, user_id, "car", "user")).diagnosis
+        diagnosis.status = "closed"
+        await session.commit()
+
+    response = await client.post(f"/diagnosis/{diagnosis.id}/abandon")
 
     assert response.status_code == 409
     assert response.json()["detail"] == "Diagnosis is already complete or closed"

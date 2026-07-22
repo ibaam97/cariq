@@ -123,7 +123,9 @@ async def test_record_llm_call_failure_is_best_effort_and_captures_exception(
 
 
 async def test_diagnosis_spend_today_pence_sums_only_todays_diagnosis_rows() -> None:
-    now = datetime.now(timezone.utc)
+    # Fixed reference time so the test is deterministic regardless of wall clock
+    # (rows built relative to real now can straddle UTC midnight in the CI hour).
+    now = datetime(2026, 7, 20, 12, 0, tzinfo=timezone.utc)
     rows = [
         {
             "feature": "diagnosis",
@@ -148,7 +150,7 @@ async def test_diagnosis_spend_today_pence_sums_only_todays_diagnosis_rows() -> 
     ]
     session = _SpendSession(rows)
 
-    total = await llm_logging.diagnosis_spend_today_pence(session)
+    total = await llm_logging.diagnosis_spend_today_pence(session, now=now)
 
     assert total == 200
 

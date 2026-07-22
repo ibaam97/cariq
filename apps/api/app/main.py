@@ -30,6 +30,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(cars.router)
 app.include_router(diagnoses.router)
+app.include_router(diagnoses.account_router)
 app.include_router(reminders.router)
 app.include_router(garages.router)
 app.include_router(chat.router)

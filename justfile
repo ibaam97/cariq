@@ -103,8 +103,14 @@ eval-diagnosis-cached:
     cd {{api_dir}} && uv run python -m evals.run --cached
 
 # ── Shared types ──────────────────────────────────────────────────────────────
+# Regenerate apps/mobile/src/types/api.ts from the FastAPI OpenAPI schema.
 types:
     cd {{types_dir}} && npm run generate
+
+# CI guard: regenerate and fail if the committed types drift from the schemas.
+types-check: types
+    git diff --exit-code {{mobile_dir}}/src/types/api.ts \
+        || (echo "generated types are stale — run 'just types' and commit the result" && exit 1)
 
 schema-export:
     cd {{api_dir}} && uv run python scripts/export_schema.py

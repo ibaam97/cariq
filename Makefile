@@ -1,6 +1,6 @@
 # CarIQ — root Makefile. Orchestrates all workspaces from one place.
 
-.PHONY: setup dev dev-api dev-mobile lint test types \
+.PHONY: setup dev dev-api dev-mobile lint test types types-check \
         db-up db-down db-reset db-shell migrate migrate-down migration \
         seed-catalogue
 
@@ -38,6 +38,11 @@ test:
 # ── Type generation ───────────────────────────────────────────────────────────
 types:
 	cd packages/shared-types && npm run generate
+
+# CI guard: regenerate and fail if the committed types drift from the schemas.
+types-check: types
+	@git diff --exit-code apps/mobile/src/types/api.ts \
+		|| (echo "generated types are stale — run 'make types' and commit the result" && exit 1)
 
 # ── Database (docker-compose Postgres + Alembic) ──────────────────────────────
 db-up:

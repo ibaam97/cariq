@@ -12,37 +12,55 @@ from sse_starlette.sse import EventSourceResponse
 from app.api.deps import get_diagnosis_or_404, get_current_user
 from app.db.session import AsyncSessionLocal, get_db
 from app.models import Diagnosis, DiagnosisStatus
-from app.schemas.diagnosis import DiagnosisResultOut, DiagnosisStateOut, MessageOut
+from app.schemas.diagnosis import (
+	DiagnosisHomeOut,
+	DiagnosisListItemOut,
+	DiagnosisResultOut,
+	DiagnosisStateOut,
+	MessageOut,
+	UsageOut,
+)
+from app.services.cars import get_car_for_user
+from app.services.diagnosis.context import format_car_context
 from app.services.diagnosis.enforcement import questions_remaining
 from app.services.diagnosis.llm_logging import is_over_daily_cap
 from app.services.diagnosis.pipeline import run_diagnosis_turn
-from app.services.diagnosis.quota import QuotaExceededError
+from app.services.diagnosis.quota import QuotaExceededError, get_usage
 from app.services.diagnosis.sse import outcome_to_event
 from app.services.diagnosis.store import (
+	abandon_diagnosis,
 	append_assistant_outcome,
 	append_user_message,
 	create_diagnosis,
 	get_diagnosis_result,
+	get_home,
+	list_diagnoses,
 	list_diagnosis_messages,
 	list_message_history,
 )
 
 router = APIRouter(prefix="/diagnosis", tags=["diagnosis"])
+# /usage and /diagnoses live outside the /diagnosis prefix.
+account_router = APIRouter(tags=["diagnosis"])
 
 
 class CreateDiagnosisRequest(BaseModel):
-	car_context: str = ""
+	car_id: UUID | None = None
 	user_context: str = ""
 
 
 class CreateDiagnosisResponse(BaseModel):
 	id: UUID
+	resumed: bool = False
+
+
+class AbandonDiagnosisResponse(BaseModel):
+	id: UUID
+	status: str
 
 
 class DiagnosisTurnRequest(BaseModel):
 	user_message: str = Field(min_length=1)
-	car_context: str = ""
-	user_context: str = ""
 
 
 @router.post("", response_model=CreateDiagnosisResponse, status_code=status.HTTP_201_CREATED)
@@ -51,12 +69,24 @@ async def create_diagnosis_endpoint(
 	user_id: str = Depends(get_current_user),
 	db: AsyncSession = Depends(get_db),
 ) -> CreateDiagnosisResponse:
+	# Build the car context server-side from the owned car — never trust a
+	# client-supplied context string. The snapshot is then injected on every turn.
+	car_context = ""
+	car_id: str | None = None
+	if payload.car_id is not None:
+		car = await get_car_for_user(db, payload.car_id, user_id)
+		if car is None:
+			raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Car not found")
+		car_context = format_car_context(car)
+		car_id = str(payload.car_id)
+
 	try:
-		diagnosis = await create_diagnosis(
+		creation = await create_diagnosis(
 			db,
 			user_id,
-			car_context=payload.car_context,
-			user_context=payload.user_context,
+			car_context,
+			payload.user_context,
+			car_id=car_id,
 		)
 	except QuotaExceededError as exc:
 		raise HTTPException(
@@ -64,7 +94,7 @@ async def create_diagnosis_endpoint(
 			detail="Monthly diagnosis quota exceeded",
 		) from exc
 
-	return CreateDiagnosisResponse(id=diagnosis.id)
+	return CreateDiagnosisResponse(id=creation.diagnosis.id, resumed=creation.resumed)
 
 
 @router.post("/{diagnosis_id}/turn")
@@ -89,6 +119,11 @@ async def run_turn_endpoint(
 			detail="daily_capacity_reached",
 		)
 
+	# Prompt context is snapshotted onto the diagnosis at creation (server-owned);
+	# the client never supplies it per turn.
+	car_context = diagnosis.car_context
+	user_context = diagnosis.user_context
+
 	async def event_stream() -> AsyncIterator[dict]:
 		# The request-scoped session is torn down once this handler returns the
 		# streaming response, so the generator uses its own session for the turn.
@@ -104,8 +139,8 @@ async def run_turn_endpoint(
 					user_id=user_id,
 					history=persisted_history,
 					new_user_message=payload.user_message,
-					car_context=payload.car_context,
-					user_context=payload.user_context,
+					car_context=car_context,
+					user_context=user_context,
 					questions_remaining=remaining,
 				)
 				# PERSIST FIRST, then emit exactly one typed frame for the turn.
@@ -137,9 +172,57 @@ async def get_diagnosis_state_endpoint(
 	messages = await list_diagnosis_messages(db, user_id, diagnosis_id)
 	result_record = await get_diagnosis_result(db, user_id, diagnosis_id)
 
+	car = await get_car_for_user(db, diagnosis.car_id, user_id) if diagnosis.car_id else None
+
 	return DiagnosisStateOut(
 		id=diagnosis.id,
 		status=str(diagnosis.status),
+		car_id=diagnosis.car_id,
+		car_make=car.make if car else None,
+		car_model=car.model if car else None,
+		car_year=car.year if car else None,
 		messages=[MessageOut.model_validate(row) for row in messages],
 		result=DiagnosisResultOut.model_validate(result_record) if result_record else None,
 	)
+
+
+@router.post("/{diagnosis_id}/abandon", response_model=AbandonDiagnosisResponse)
+async def abandon_diagnosis_endpoint(
+	diagnosis_id: UUID,
+	user_id: str = Depends(get_current_user),
+	db: AsyncSession = Depends(get_db),
+	diagnosis: Diagnosis = Depends(get_diagnosis_or_404),
+) -> AbandonDiagnosisResponse:
+	# Ownership is enforced by get_diagnosis_or_404 (404 for missing/not-owned).
+	if diagnosis.status in {DiagnosisStatus.complete, DiagnosisStatus.closed}:
+		raise HTTPException(
+			status_code=status.HTTP_409_CONFLICT,
+			detail="Diagnosis is already complete or closed",
+		)
+
+	abandoned = await abandon_diagnosis(db, user_id, diagnosis_id)
+	return AbandonDiagnosisResponse(id=abandoned.id, status=str(abandoned.status))
+
+
+@account_router.get("/usage", response_model=UsageOut)
+async def get_usage_endpoint(
+	user_id: str = Depends(get_current_user),
+	db: AsyncSession = Depends(get_db),
+) -> UsageOut:
+	return await get_usage(db, user_id)
+
+
+@account_router.get("/diagnoses/home", response_model=DiagnosisHomeOut)
+async def diagnoses_home_endpoint(
+	user_id: str = Depends(get_current_user),
+	db: AsyncSession = Depends(get_db),
+) -> DiagnosisHomeOut:
+	return await get_home(db, user_id)
+
+
+@account_router.get("/diagnoses", response_model=list[DiagnosisListItemOut])
+async def list_diagnoses_endpoint(
+	user_id: str = Depends(get_current_user),
+	db: AsyncSession = Depends(get_db),
+) -> list[DiagnosisListItemOut]:
+	return await list_diagnoses(db, user_id)

@@ -89,6 +89,29 @@ Migration workflow:
 3. Review the generated SQL, edit if needed, commit.
 4. Run `just migrate` to apply.
 
+## Shared types (mobile ↔ API)
+
+The mobile app's API types are **generated from the FastAPI schemas** — never hand-written. Pydantic response/request models are the single source of truth; `openapi-typescript` converts the exported OpenAPI schema into TypeScript at `apps/mobile/src/types/api.ts`, imported via the `@/types/api` alias.
+
+```bash
+just types           # regenerate apps/mobile/src/types/api.ts from the API schemas
+just types-check     # CI guard: regenerate and fail if the committed types drifted
+just schema-export   # print the raw SQL schema (models → DDL), for reference
+```
+
+Workflow:
+
+1. Change a Pydantic schema in `apps/api/app/schemas/` (or a route's request/response model).
+2. Run `just types` — this exports the OpenAPI schema and rewrites `apps/mobile/src/types/api.ts`.
+3. Commit the regenerated `api.ts` alongside the schema change.
+
+Notes:
+
+- Consume generated types via indexed access, e.g. `components['schemas']['DiagnosisListItemOut']`; alias them in service/type modules (see `apps/mobile/src/services/diagnosis.ts` and `apps/mobile/src/types/cars.ts`).
+- Keep response fields typed precisely on the backend (`Literal[...]`, enums) — the generated TS is only as precise as the Pydantic schema.
+- Client-only shapes (reducer state, normalised view models) stay hand-written; only wire shapes are generated.
+- `just types-check` runs `just types` and fails if `api.ts` is out of sync with the schemas — wire it into CI so a schema change without a regenerate is caught.
+
 ## Environment checklist
 
 ### apps/api/.env

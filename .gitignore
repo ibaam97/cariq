@@ -71,4 +71,7 @@ Thumbs.db
 evals/results/*.jsonl
 apps/api/evals/results/*.jsonl
 
+# Type generation — intermediate OpenAPI dump (the generated api.ts IS committed)
+packages/shared-types/openapi.json
+
 LEARNINGS.MD

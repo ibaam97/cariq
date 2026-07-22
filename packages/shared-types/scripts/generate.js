@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Type generation pipeline for CarIQ.
-// Uses datamodel-code-generator (Python) to convert Pydantic schemas → TypeScript.
-//
-// Prerequisites (run once in apps/api venv):
-//   uv pip install datamodel-code-generator
+// Exports the FastAPI OpenAPI schema, then generates TypeScript types from it
+// with openapi-typescript. Output lands in the mobile app's src tree so it can
+// be imported via the existing `@/` alias — the mobile app is the sole TS
+// consumer and there is no monorepo workspace / Metro symlink to bridge a
+// separate package.
 //
 // Usage: npm run generate (from packages/shared-types) or `make types` from repo root.
 
@@ -15,33 +16,23 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, '..', '..', '..');
 const apiDir = join(repoRoot, 'apps', 'api');
-const outFile = join(__dirname, '..', 'src', 'index.ts');
-
-mkdirSync(join(__dirname, '..', 'src'), { recursive: true });
-
-console.log('Generating TypeScript types from Pydantic schemas…');
-
-// Export OpenAPI schema from FastAPI, then generate TS types from it.
-// The two-step approach avoids needing a running server.
+const mobileTypesDir = join(repoRoot, 'apps', 'mobile', 'src', 'types');
 const schemaOut = join(__dirname, '..', 'openapi.json');
+const outFile = join(mobileTypesDir, 'api.ts');
 
+mkdirSync(mobileTypesDir, { recursive: true });
+
+console.log('Exporting OpenAPI schema from FastAPI…');
+// Two-step approach (export schema, then generate) avoids needing a running server.
 execSync(
-  `cd ${apiDir} && uv run python -c "
-import json, sys
-from app.main import app
-print(json.dumps(app.openapi()))
-" > ${schemaOut}`,
+  `cd ${apiDir} && uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi()))" > ${schemaOut}`,
   { stdio: 'inherit' },
 );
 
-execSync(
-  `cd ${apiDir} && uv run datamodel-codegen \
-    --input ${schemaOut} \
-    --input-file-type openapi \
-    --output ${outFile} \
-    --output-model-type typescript \
-    --target-python-version 3.12`,
-  { stdio: 'inherit' },
-);
+console.log('Generating TypeScript types with openapi-typescript…');
+execSync(`npx openapi-typescript ${schemaOut} --output ${outFile}`, {
+  stdio: 'inherit',
+  cwd: join(__dirname, '..'),
+});
 
 console.log(`Types written to ${outFile}`);

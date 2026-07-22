@@ -77,7 +77,7 @@ async def test_over_daily_cap_returns_503_and_never_calls_model(
     user_id, client, _ = user_and_client
 
     async with AsyncSessionLocal() as session:
-        diagnosis = await create_diagnosis(session, user_id, "car", "user")
+        diagnosis = (await create_diagnosis(session, user_id, "car", "user")).diagnosis
 
     async def _fake_over_cap(_: object) -> bool:
         return True
@@ -109,7 +109,7 @@ async def test_stream_persists_before_result_event(
     user_id, client, _ = user_and_client
 
     async with AsyncSessionLocal() as session:
-        diagnosis = await create_diagnosis(session, user_id, "car", "user")
+        diagnosis = (await create_diagnosis(session, user_id, "car", "user")).diagnosis
 
     order: list[str] = []
 
@@ -147,7 +147,7 @@ async def test_get_state_returns_ordered_messages_and_result(
     user_id, client, _ = user_and_client
 
     async with AsyncSessionLocal() as session:
-        diagnosis = await create_diagnosis(session, user_id, "car", "user")
+        diagnosis = (await create_diagnosis(session, user_id, "car", "user")).diagnosis
         base = datetime.now(timezone.utc)
         session.add(
             Message(
@@ -213,7 +213,7 @@ async def test_get_state_cross_user_returns_404(
     owner_id, _owner_client, _ = user_and_client
 
     async with AsyncSessionLocal() as session:
-        diagnosis = await create_diagnosis(session, owner_id, "car", "user")
+        diagnosis = (await create_diagnosis(session, owner_id, "car", "user")).diagnosis
 
     other_email = f"sse-other-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:

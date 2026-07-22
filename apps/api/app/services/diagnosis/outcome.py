@@ -16,6 +16,7 @@ class Origin(StrEnum):
 
 class ClosedReason(StrEnum):
     off_topic = "off_topic"
+    abandoned = "abandoned"
 
 
 class ModelTurn(BaseModel):

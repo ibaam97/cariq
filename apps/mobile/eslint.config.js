@@ -14,6 +14,6 @@ export default defineConfig([
     },
   },
   {
-    ignores: ["node_modules/", ".expo/", "dist/", "babel.config.js"],
+    ignores: ["node_modules/", ".expo/", "dist/", "babel.config.js", "src/types/api.ts"],
   },
 ]);

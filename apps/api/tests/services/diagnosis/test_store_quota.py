@@ -9,7 +9,13 @@ import pytest
 from sqlalchemy import delete, select, text
 
 from app.db.session import AsyncSessionLocal
-from app.models import DiagnosisResultRecord, Message, UsageCounter, User
+from app.models import (
+    DiagnosisResultRecord,
+    DiagnosisStatus,
+    Message,
+    UsageCounter,
+    User,
+)
 from app.schemas.diagnosis import CompleteTurn, CostRange, DiagnosisResult, GatheringTurn
 from app.services.diagnosis.enforcement import count_asked, questions_remaining
 from app.services.diagnosis.outcome import Closed, ClosedReason, ModelTurn, Origin
@@ -19,6 +25,7 @@ from app.services.diagnosis.store import (
     append_assistant_outcome,
     append_user_message,
     create_diagnosis,
+    get_active_diagnosis,
     get_diagnosis_for_user,
     list_message_history,
 )
@@ -55,19 +62,120 @@ async def _cleanup_users(*emails: str) -> None:
         await session.commit()
 
 
+async def _close_active(user_id: str) -> None:
+    # Terminalise the active diagnosis so the next create is a genuine new one
+    # (the one-active rule otherwise resumes it without consuming quota).
+    async with AsyncSessionLocal() as session:
+        active = await get_active_diagnosis(session, user_id)
+        assert active is not None
+        active.status = DiagnosisStatus.closed
+        await session.commit()
+
+
 @pytest.mark.asyncio
 async def test_quota_three_creates_pass_fourth_fails() -> None:
     email = f"quota-{uuid4()}@test.local"
     user = await _create_user(email)
 
     try:
-        async with AsyncSessionLocal() as session:
-            for _ in range(3):
+        for _ in range(3):
+            async with AsyncSessionLocal() as session:
                 await create_diagnosis(session, str(user.id), "car", "user")
+            await _close_active(str(user.id))
 
         async with AsyncSessionLocal() as session:
             with pytest.raises(QuotaExceededError):
                 await create_diagnosis(session, str(user.id), "car", "user")
+    finally:
+        await _cleanup_users(email)
+
+
+@pytest.mark.asyncio
+async def test_create_diagnosis_increments_usage_counter_by_n() -> None:
+    email = f"count-{uuid4()}@test.local"
+    user = await _create_user(email)
+    month = datetime.now(UTC).strftime("%Y-%m")
+
+    try:
+        # Three genuine creates: close the active between each so the one-active
+        # rule doesn't short-circuit to a (quota-free) resume.
+        for _ in range(3):
+            async with AsyncSessionLocal() as session:
+                await create_diagnosis(session, str(user.id), "car", "user")
+            await _close_active(str(user.id))
+
+        async with AsyncSessionLocal() as session:
+            stmt = select(UsageCounter.count).where(
+                UsageCounter.user_id == user.id,
+                UsageCounter.month == month,
+            )
+            assert (await session.execute(stmt)).scalar_one() == 3
+
+        # Fourth create is rejected, and the counter stays over the limit.
+        async with AsyncSessionLocal() as session:
+            with pytest.raises(QuotaExceededError):
+                await create_diagnosis(session, str(user.id), "car", "user")
+
+        async with AsyncSessionLocal() as session:
+            stmt = select(UsageCounter.count).where(
+                UsageCounter.user_id == user.id,
+                UsageCounter.month == month,
+            )
+            assert (await session.execute(stmt)).scalar_one() == 4
+    finally:
+        await _cleanup_users(email)
+
+
+@pytest.mark.asyncio
+async def test_create_with_active_returns_same_id_and_skips_quota() -> None:
+    email = f"active-{uuid4()}@test.local"
+    user = await _create_user(email)
+    month = datetime.now(UTC).strftime("%Y-%m")
+
+    try:
+        async with AsyncSessionLocal() as session:
+            first = await create_diagnosis(session, str(user.id), "car", "user")
+            assert first.resumed is False
+
+        async with AsyncSessionLocal() as session:
+            second = await create_diagnosis(session, str(user.id), "car", "user")
+            assert second.resumed is True
+            assert second.diagnosis.id == first.diagnosis.id
+
+        # Only the genuine first create consumed quota.
+        async with AsyncSessionLocal() as session:
+            stmt = select(UsageCounter.count).where(
+                UsageCounter.user_id == user.id,
+                UsageCounter.month == month,
+            )
+            assert (await session.execute(stmt)).scalar_one() == 1
+    finally:
+        await _cleanup_users(email)
+
+
+@pytest.mark.asyncio
+async def test_create_without_active_consumes_quota() -> None:
+    email = f"noactive-{uuid4()}@test.local"
+    user = await _create_user(email)
+    month = datetime.now(UTC).strftime("%Y-%m")
+
+    try:
+        async with AsyncSessionLocal() as session:
+            first = await create_diagnosis(session, str(user.id), "car", "user")
+            assert first.resumed is False
+        await _close_active(str(user.id))
+
+        async with AsyncSessionLocal() as session:
+            second = await create_diagnosis(session, str(user.id), "car", "user")
+            assert second.resumed is False
+            assert second.diagnosis.id != first.diagnosis.id
+
+        async with AsyncSessionLocal() as session:
+            stmt = select(UsageCounter.count).where(
+                UsageCounter.user_id == user.id,
+                UsageCounter.month == month,
+            )
+            assert (await session.execute(stmt)).scalar_one() == 2
     finally:
         await _cleanup_users(email)
 
@@ -156,11 +264,12 @@ async def test_get_diagnosis_for_user_enforces_ownership() -> None:
 
     try:
         async with AsyncSessionLocal() as session:
-            diagnosis = await create_diagnosis(session, str(user_a.id), "car", "user")
+            creation = await create_diagnosis(session, str(user_a.id), "car", "user")
+            diagnosis_id = creation.diagnosis.id
 
         async with AsyncSessionLocal() as session:
-            seen_by_owner = await get_diagnosis_for_user(session, diagnosis.id, str(user_a.id))
-            seen_by_other = await get_diagnosis_for_user(session, diagnosis.id, str(user_b.id))
+            seen_by_owner = await get_diagnosis_for_user(session, diagnosis_id, str(user_a.id))
+            seen_by_other = await get_diagnosis_for_user(session, diagnosis_id, str(user_b.id))
 
         assert seen_by_owner is not None
         assert seen_by_other is None
@@ -175,7 +284,8 @@ async def test_terminal_guard_blocks_appending_to_complete_or_closed() -> None:
 
     try:
         async with AsyncSessionLocal() as session:
-            diagnosis_complete = await create_diagnosis(session, str(user.id), "car", "user")
+            creation = await create_diagnosis(session, str(user.id), "car", "user")
+            diagnosis_complete = creation.diagnosis
             await append_assistant_outcome(
                 session,
                 str(user.id),
@@ -192,7 +302,8 @@ async def test_terminal_guard_blocks_appending_to_complete_or_closed() -> None:
                 await append_user_message(session, str(user.id), diagnosis_complete.id, "one more message")
 
         async with AsyncSessionLocal() as session:
-            diagnosis_closed = await create_diagnosis(session, str(user.id), "car", "user")
+            creation = await create_diagnosis(session, str(user.id), "car", "user")
+            diagnosis_closed = creation.diagnosis
             await append_assistant_outcome(
                 session,
                 str(user.id),
@@ -215,7 +326,7 @@ async def test_complete_outcome_persists_origin_and_result_row() -> None:
 
     try:
         async with AsyncSessionLocal() as session:
-            diagnosis = await create_diagnosis(session, str(user.id), "car", "user")
+            diagnosis = (await create_diagnosis(session, str(user.id), "car", "user")).diagnosis
             result = _result_payload()
             raw = json.dumps({"phase": "complete", "result": result.model_dump(mode="python")})
 
@@ -255,7 +366,7 @@ async def test_closed_outcome_sets_status_closed_and_writes_no_result() -> None:
 
     try:
         async with AsyncSessionLocal() as session:
-            diagnosis = await create_diagnosis(session, str(user.id), "car", "user")
+            diagnosis = (await create_diagnosis(session, str(user.id), "car", "user")).diagnosis
 
             await append_assistant_outcome(
                 session,
@@ -290,7 +401,7 @@ async def test_questions_remaining_derived_from_persisted_history() -> None:
 
     try:
         async with AsyncSessionLocal() as session:
-            diagnosis = await create_diagnosis(session, str(user.id), "car", "user")
+            diagnosis = (await create_diagnosis(session, str(user.id), "car", "user")).diagnosis
             await append_user_message(session, str(user.id), diagnosis.id, "First symptom")
             await append_assistant_outcome(
                 session,

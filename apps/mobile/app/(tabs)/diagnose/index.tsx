@@ -1,12 +1,13 @@
-// Diagnose tab — shows car greeting and diagnosis entry points.
-// AI diagnosis flow is wired in a later feature.
+// Diagnose tab — car greeting plus the diagnosis hub (DiagnosisHome), which owns
+// resume / start-new / quota / limit / history, all fed by GET /diagnoses/home.
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import { COLORS, SPACING } from '@/lib/constants';
-import { getCar } from '@/services/cars';
 import { getActiveCarId } from '@/services/auth';
+import { getCar } from '@/services/cars';
+import DiagnosisHome from '@/features/diagnosis/DiagnosisHome';
 import type { Car } from '@/types/cars';
 
 const QUICK_ACTIONS = [
@@ -49,10 +50,7 @@ export default function DiagnoseScreen() {
         </Pressable>
       )}
 
-      <Pressable style={styles.diagnoseBtn} accessibilityRole="button">
-        <Text style={styles.diagnoseBtnText}>Start a diagnosis</Text>
-        <Text style={styles.diagnoseBtnSub}>Not wired yet — coming soon</Text>
-      </Pressable>
+      <DiagnosisHome carId={car?.id ?? null} />
 
       <Text style={styles.sectionLabel}>Quick actions</Text>
       <View style={styles.quickActions}>
@@ -72,14 +70,6 @@ const styles = StyleSheet.create({
   loader: { marginTop: SPACING.lg },
   greeting: { fontSize: 22, fontWeight: '700', color: COLORS.textPrimary },
   switchCar: { fontSize: 14, fontWeight: '500', color: COLORS.free },
-  diagnoseBtn: {
-    backgroundColor: COLORS.free,
-    borderRadius: 12,
-    padding: SPACING.lg,
-    gap: SPACING.xs,
-  },
-  diagnoseBtnText: { fontSize: 18, fontWeight: '700', color: '#fff' },
-  diagnoseBtnSub: { fontSize: 13, color: 'rgba(255,255,255,0.8)' },
   sectionLabel: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 },
   quickActions: { gap: SPACING.sm },
   quickCard: {

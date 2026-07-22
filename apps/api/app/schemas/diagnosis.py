@@ -126,7 +126,7 @@ DiagnosisTurn = Annotated[GatheringTurn | CompleteTurn, Field(discriminator="pha
 class MessageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    role: str
+    role: Literal["user", "assistant"]
     phase: str | None
     intent: str | None
     origin: str | None
@@ -156,6 +156,52 @@ class DiagnosisResultOut(BaseModel):
 
 class DiagnosisStateOut(BaseModel):
     id: UUID
-    status: str
+    status: Literal["active", "complete", "closed"]
+    car_id: UUID | None
+    car_make: str | None
+    car_model: str | None
+    car_year: int | None
     messages: list[MessageOut]
     result: DiagnosisResultOut | None
+
+
+class UsageOut(BaseModel):
+    month: str
+    used: int
+    # limit/remaining are null for Pro (unlimited); FREE_MONTHLY_QUOTA for free.
+    limit: int | None
+    remaining: int | None
+    resets_on: str
+    is_pro: bool
+
+
+class DiagnosisListItemOut(BaseModel):
+    id: UUID
+    status: Literal["active", "complete", "closed"]
+    likely_cause: str | None
+    created_at: datetime
+    car_id: UUID | None
+    car_make: str | None
+    car_model: str | None
+    car_year: int | None
+
+
+class HomeActiveOut(BaseModel):
+    id: UUID
+    last_message_preview: str | None
+    questions_answered: int
+    updated_at: datetime
+
+
+class HomeRecentItemOut(BaseModel):
+    id: UUID
+    status: Literal["complete", "closed"]
+    likely_cause: str | None
+    safety_critical: bool
+    created_at: datetime
+
+
+class DiagnosisHomeOut(BaseModel):
+    active: HomeActiveOut | None
+    usage: UsageOut
+    recent: list[HomeRecentItemOut]

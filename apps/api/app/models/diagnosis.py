@@ -40,8 +40,8 @@ class Diagnosis(Base):
             name="diagnoses_status_check",
         ),
         Index("diagnoses_user_id_idx", "user_id"),
+        Index("diagnoses_car_id_idx", "car_id"),
     )
-
     id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
         primary_key=True,
@@ -53,6 +53,12 @@ class Diagnosis(Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
         comment="Owning user.",
+    )
+    car_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("cars.id", ondelete="SET NULL"),
+        nullable=True,
+        comment="Car this diagnosis is about; nulled if the car is later deleted.",
     )
     status: Mapped[DiagnosisStatus] = mapped_column(
         Text,
@@ -69,6 +75,18 @@ class Diagnosis(Base):
         Text,
         nullable=False,
         comment="Prompt hash snapshot at diagnosis creation.",
+    )
+    car_context: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("''"),
+        comment="Car profile snapshot injected into the prompt on every turn.",
+    )
+    user_context: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("''"),
+        comment="User-provided context snapshot injected into the prompt on every turn.",
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

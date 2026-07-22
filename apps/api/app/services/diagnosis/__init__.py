@@ -15,11 +15,13 @@ from app.services.diagnosis.pipeline import PipelineResult, run_diagnosis_turn
 from app.services.diagnosis.prompt_loader import PROMPT_HASH, PROMPT_VERSION, render_system_prompt
 from app.services.diagnosis.quota import FREE_MONTHLY_QUOTA, QuotaExceededError, check_and_reserve_quota
 from app.services.diagnosis.store import (
+	DiagnosisCreation,
 	DiagnosisNotFoundError,
 	DiagnosisTerminalError,
 	append_assistant_outcome,
 	append_user_message,
 	create_diagnosis,
+	get_active_diagnosis,
 	get_diagnosis_for_user,
 	get_diagnosis_result,
 	list_diagnosis_messages,
@@ -28,6 +30,7 @@ from app.services.diagnosis.store import (
 
 __all__ = [
 	"AnthropicDiagnosisProvider",
+	"DiagnosisCreation",
 	"DiagnosisNotFoundError",
 	"DiagnosisTerminalError",
 	"FREE_MONTHLY_QUOTA",
@@ -44,6 +47,7 @@ __all__ = [
 	"check_and_reserve_quota",
 	"create_diagnosis",
 	"diagnosis_spend_today_pence",
+	"get_active_diagnosis",
 	"get_diagnosis_for_user",
 	"get_diagnosis_result",
 	"is_over_daily_cap",

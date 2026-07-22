@@ -1,5 +1,6 @@
-// Auto-generated TypeScript types from CarIQ Pydantic schemas.
-// Run `make types` to regenerate. Do not edit manually.
-// This file is intentionally empty until the first `make types` run.
+// This package is the type-generation tooling, not a consumed library.
+// `make types` exports the FastAPI OpenAPI schema and generates TypeScript into
+// apps/mobile/src/types/api.ts (the mobile app is the sole TS consumer, and there
+// is no monorepo workspace / Metro symlink to bridge a separate package).
 
 export {};
