@@ -37,7 +37,7 @@ app.include_router(chat.router)
 app.include_router(vehicle_catalogue.router)
 
 @app.get("/debug-sentry")
-async def debug_sentry():
+async def debug_sentry() -> None:
     raise RuntimeError("Sentry API test")
 
 
