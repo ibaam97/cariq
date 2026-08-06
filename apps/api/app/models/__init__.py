@@ -8,6 +8,12 @@ from app.models.diagnosis import (
 	MessageRole,
 	UsageCounter,
 )
+from app.models.maintenance import (
+	MaintenanceEvent,
+	MaintenanceSchedule,
+	ScheduleRollPolicy,
+	ScheduleStatus,
+)
 from app.models.observability import ExternalAPICall, LLMCall
 from app.models.users import User
 from app.models.vehicle_catalogue import VehicleCatalogueEntry
@@ -21,8 +27,12 @@ __all__ = [
 	"DiagnosisResultRecord",
 	"ExternalAPICall",
 	"LLMCall",
+	"MaintenanceEvent",
+	"MaintenanceSchedule",
 	"Message",
 	"MessageRole",
+	"ScheduleRollPolicy",
+	"ScheduleStatus",
 	"User",
 	"UsageCounter",
 	"VehicleCatalogueEntry",
