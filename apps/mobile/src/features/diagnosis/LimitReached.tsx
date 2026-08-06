@@ -24,6 +24,7 @@ export default function LimitReached({ usage, onUpgrade }: Props) {
         accessibilityRole="button"
         accessibilityLabel="Upgrade to Pro"
       >
+        {/* TODO: IE copy variant — subscription price/currency should reflect user country. */}
         <Text style={styles.upgradeText}>Upgrade to Pro (£4.99/mo)</Text>
       </Pressable>
     </View>

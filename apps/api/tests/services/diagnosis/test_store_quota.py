@@ -47,9 +47,9 @@ def _result_payload() -> DiagnosisResult:
     )
 
 
-async def _create_user(email: str, *, tier: str = "free") -> User:
+async def _create_user(email: str, *, tier: str = "free", country: str = "GB") -> User:
     async with AsyncSessionLocal() as session:
-        user = User(email=email, password_hash="hash", tier=tier)
+        user = User(email=email, country=country, password_hash="hash", tier=tier)
         session.add(user)
         await session.commit()
         await session.refresh(user)

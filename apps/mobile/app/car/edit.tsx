@@ -89,6 +89,7 @@ export default function EditCarScreen() {
   const [transmission, setTransmission] = useState<Transmission | null>(null);
   const [drivetrain, setDrivetrain] = useState<Drivetrain | null>(null);
   const [mileage, setMileage] = useState('');
+  const [annualMileageRate, setAnnualMileageRate] = useState('');
   const [lastService, setLastService] = useState<string | null>(null);
   const [tyreDate, setTyreDate] = useState<string | null>(null);
   const [nctDate, setNctDate] = useState<string | null>(null);
@@ -117,6 +118,7 @@ export default function EditCarScreen() {
           setTransmission(c.transmission ?? null);
           setDrivetrain(c.drivetrain ?? null);
           setMileage(c.mileage != null ? String(c.mileage) : '');
+          setAnnualMileageRate(c.annual_mileage_rate != null ? String(c.annual_mileage_rate) : '');
           setLastService(c.last_service_date ?? null);
           setTyreDate(c.tyre_date ?? null);
           setNctDate(c.nct_mot_due ?? null);
@@ -143,8 +145,11 @@ export default function EditCarScreen() {
     if (mileage && (!/^\d+$/.test(mileage) || Number(mileage) > 1_000_000)) {
       e['mileage'] = 'Enter a valid mileage';
     }
+    if (annualMileageRate && (!/^\d+$/.test(annualMileageRate) || Number(annualMileageRate) > 100_000)) {
+      e['annual_mileage_rate'] = 'Enter a valid annual mileage';
+    }
     return e;
-  }, [make, model, year, mileage]);
+  }, [make, model, year, mileage, annualMileageRate]);
 
   const handleSave = async () => {
     if (saving || !car) return;
@@ -163,6 +168,7 @@ export default function EditCarScreen() {
         transmission,
         drivetrain,
         mileage: mileage ? Number(mileage) : null,
+        annual_mileage_rate: annualMileageRate ? Number(annualMileageRate) : null,
         last_service_date: lastService,
         tyre_date: tyreDate,
         nct_mot_due: nctDate,
@@ -297,8 +303,17 @@ export default function EditCarScreen() {
           value={mileage}
           onChange={setMileage}
           keyboardType="number-pad"
-          hint="Optional"
+          hint="Optional · Keeping this up to date improves your maintenance reminders."
           error={errors['mileage']}
+        />
+        <Field
+          label="Roughly how many miles a year?"
+          value={annualMileageRate}
+          onChange={setAnnualMileageRate}
+          keyboardType="number-pad"
+          hint="Optional · Defaults to ~8,000"
+          maxLength={6}
+          error={errors['annual_mileage_rate']}
         />
         <DatePickerField
           label="Last service date"
@@ -323,6 +338,7 @@ export default function EditCarScreen() {
           onChange={setNctDate}
           minimumDate={new Date(1980, 0, 1)}
         />
+        {/* TODO: IE copy variant — label should reflect NCT vs MOT by user country. */}
 
         <Pressable
           style={[styles.saveBtn, saving && styles.btnDisabled]}

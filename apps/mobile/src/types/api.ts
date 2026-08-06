@@ -69,7 +69,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update Me */
+        patch: operations["update_me_auth_me_patch"];
         trace?: never;
     };
     "/cars": {
@@ -228,6 +229,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/maintenance/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Maintenance Presets */
+        get: operations["list_maintenance_presets_maintenance_presets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vehicle-catalogue/makes": {
         parameters: {
             query?: never;
@@ -340,6 +358,8 @@ export interface components {
             year: number;
             /** Mileage */
             mileage?: number | null;
+            /** Annual Mileage Rate */
+            annual_mileage_rate?: number | null;
             fuel_type: components["schemas"]["FuelType"];
             transmission?: components["schemas"]["Transmission"] | null;
             drivetrain?: components["schemas"]["Drivetrain"] | null;
@@ -370,6 +390,8 @@ export interface components {
             year: number;
             /** Mileage */
             mileage: number | null;
+            /** Annual Mileage Rate */
+            annual_mileage_rate: number | null;
             fuel_type: components["schemas"]["FuelType"];
             transmission: components["schemas"]["Transmission"] | null;
             drivetrain: components["schemas"]["Drivetrain"] | null;
@@ -400,6 +422,8 @@ export interface components {
             year?: number | null;
             /** Mileage */
             mileage?: number | null;
+            /** Annual Mileage Rate */
+            annual_mileage_rate?: number | null;
             fuel_type?: components["schemas"]["FuelType"] | null;
             transmission?: components["schemas"]["Transmission"] | null;
             drivetrain?: components["schemas"]["Drivetrain"] | null;
@@ -410,15 +434,15 @@ export interface components {
             /** Nct Mot Due */
             nct_mot_due?: string | null;
         };
+        /**
+         * CountryCode
+         * @enum {string}
+         */
+        CountryCode: "GB" | "IE";
         /** CreateDiagnosisRequest */
         CreateDiagnosisRequest: {
             /** Car Id */
             car_id?: string | null;
-            /**
-             * User Context
-             * @default
-             */
-            user_context: string;
         };
         /** CreateDiagnosisResponse */
         CreateDiagnosisResponse: {
@@ -601,6 +625,22 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MaintenancePresetOut */
+        MaintenancePresetOut: {
+            /** Type */
+            type: string;
+            /** Label */
+            label: string;
+            /** Interval Months */
+            interval_months: number | null;
+            /** Interval Miles */
+            interval_miles: number | null;
+            roll_policy: components["schemas"]["RollPolicy"];
+            /** Early Renewal Grace Days */
+            early_renewal_grace_days: number | null;
+            /** Renewal Strategy */
+            renewal_strategy: string | null;
+        };
         /** MessageOut */
         MessageOut: {
             /**
@@ -627,6 +667,11 @@ export interface components {
             /** Refresh Token */
             refresh_token: string;
         };
+        /**
+         * RollPolicy
+         * @enum {string}
+         */
+        RollPolicy: "from_completion" | "from_due_date" | "custom";
         /** SignupRequest */
         SignupRequest: {
             /**
@@ -636,6 +681,7 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+            country: components["schemas"]["CountryCode"];
         };
         /** TokenPair */
         TokenPair: {
@@ -681,6 +727,7 @@ export interface components {
              * Format: email
              */
             email: string;
+            country: components["schemas"]["CountryCode"];
             /** Tier */
             tier: string;
             /**
@@ -693,6 +740,10 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** UserUpdateRequest */
+        UserUpdateRequest: {
+            country: components["schemas"]["CountryCode"];
         };
         /** ValidationError */
         ValidationError: {
@@ -831,6 +882,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserRead"];
+                };
+            };
+        };
+    };
+    update_me_auth_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1169,6 +1253,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiagnosisListItemOut"][];
+                };
+            };
+        };
+    };
+    list_maintenance_presets_maintenance_presets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePresetOut"][];
                 };
             };
         };

@@ -82,6 +82,7 @@ export default function NewCarScreen() {
   const [model, setModel] = useState<string | null>(null);
   const [year, setYear] = useState<string | null>(null);
   const [mileage, setMileage] = useState('');
+  const [annualMileageRate, setAnnualMileageRate] = useState('');
   const [fuelType, setFuelType] = useState<FuelType | null>(null);
   const [transmission, setTransmission] = useState<Transmission | null>(null);
   const [drivetrain, setDrivetrain] = useState<Drivetrain | null>(null);
@@ -155,6 +156,9 @@ export default function NewCarScreen() {
         transmission,
         drivetrain,
         mileage: mileage.trim() ? Number(mileage.trim()) : null,
+        ...(annualMileageRate.trim()
+          ? { annual_mileage_rate: Number(annualMileageRate.trim()) }
+          : {}),
       });
       await saveActiveCarId(car.id);
       router.back();
@@ -221,6 +225,18 @@ export default function NewCarScreen() {
             placeholder='48000'
             keyboardType='number-pad'
             maxLength={7}
+          />
+        </Field>
+        <Text style={styles.helperText}>Keeping this up to date improves your maintenance reminders.</Text>
+
+        <Field label='Roughly how many miles a year? (optional)'>
+          <TextInput
+            style={styles.input}
+            value={annualMileageRate}
+            onChangeText={setAnnualMileageRate}
+            placeholder='Defaults to ~8,000'
+            keyboardType='number-pad'
+            maxLength={6}
           />
         </Field>
 
@@ -327,6 +343,7 @@ const styles = StyleSheet.create({
   },
   inputError: { borderColor: '#B91C1C' },
   errorText: { fontSize: 13, color: '#B91C1C' },
+  helperText: { fontSize: 12, color: COLORS.gray, marginTop: -10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingVertical: 8,

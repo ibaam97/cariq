@@ -20,11 +20,12 @@ export type DiagnosisHome = components['schemas']['DiagnosisHomeOut'];
 export type AbandonDiagnosisResponse = components['schemas']['AbandonDiagnosisResponse'];
 
 export function createDiagnosis(
-  payload: { car_id?: string | null; user_context?: string } = {},
+  payload: { car_id?: string | null } = {},
 ): Promise<CreateDiagnosisResponse> {
+  // user_context is server-assembled; never sent from the client
+  // (prompt-injection surface).
   return api.post<CreateDiagnosisResponse>('/diagnosis', {
     car_id: payload.car_id ?? null,
-    user_context: payload.user_context ?? '',
   });
 }
 

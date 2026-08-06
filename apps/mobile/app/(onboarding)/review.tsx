@@ -44,6 +44,7 @@ export default function ReviewScreen() {
     transmission?: Transmission;
     drivetrain?: Drivetrain;
     mileage: string;
+    annual_mileage_rate: string;
     last_service_date: string;
     tyre_date: string;
     nct_mot_due: string;
@@ -66,6 +67,9 @@ export default function ReviewScreen() {
         last_service_date: params.last_service_date || null,
         tyre_date: params.tyre_date || null,
         nct_mot_due: params.nct_mot_due || null,
+        ...(params.annual_mileage_rate
+          ? { annual_mileage_rate: Number(params.annual_mileage_rate) }
+          : {}),
       });
       await saveActiveCarId(car.id);
       router.replace('/(tabs)/diagnose');
@@ -107,9 +111,14 @@ export default function ReviewScreen() {
           value={params.drivetrain ? DRIVETRAIN_LABELS[params.drivetrain] : null}
         />
         <ReviewRow label="Mileage" value={params.mileage ? `${Number(params.mileage).toLocaleString()} mi` : null} />
+        <ReviewRow
+          label="Annual mileage"
+          value={params.annual_mileage_rate ? `${Number(params.annual_mileage_rate).toLocaleString()} mi/year` : null}
+        />
         <ReviewRow label="Last service" value={params.last_service_date || null} />
         <ReviewRow label="Tyre date" value={params.tyre_date || null} />
         <ReviewRow label="NCT / MOT due" value={params.nct_mot_due || null} />
+        {/* TODO: IE copy variant — label should reflect NCT vs MOT by user country. */}
       </View>
 
       <Pressable

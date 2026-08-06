@@ -24,8 +24,8 @@ async def two_auth_clients() -> AsyncIterator[tuple[AsyncClient, str, AsyncClien
     email_b = f"router-b-{uuid4()}@test.local"
 
     async with AsyncSessionLocal() as session:
-        user_a = User(email=email_a, password_hash=hash_password("pw-a"))
-        user_b = User(email=email_b, password_hash=hash_password("pw-b"))
+        user_a = User(email=email_a, country="GB", password_hash=hash_password("pw-a"))
+        user_b = User(email=email_b, country="GB", password_hash=hash_password("pw-b"))
         session.add_all([user_a, user_b])
         await session.commit()
         await session.refresh(user_a)

@@ -34,6 +34,7 @@ class CarCreate(BaseModel):
     model: str = Field(min_length=1)
     year: int
     mileage: int | None = Field(default=None, ge=0)
+    annual_mileage_rate: int | None = Field(default=None, ge=1)
     fuel_type: FuelType
     transmission: Transmission | None = None
     drivetrain: Drivetrain | None = None
@@ -55,6 +56,7 @@ class CarUpdate(BaseModel):
     model: str | None = Field(default=None, min_length=1)
     year: int | None = None
     mileage: int | None = Field(default=None, ge=0)
+    annual_mileage_rate: int | None = Field(default=None, ge=1)
     fuel_type: FuelType | None = None
     transmission: Transmission | None = None
     drivetrain: Drivetrain | None = None
@@ -88,6 +90,7 @@ class CarRead(BaseModel):
     model: str
     year: int
     mileage: int | None
+    annual_mileage_rate: int | None
     fuel_type: FuelType
     transmission: Transmission | None
     drivetrain: Drivetrain | None

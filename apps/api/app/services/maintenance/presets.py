@@ -17,6 +17,7 @@ class Preset(BaseModel):
     roll_policy: RollPolicy
     country: str
     interval_months_after_10y: int | None = None
+    early_renewal_grace_days: int | None = None
     renewal_strategy: str | None = None
 
 
@@ -28,6 +29,7 @@ _GB_PRESETS: tuple[Preset, ...] = (
         interval_miles=None,
         roll_policy=RollPolicy.from_due_date,
         country="GB",
+        early_renewal_grace_days=31,
     ),
     Preset(
         type="road_tax",
@@ -36,6 +38,7 @@ _GB_PRESETS: tuple[Preset, ...] = (
         interval_miles=None,
         roll_policy=RollPolicy.from_due_date,
         country="GB",
+        early_renewal_grace_days=31,
     ),
     Preset(
         type="insurance",
@@ -44,6 +47,7 @@ _GB_PRESETS: tuple[Preset, ...] = (
         interval_miles=None,
         roll_policy=RollPolicy.from_due_date,
         country="GB",
+        early_renewal_grace_days=31,
     ),
     Preset(
         type="full_service",
@@ -52,6 +56,7 @@ _GB_PRESETS: tuple[Preset, ...] = (
         interval_miles=10000,
         roll_policy=RollPolicy.from_completion,
         country="GB",
+        early_renewal_grace_days=None,
     ),
     Preset(
         type="oil_change",
@@ -60,6 +65,7 @@ _GB_PRESETS: tuple[Preset, ...] = (
         interval_miles=10000,
         roll_policy=RollPolicy.from_completion,
         country="GB",
+        early_renewal_grace_days=None,
     ),
     Preset(
         type="brake_fluid",
@@ -68,6 +74,7 @@ _GB_PRESETS: tuple[Preset, ...] = (
         interval_miles=None,
         roll_policy=RollPolicy.from_completion,
         country="GB",
+        early_renewal_grace_days=None,
     ),
     Preset(
         type="cambelt",
@@ -76,6 +83,7 @@ _GB_PRESETS: tuple[Preset, ...] = (
         interval_miles=70000,
         roll_policy=RollPolicy.from_completion,
         country="GB",
+        early_renewal_grace_days=None,
     ),
 )
 
@@ -88,6 +96,7 @@ _IE_PRESETS: tuple[Preset, ...] = (
         roll_policy=RollPolicy.custom,
         country="IE",
         interval_months_after_10y=12,
+        early_renewal_grace_days=31,
         renewal_strategy="ie_nct",
     ),
     Preset(
@@ -97,6 +106,7 @@ _IE_PRESETS: tuple[Preset, ...] = (
         interval_miles=None,
         roll_policy=RollPolicy.from_due_date,
         country="IE",
+        early_renewal_grace_days=31,
     ),
     Preset(
         type="insurance",
@@ -105,6 +115,7 @@ _IE_PRESETS: tuple[Preset, ...] = (
         interval_miles=None,
         roll_policy=RollPolicy.from_due_date,
         country="IE",
+        early_renewal_grace_days=31,
     ),
     Preset(
         type="full_service",
@@ -113,6 +124,7 @@ _IE_PRESETS: tuple[Preset, ...] = (
         interval_miles=10000,
         roll_policy=RollPolicy.from_completion,
         country="IE",
+        early_renewal_grace_days=None,
     ),
     Preset(
         type="oil_change",
@@ -121,6 +133,7 @@ _IE_PRESETS: tuple[Preset, ...] = (
         interval_miles=10000,
         roll_policy=RollPolicy.from_completion,
         country="IE",
+        early_renewal_grace_days=None,
     ),
     Preset(
         type="brake_fluid",
@@ -129,6 +142,7 @@ _IE_PRESETS: tuple[Preset, ...] = (
         interval_miles=None,
         roll_policy=RollPolicy.from_completion,
         country="IE",
+        early_renewal_grace_days=None,
     ),
     Preset(
         type="cambelt",
@@ -137,6 +151,7 @@ _IE_PRESETS: tuple[Preset, ...] = (
         interval_miles=70000,
         roll_policy=RollPolicy.from_completion,
         country="IE",
+        early_renewal_grace_days=None,
     ),
 )
 

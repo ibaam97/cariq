@@ -55,7 +55,7 @@ def _complete_pipeline_result() -> PipelineResult:
 async def user_and_client() -> AsyncIterator[tuple[str, AsyncClient, str]]:
     email = f"sse-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:
-        user = User(email=email, password_hash=hash_password("pw"))
+        user = User(email=email, country="GB", password_hash=hash_password("pw"))
         session.add(user)
         await session.commit()
         await session.refresh(user)
@@ -217,7 +217,7 @@ async def test_get_state_cross_user_returns_404(
 
     other_email = f"sse-other-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:
-        other = User(email=other_email, password_hash=hash_password("pw"))
+        other = User(email=other_email, country="GB", password_hash=hash_password("pw"))
         session.add(other)
         await session.commit()
         await session.refresh(other)

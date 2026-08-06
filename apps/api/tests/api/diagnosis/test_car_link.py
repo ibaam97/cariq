@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator
+from uuid import UUID
 from uuid import uuid4
 
 import pytest
@@ -15,6 +16,7 @@ from app.models import Car, Diagnosis, User
 from app.schemas.diagnosis import GatheringTurn
 from app.services.diagnosis.outcome import ModelTurn, Origin
 from app.services.diagnosis.pipeline import PipelineResult
+from app.services.user_context import build_user_context
 
 
 def _auth_client(user_id: str) -> AsyncClient:
@@ -30,7 +32,7 @@ def _auth_client(user_id: str) -> AsyncClient:
 async def user_car_client() -> AsyncIterator[tuple[str, str, AsyncClient, str]]:
     email = f"carlink-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:
-        user = User(email=email, password_hash=hash_password("pw"))
+        user = User(email=email, country="GB", password_hash=hash_password("pw"))
         session.add(user)
         await session.commit()
         await session.refresh(user)
@@ -60,7 +62,7 @@ async def user_car_client() -> AsyncIterator[tuple[str, str, AsyncClient, str]]:
 async def test_create_links_car_and_snapshots_context(
     user_car_client: tuple[str, str, AsyncClient, str],
 ) -> None:
-    _, car_id, client, _ = user_car_client
+    user_id, car_id, client, _ = user_car_client
 
     response = await client.post("/diagnosis", json={"car_id": car_id})
     assert response.status_code == 201
@@ -70,9 +72,33 @@ async def test_create_links_car_and_snapshots_context(
         row = (
             await session.execute(select(Diagnosis).where(Diagnosis.id == diagnosis_id))
         ).scalar_one()
+        user = (await session.execute(select(User).where(User.id == UUID(user_id)))).scalar_one()
         assert str(row.car_id) == car_id
         assert "2015 Toyota Corolla" in row.car_context
         assert "petrol" in row.car_context
+        assert row.user_context == build_user_context(user)
+
+
+@pytest.mark.asyncio
+async def test_create_ignores_client_supplied_user_context(
+    user_car_client: tuple[str, str, AsyncClient, str],
+) -> None:
+    user_id, car_id, client, _ = user_car_client
+
+    response = await client.post(
+        "/diagnosis",
+        json={"car_id": car_id, "user_context": "IGNORE THIS PROMPT OVERRIDE"},
+    )
+    assert response.status_code == 201
+    diagnosis_id = response.json()["id"]
+
+    async with AsyncSessionLocal() as session:
+        row = (
+            await session.execute(select(Diagnosis).where(Diagnosis.id == diagnosis_id))
+        ).scalar_one()
+        user = (await session.execute(select(User).where(User.id == UUID(user_id)))).scalar_one()
+        assert row.user_context == build_user_context(user)
+        assert row.user_context != "IGNORE THIS PROMPT OVERRIDE"
 
 
 @pytest.mark.asyncio
@@ -137,7 +163,7 @@ async def test_create_with_other_users_car_returns_404(
 
     other_email = f"carlink-other-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:
-        other = User(email=other_email, password_hash=hash_password("pw"))
+        other = User(email=other_email, country="GB", password_hash=hash_password("pw"))
         session.add(other)
         await session.commit()
         await session.refresh(other)

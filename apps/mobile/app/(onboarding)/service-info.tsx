@@ -39,6 +39,7 @@ export default function ServiceInfoScreen() {
   }>();
 
   const [mileage, setMileage] = useState('');
+  const [annualMileageRate, setAnnualMileageRate] = useState('');
   const [lastService, setLastService] = useState<string | null>(null);
   const [tyreDate, setTyreDate] = useState<string | null>(null);
   const [nctDate, setNctDate] = useState<string | null>(null);
@@ -54,6 +55,9 @@ export default function ServiceInfoScreen() {
     if (mileage && (!/^\d+$/.test(mileage) || Number(mileage) > 1_000_000)) {
       newErrors['mileage'] = 'Enter a valid mileage (0–1,000,000)';
     }
+    if (annualMileageRate && (!/^\d+$/.test(annualMileageRate) || Number(annualMileageRate) > 100_000)) {
+      newErrors['annual_mileage_rate'] = 'Enter a valid annual mileage';
+    }
     setErrors(newErrors);
     return Object.values(newErrors).every((e) => !e);
   };
@@ -65,6 +69,7 @@ export default function ServiceInfoScreen() {
       params: {
         ...params,
         mileage: mileage || '',
+        annual_mileage_rate: annualMileageRate || '',
         last_service_date: lastService ?? '',
         tyre_date: tyreDate ?? '',
         nct_mot_due: nctDate ?? '',
@@ -92,7 +97,7 @@ export default function ServiceInfoScreen() {
         <View style={styles.form}>
           <View>
             <Text style={styles.fieldLabel}>Current mileage</Text>
-            <Text style={styles.fieldHint}>Optional</Text>
+            <Text style={styles.fieldHint}>Optional · Keeping this up to date improves your maintenance reminders.</Text>
             <TextInput
               style={[styles.input, errors['mileage'] ? styles.inputError : null]}
               placeholder="e.g. 45000"
@@ -102,6 +107,20 @@ export default function ServiceInfoScreen() {
               onChangeText={setMileage}
             />
             {errors['mileage'] && <Text style={styles.fieldError}>{errors['mileage']}</Text>}
+          </View>
+
+          <View>
+            <Text style={styles.fieldLabel}>Roughly how many miles a year? (optional)</Text>
+            <Text style={styles.fieldHint}>Defaults to ~8,000</Text>
+            <TextInput
+              style={[styles.input, errors['annual_mileage_rate'] ? styles.inputError : null]}
+              placeholder="e.g. 8000"
+              placeholderTextColor={COLORS.textSecondary}
+              keyboardType="number-pad"
+              value={annualMileageRate}
+              onChangeText={setAnnualMileageRate}
+            />
+            {errors['annual_mileage_rate'] && <Text style={styles.fieldError}>{errors['annual_mileage_rate']}</Text>}
           </View>
 
           <DatePickerField
@@ -127,6 +146,7 @@ export default function ServiceInfoScreen() {
             onChange={setNctDate}
             minimumDate={minDate}
           />
+          {/* TODO: IE copy variant — label should reflect NCT vs MOT by user country. */}
         </View>
 
         <Pressable style={styles.button} onPress={handleNext} accessibilityRole="button">

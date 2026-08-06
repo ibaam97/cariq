@@ -14,6 +14,7 @@ class User(Base):
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint("tier in ('free', 'pro')", name="users_tier_check"),
+        CheckConstraint("country in ('GB', 'IE')", name="users_country_check"),
     )
 
     id: Mapped[UUID] = mapped_column(
@@ -27,6 +28,11 @@ class User(Base):
         nullable=False,
         unique=True,
         comment="User email address. Lowercased on write.",
+    )
+    country: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        comment="Two-letter country code: GB or IE.",
     )
     password_hash: Mapped[str] = mapped_column(
         Text,

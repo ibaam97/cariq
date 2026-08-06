@@ -73,7 +73,7 @@ def _complete_outcome() -> ModelTurn:
 async def user_and_client() -> AsyncIterator[tuple[str, AsyncClient, str]]:
     email = f"usage-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:
-        user = User(email=email, password_hash=hash_password("pw"))
+        user = User(email=email, country="GB", password_hash=hash_password("pw"))
         session.add(user)
         await session.commit()
         await session.refresh(user)
@@ -152,7 +152,7 @@ async def test_usage_is_ownership_scoped(
 
     other_email = f"usage-other-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:
-        other = User(email=other_email, password_hash=hash_password("pw"))
+        other = User(email=other_email, country="GB", password_hash=hash_password("pw"))
         session.add(other)
         await session.commit()
         await session.refresh(other)
@@ -206,7 +206,7 @@ async def test_list_diagnoses_is_ownership_scoped(
 
     other_email = f"hist-other-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:
-        other = User(email=other_email, password_hash=hash_password("pw"))
+        other = User(email=other_email, country="GB", password_hash=hash_password("pw"))
         session.add(other)
         await session.commit()
         await session.refresh(other)
@@ -279,7 +279,7 @@ async def test_home_is_ownership_scoped(
 
     other_email = f"home-other-{uuid4()}@test.local"
     async with AsyncSessionLocal() as session:
-        other = User(email=other_email, password_hash=hash_password("pw"))
+        other = User(email=other_email, country="GB", password_hash=hash_password("pw"))
         session.add(other)
         await session.commit()
         await session.refresh(other)

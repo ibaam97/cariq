@@ -1,14 +1,21 @@
 from __future__ import annotations
 
 from datetime import datetime
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
+class CountryCode(StrEnum):
+    GB = "GB"
+    IE = "IE"
+
+
 class SignupRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+    country: CountryCode
 
 
 class LoginRequest(BaseModel):
@@ -31,6 +38,11 @@ class UserRead(BaseModel):
 
     id: UUID
     email: EmailStr
+    country: CountryCode
     tier: str
     created_at: datetime
     updated_at: datetime
+
+
+class UserUpdateRequest(BaseModel):
+    country: CountryCode

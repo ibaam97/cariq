@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.logging import configure_logging
-from app.routers import auth, cars, chat, diagnoses, garages, reminders, vehicle_catalogue
+from app.routers import auth, cars, chat, diagnoses, garages, maintenance, reminders, vehicle_catalogue
 from app.core.observability import init_logfire, init_sentry
 from app.services.diagnosis import prompt_loader
 from app.services.maintenance.presets import validate_renewal_strategies
@@ -33,6 +33,7 @@ app.include_router(auth.router)
 app.include_router(cars.router)
 app.include_router(diagnoses.router)
 app.include_router(diagnoses.account_router)
+app.include_router(maintenance.router)
 app.include_router(reminders.router)
 app.include_router(garages.router)
 app.include_router(chat.router)

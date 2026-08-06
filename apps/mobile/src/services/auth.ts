@@ -5,12 +5,15 @@
 import * as SecureStore from 'expo-secure-store';
 
 import { emitAuthCleared } from '@/lib/events';
+import type { components } from '@/types/api';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
 
 const ACCESS_KEY = 'cariq.access_token';
 const REFRESH_KEY = 'cariq.refresh_token';
 const ACTIVE_CAR_KEY = 'cariq.active_car_id';
+
+export type CountryCode = components['schemas']['CountryCode'];
 
 // ─── Token storage ────────────────────────────────────────────────────────────
 
@@ -87,7 +90,11 @@ async function persistTokens(tokens: TokenResponse): Promise<void> {
   }
 }
 
-export async function registerUser(creds: { email: string; password: string }): Promise<void> {
+export async function registerUser(creds: {
+  email: string;
+  password: string;
+  country: CountryCode;
+}): Promise<void> {
   const tokens = await postJson('/auth/signup', creds);
   await persistTokens(tokens);
 }

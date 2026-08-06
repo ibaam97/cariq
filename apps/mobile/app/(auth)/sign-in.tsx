@@ -3,8 +3,14 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, Tex
 import { useRouter } from 'expo-router';
 import { COLORS } from '@/lib/constants';
 import { useSession } from '@/lib/session';
+import type { CountryCode } from '@/services/auth';
 
 type Mode = 'sign-in' | 'sign-up';
+
+const COUNTRY_OPTIONS: Array<{ code: CountryCode; label: string }> = [
+  { code: 'GB', label: 'United Kingdom' },
+  { code: 'IE', label: 'Ireland' },
+];
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -12,6 +18,7 @@ export default function SignInScreen() {
   const [mode, setMode] = useState<Mode>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [country, setCountry] = useState<CountryCode | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const submit = async () => {
@@ -20,7 +27,10 @@ export default function SignInScreen() {
       if (mode === 'sign-in') {
         await signIn(email.trim(), password);
       } else {
-        await signUp(email.trim(), password);
+        if (country === null) {
+          throw new Error('Please select your country.');
+        }
+        await signUp(email.trim(), password, country);
       }
       router.replace('/(tabs)/diagnose');
     } catch (err) {
@@ -55,6 +65,22 @@ export default function SignInScreen() {
           value={password}
           onChangeText={setPassword}
         />
+        {mode === 'sign-up' ? (
+          <View style={styles.countryWrap}>
+            {COUNTRY_OPTIONS.map((option) => {
+              const active = country === option.code;
+              return (
+                <Pressable
+                  key={option.code}
+                  onPress={() => setCountry(option.code)}
+                  style={[styles.countryChip, active && styles.countryChipActive]}
+                >
+                  <Text style={[styles.countryText, active && styles.countryTextActive]}>{option.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
 
         <Pressable
           style={[styles.button, submitting && styles.buttonDisabled]}
@@ -88,6 +114,17 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 16,
   },
+  countryWrap: { gap: 8 },
+  countryChip: {
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  countryChipActive: { borderColor: COLORS.teal, backgroundColor: '#CCFBF1' },
+  countryText: { color: '#111', fontSize: 15 },
+  countryTextActive: { color: COLORS.teal, fontWeight: '600' },
   button: {
     backgroundColor: COLORS.teal,
     borderRadius: 8,

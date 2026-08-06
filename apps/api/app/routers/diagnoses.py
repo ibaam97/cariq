@@ -38,6 +38,8 @@ from app.services.diagnosis.store import (
 	list_diagnosis_messages,
 	list_message_history,
 )
+from app.services.auth import get_user
+from app.services.user_context import build_user_context
 
 router = APIRouter(prefix="/diagnosis", tags=["diagnosis"])
 # /usage and /diagnoses live outside the /diagnosis prefix.
@@ -46,7 +48,6 @@ account_router = APIRouter(tags=["diagnosis"])
 
 class CreateDiagnosisRequest(BaseModel):
 	car_id: UUID | None = None
-	user_context: str = ""
 
 
 class CreateDiagnosisResponse(BaseModel):
@@ -80,12 +81,19 @@ async def create_diagnosis_endpoint(
 		car_context = format_car_context(car)
 		car_id = str(payload.car_id)
 
+	user = await get_user(db, UUID(user_id))
+	if user is None:
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+	# server-assembled ONLY. user_context is injected into the system prompt —
+	# accepting it from the client would be a prompt-injection vector.
+	user_context = build_user_context(user)
+
 	try:
 		creation = await create_diagnosis(
 			db,
 			user_id,
 			car_context,
-			payload.user_context,
+			user_context,
 			car_id=car_id,
 		)
 	except QuotaExceededError as exc:

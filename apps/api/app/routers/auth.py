@@ -16,6 +16,7 @@ from app.schemas.auth import (
     SignupRequest,
     TokenPair,
     UserRead,
+    UserUpdateRequest,
 )
 from app.services.auth import (
     EmailAlreadyRegistered,
@@ -23,6 +24,7 @@ from app.services.auth import (
     authenticate,
     create_user,
     get_user,
+    update_user_country,
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -42,7 +44,8 @@ async def signup(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> TokenPair:
     try:
-        user = await create_user(db, payload.email, payload.password)
+        # TODO: collect country in onboarding UI.
+        user = await create_user(db, payload.email, payload.password, payload.country)
     except EmailAlreadyRegistered as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -84,6 +87,18 @@ async def me(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> UserRead:
     user = await get_user(db, UUID(user_id))
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    return UserRead.model_validate(user)
+
+
+@router.patch("/me", response_model=UserRead)
+async def update_me(
+    payload: UserUpdateRequest,
+    user_id: Annotated[str, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> UserRead:
+    user = await update_user_country(db, UUID(user_id), payload.country)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return UserRead.model_validate(user)

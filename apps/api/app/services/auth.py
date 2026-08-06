@@ -20,8 +20,8 @@ class InvalidCredentials(Exception):
     pass
 
 
-async def create_user(session: AsyncSession, email: str, password: str) -> User:
-    user = User(email=email.lower(), password_hash=hash_password(password))
+async def create_user(session: AsyncSession, email: str, password: str, country: str) -> User:
+    user = User(email=email.lower(), country=country, password_hash=hash_password(password))
     session.add(user)
     try:
         await session.commit()
@@ -43,3 +43,13 @@ async def authenticate(session: AsyncSession, email: str, password: str) -> User
 
 async def get_user(session: AsyncSession, user_id: UUID) -> User | None:
     return await session.get(User, user_id)
+
+
+async def update_user_country(session: AsyncSession, user_id: UUID, country: str) -> User | None:
+    user = await session.get(User, user_id)
+    if user is None:
+        return None
+    user.country = country
+    await session.commit()
+    await session.refresh(user)
+    return user

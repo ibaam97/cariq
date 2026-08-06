@@ -71,11 +71,19 @@ class MaintenanceSchedule(Base):
     type: Mapped[str] = mapped_column(String(40), nullable=False)
     interval_months: Mapped[int | None] = mapped_column(Integer, nullable=True)
     interval_miles: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    seeded_completed_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+    seeded_completed_mileage: Mapped[int | None] = mapped_column(Integer, nullable=True)
     next_due_date: Mapped[date] = mapped_column(Date, nullable=False)
     next_due_mileage: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
     roll_policy: Mapped[ScheduleRollPolicy] = mapped_column(String(20), nullable=False)
+    early_renewal_grace_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     renewal_strategy: Mapped[str | None] = mapped_column(String(80), nullable=True)
     last_notified_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+    due_date_overridden: Mapped[bool] = mapped_column(
+        nullable=False,
+        server_default=text("false"),
+    )
     status: Mapped[ScheduleStatus] = mapped_column(
         String(20),
         nullable=False,

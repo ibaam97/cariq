@@ -22,7 +22,7 @@ async def authenticated_client() -> AsyncIterator[AsyncClient]:
     async with AsyncSessionLocal() as session:
         await session.execute(text("delete from users where email = :email"), {"email": test_email})
         await session.commit()
-        user = User(email=test_email, password_hash=hash_password("test-password"))
+        user = User(email=test_email, country="GB", password_hash=hash_password("test-password"))
         session.add(user)
         await session.commit()
         await session.refresh(user)
