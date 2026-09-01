@@ -1,0 +1,28 @@
+{
+  "vehicle": {
+    "make": "Volkswagen",
+    "model": "Golf",
+    "version": "Comfortline TDI",
+    "year": null,
+    "regDate": "2007-03-12",
+    "fuel": "Diesel",
+    "body": "Hatchback",
+    "doors": "5",
+    "colour": "Silver",
+    "transmission": "Manual",
+    "engineCc": "1896",
+    "VIN": "WVWZZZ1KZ7W000001",
+    "NCTExpiryDate": "2026-08-01",
+    "taxExpiryDate": "2026-10-31",
+    "ownerName": "Not Stored"
+  },
+  "nvdf": {
+    "make": "VW fallback",
+    "model": "Golf fallback",
+    "year": "2007",
+    "nctExpDate": "2026-07-01",
+    "taxExpDate": "2026-09-30",
+    "ownerCategory": "Private",
+    "vlcNo": "1234567"
+  }
+}

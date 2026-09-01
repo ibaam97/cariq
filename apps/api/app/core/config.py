@@ -36,6 +36,13 @@ class Settings(BaseSettings):
     # External APIs
     google_places_key: str
     dvla_api_key: str
+    motorcheck_enabled: bool = False
+    motorcheck_use_fixture: bool = True
+    motorcheck_base_url: str = "https://api.motorcheck.ie"
+    motorcheck_username: str = ""
+    motorcheck_api_key: str = ""
+    motorcheck_global_cap: int = 80
+    motorcheck_per_user_cap: int = 2
 
     # Cost protection
     daily_llm_budget_pence: int

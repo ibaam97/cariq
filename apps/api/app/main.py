@@ -5,8 +5,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.logging import configure_logging
-from app.routers import auth, cars, chat, diagnoses, garages, maintenance, reminders, vehicle_catalogue
 from app.core.observability import init_logfire, init_sentry
+from app.routers import (
+    auth,
+    cars,
+    chat,
+    diagnoses,
+    garages,
+    maintenance,
+    reminders,
+    vehicle_catalogue,
+    vehicle_lookup,
+)
 from app.services.diagnosis import prompt_loader
 from app.services.maintenance.presets import validate_renewal_strategies
 
@@ -38,6 +48,7 @@ app.include_router(reminders.router)
 app.include_router(garages.router)
 app.include_router(chat.router)
 app.include_router(vehicle_catalogue.router)
+app.include_router(vehicle_lookup.router)
 
 
 def run_startup_validations() -> None:
