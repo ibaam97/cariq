@@ -145,8 +145,8 @@ class DiagnosisResultOut(BaseModel):
     difficulty: str
     currency: str
     recommended_next_step: str
-    also_possible: list[dict]
-    parts: list[dict]
+    also_possible: list[dict[str, object]]
+    parts: list[dict[str, object]]
     diy_cost_low_pence: int | None
     diy_cost_high_pence: int | None
     garage_cost_low_pence: int

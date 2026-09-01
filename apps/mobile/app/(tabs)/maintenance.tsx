@@ -1,15 +1,19 @@
-// Maintenance tab — placeholder screen. Implement reminders/service history in a feature branch.
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback } from 'react';
+import { useNavigation } from 'expo-router';
+
+import MaintenanceTab from '@/features/maintenance/MaintenanceTab';
 
 export default function MaintenanceScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.label}>Maintenance</Text>
-    </View>
-  );
-}
+  const navigation = useNavigation();
 
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 24, fontWeight: '600' },
-});
+  const onUnreadCountChange = useCallback(
+    (count: number) => {
+      navigation
+        .getParent()
+        ?.setOptions({ tabBarBadge: count > 0 ? count : undefined });
+    },
+    [navigation],
+  );
+
+  return <MaintenanceTab onUnreadCountChange={onUnreadCountChange} />;
+}

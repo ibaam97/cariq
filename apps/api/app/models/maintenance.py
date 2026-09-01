@@ -32,6 +32,7 @@ class ScheduleStatus(StrEnum):
     pending = "pending"
     completed = "completed"
     dismissed = "dismissed"
+    needs_date = "needs_date"
 
 
 class MaintenanceSchedule(Base):
@@ -46,8 +47,12 @@ class MaintenanceSchedule(Base):
             name="maintenance_schedules_roll_policy_check",
         ),
         CheckConstraint(
-            "status in ('pending', 'completed', 'dismissed')",
+            "status in ('pending', 'completed', 'dismissed', 'needs_date')",
             name="maintenance_schedules_status_check",
+        ),
+        CheckConstraint(
+            "next_due_date is not null or status = 'needs_date'",
+            name="maintenance_schedules_due_date_present_check",
         ),
         Index("maintenance_schedules_car_id_idx", "car_id"),
         Index("maintenance_schedules_next_due_date_idx", "next_due_date"),
@@ -73,7 +78,7 @@ class MaintenanceSchedule(Base):
     interval_miles: Mapped[int | None] = mapped_column(Integer, nullable=True)
     seeded_completed_at: Mapped[date | None] = mapped_column(Date, nullable=True)
     seeded_completed_mileage: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    next_due_date: Mapped[date] = mapped_column(Date, nullable=False)
+    next_due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     next_due_mileage: Mapped[int | None] = mapped_column(Integer, nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     roll_policy: Mapped[ScheduleRollPolicy] = mapped_column(String(20), nullable=False)

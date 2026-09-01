@@ -72,7 +72,7 @@ export default function ReviewScreen() {
           : {}),
       });
       await saveActiveCarId(car.id);
-      router.replace('/(tabs)/diagnose');
+      router.replace({ pathname: '/maintenance/suggested', params: { carId: car.id } });
     } catch (err) {
       const message =
         err instanceof ApiError

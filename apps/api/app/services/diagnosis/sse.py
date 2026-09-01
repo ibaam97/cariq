@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from typing import Any
+
 from app.schemas.diagnosis import CompleteTurn, GatheringTurn
 from app.services.diagnosis.outcome import Closed, ModelTurn, TurnOutcome
 
 
-def outcome_to_event(outcome: TurnOutcome) -> tuple[str, dict]:
+def outcome_to_event(outcome: TurnOutcome) -> tuple[str, dict[str, Any]]:
     if isinstance(outcome, Closed):
         return "closed", {"reason": outcome.reason.value}
 

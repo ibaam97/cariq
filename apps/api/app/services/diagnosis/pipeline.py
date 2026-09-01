@@ -18,7 +18,7 @@ from app.services.diagnosis.enforcement import (
 )
 from app.services.diagnosis.outcome import Closed, ClosedReason, ModelTurn, Origin, TurnOutcome
 
-_TURN_ADAPTER = TypeAdapter(DiagnosisTurn)
+_TURN_ADAPTER: TypeAdapter[DiagnosisTurn] = TypeAdapter(DiagnosisTurn)
 
 
 @dataclass
@@ -35,6 +35,29 @@ def _conversation_blob(history: list[dict[str, str]], new_user_message: str) -> 
     chunks = [entry.get("content", "") for entry in history]
     chunks.append(new_user_message)
     return "\n".join(chunks)
+
+
+def _finalize_complete_turn(
+    *,
+    turn: CompleteTurn,
+    raw_text: str,
+    conversation_text: str,
+    origin: Origin,
+) -> PipelineResult:
+    filtered_result, escalated = apply_safety_filter(
+        result=turn.result,
+        conversation_text=conversation_text,
+    )
+    if escalated:
+        safe_turn = CompleteTurn(phase="complete", result=filtered_result)
+        return PipelineResult(
+            outcome=ModelTurn(turn=safe_turn, origin=Origin.safety_escalated),
+            raw_text=raw_text,
+        )
+    return PipelineResult(
+        outcome=ModelTurn(turn=turn, origin=origin),
+        raw_text=raw_text,
+    )
 
 
 async def _call_turn(
@@ -93,19 +116,11 @@ async def run_diagnosis_turn(
             return PipelineResult(outcome=Closed(reason=ClosedReason.off_topic), raw_text=raw_text)
 
     if isinstance(turn, CompleteTurn):
-        filtered_result, escalated = apply_safety_filter(
-            result=turn.result,
-            conversation_text=conversation_text,
-        )
-        if escalated:
-            safe_turn = CompleteTurn(phase="complete", result=filtered_result)
-            return PipelineResult(
-                outcome=ModelTurn(turn=safe_turn, origin=Origin.safety_escalated),
-                raw_text=raw_text,
-            )
-        return PipelineResult(
-            outcome=ModelTurn(turn=turn, origin=Origin.model),
+        return _finalize_complete_turn(
+            turn=turn,
             raw_text=raw_text,
+            conversation_text=conversation_text,
+            origin=Origin.model,
         )
 
     if must_force_commit(turn, questions_remaining):
@@ -125,20 +140,11 @@ async def run_diagnosis_turn(
         if not isinstance(forced_turn, CompleteTurn):
             raise BudgetEnforcementError("Forced commit did not return phase=complete")
 
-        filtered_result, escalated = apply_safety_filter(
-            result=forced_turn.result,
-            conversation_text=conversation_text,
-        )
-        if escalated:
-            safe_turn = CompleteTurn(phase="complete", result=filtered_result)
-            return PipelineResult(
-                outcome=ModelTurn(turn=safe_turn, origin=Origin.safety_escalated),
-                raw_text=forced_raw,
-            )
-
-        return PipelineResult(
-            outcome=ModelTurn(turn=forced_turn, origin=Origin.budget_forced),
+        return _finalize_complete_turn(
+            turn=forced_turn,
             raw_text=forced_raw,
+            conversation_text=conversation_text,
+            origin=Origin.budget_forced,
         )
 
     return PipelineResult(outcome=ModelTurn(turn=turn, origin=Origin.model), raw_text=raw_text)

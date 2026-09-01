@@ -16,8 +16,10 @@ from app.models import (
     MessageRole,
 )
 from app.schemas.diagnosis import (
+    CompleteTurn,
     DiagnosisHomeOut,
     DiagnosisListItemOut,
+    GatheringTurn,
     HomeActiveOut,
     HomeRecentItemOut,
 )
@@ -155,12 +157,15 @@ async def append_assistant_outcome(
         await db.commit()
         return
 
-    serialized = raw_text if raw_text.strip() else _serialize_turn_for_storage(outcome)
-    phase = outcome.turn.phase
-    intent = outcome.turn.intent.value if phase == "gathering" else None
+    if not isinstance(outcome, ModelTurn):
+        raise TypeError("Unexpected non-closed outcome")
 
-    db.add(
-        Message(
+    turn = outcome.turn
+    serialized = raw_text if raw_text.strip() else _serialize_turn_for_storage(outcome)
+    if isinstance(turn, GatheringTurn):
+        phase: str = turn.phase
+        intent: str | None = turn.intent.value
+        message_payload = Message(
             diagnosis_id=diagnosis.id,
             role=MessageRole.assistant,
             content=serialized,
@@ -168,10 +173,20 @@ async def append_assistant_outcome(
             phase=phase,
             origin=outcome.origin.value,
         )
-    )
-
-    if phase == "complete":
-        result = outcome.turn.result
+        db.add(message_payload)
+    elif isinstance(turn, CompleteTurn):
+        phase = turn.phase
+        intent = None
+        message_payload = Message(
+            diagnosis_id=diagnosis.id,
+            role=MessageRole.assistant,
+            content=serialized,
+            intent=intent,
+            phase=phase,
+            origin=outcome.origin.value,
+        )
+        db.add(message_payload)
+        result = turn.result
         diy_low = result.diy_cost_pence.low if result.diy_cost_pence is not None else None
         diy_high = result.diy_cost_pence.high if result.diy_cost_pence is not None else None
 
@@ -306,7 +321,7 @@ async def list_diagnoses(db: AsyncSession, user_id: str) -> list[DiagnosisListIt
     return [
         DiagnosisListItemOut(
             id=row.id,
-            status=str(row.status),
+            status=row.status.value,
             likely_cause=row.likely_cause,
             created_at=row.created_at,
             car_id=row.car_id,
@@ -388,7 +403,7 @@ async def get_home(db: AsyncSession, user_id: str) -> DiagnosisHomeOut:
     recent = [
         HomeRecentItemOut(
             id=row.id,
-            status=str(row.status),
+            status=row.status.value,
             likely_cause=row.likely_cause,
             safety_critical=bool(row.safety_critical),
             created_at=row.created_at,

@@ -41,6 +41,15 @@ Alembic diffs the models against the live DB and writes a new migration under `a
 ## Code style
 
 - **Python:** ruff (linting + formatting), mypy strict. Run `make lint` before opening a PR.
+- **Type checking:** from the API directory, run `uv run mypy .` for a one-off check, or run the live watcher with:
+
+```bash
+cd /Users/ibrahimayodeji/cariq
+uv run python apps/api/scripts/watch_mypy.py
+```
+
+This keeps mypy running in the background and re-checks on Python file changes until you stop it with `Ctrl+C`.
+
 - **TypeScript:** ESLint + Prettier, `strict: true`. No `any`. Run `make lint` before opening a PR.
 - Every new backend endpoint must have a test in `apps/api/tests/`.
 - Ownership checks go in `app/api/deps.py`. Routes never re-query after a `get_X_or_404` dep.

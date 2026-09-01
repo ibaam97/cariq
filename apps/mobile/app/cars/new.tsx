@@ -161,7 +161,7 @@ export default function NewCarScreen() {
           : {}),
       });
       await saveActiveCarId(car.id);
-      router.back();
+      router.replace({ pathname: '/maintenance/suggested', params: { carId: car.id } });
     } catch (err) {
       Alert.alert('Could not add car', (err as Error).message);
     } finally {

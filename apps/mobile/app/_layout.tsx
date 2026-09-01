@@ -33,6 +33,7 @@ function RootLayout() {
         <Stack.Screen name="(onboarding)" />
         <Stack.Screen name="car" />
         <Stack.Screen name="cars" />
+        <Stack.Screen name="maintenance" />
         <Stack.Screen name="diagnosis" />
       </Stack>
     </SessionProvider>

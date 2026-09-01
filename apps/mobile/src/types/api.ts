@@ -110,6 +110,41 @@ export interface paths {
         patch: operations["patch_car_cars__car_id__patch"];
         trace?: never;
     };
+    "/cars/{car_id}/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Car Maintenance */
+        get: operations["list_car_maintenance_cars__car_id__maintenance_get"];
+        put?: never;
+        /** Create Car Maintenance */
+        post: operations["create_car_maintenance_cars__car_id__maintenance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cars/{car_id}/maintenance/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk Create Car Maintenance */
+        post: operations["bulk_create_car_maintenance_cars__car_id__maintenance_bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/diagnosis": {
         parameters: {
             query?: never;
@@ -240,6 +275,109 @@ export interface paths {
         get: operations["list_maintenance_presets_maintenance_presets_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/maintenance/{schedule_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Maintenance History */
+        get: operations["get_maintenance_history_maintenance__schedule_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/maintenance/{schedule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Maintenance Schedule */
+        delete: operations["remove_maintenance_schedule_maintenance__schedule_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Maintenance Schedule */
+        patch: operations["update_maintenance_schedule_maintenance__schedule_id__patch"];
+        trace?: never;
+    };
+    "/maintenance/{schedule_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Maintenance Schedule */
+        post: operations["complete_maintenance_schedule_maintenance__schedule_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reminders */
+        get: operations["list_reminders_reminders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders/{reminder_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Reminder */
+        post: operations["read_reminder_reminders__reminder_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read All Reminders */
+        post: operations["read_all_reminders_reminders_read_all_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -625,6 +763,65 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MaintenanceBulkCreateIn */
+        MaintenanceBulkCreateIn: {
+            /** Schedules */
+            schedules: components["schemas"]["MaintenanceScheduleCreate"][];
+        };
+        /** MaintenanceBulkCreateOut */
+        MaintenanceBulkCreateOut: {
+            /** Created */
+            created: components["schemas"]["MaintenanceScheduleRead"][];
+            /** Skipped */
+            skipped: string[];
+        };
+        /** MaintenanceCompleteIn */
+        MaintenanceCompleteIn: {
+            /**
+             * Completed At
+             * Format: date
+             */
+            completed_at: string;
+            /** Mileage At Completion */
+            mileage_at_completion?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Cost Pence */
+            cost_pence?: number | null;
+            /** Currency */
+            currency?: string | null;
+        };
+        /** MaintenanceEventRead */
+        MaintenanceEventRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Schedule Id
+             * Format: uuid
+             */
+            schedule_id: string;
+            /**
+             * Completed At
+             * Format: date
+             */
+            completed_at: string;
+            /** Mileage At Completion */
+            mileage_at_completion: number | null;
+            /** Note */
+            note: string | null;
+            /** Cost Pence */
+            cost_pence: number | null;
+            /** Currency */
+            currency: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** MaintenancePresetOut */
         MaintenancePresetOut: {
             /** Type */
@@ -640,6 +837,92 @@ export interface components {
             early_renewal_grace_days: number | null;
             /** Renewal Strategy */
             renewal_strategy: string | null;
+            /** Suggested */
+            suggested: boolean;
+        };
+        /** MaintenanceScheduleCreate */
+        MaintenanceScheduleCreate: {
+            /** Type */
+            type: string;
+            /** Interval Months */
+            interval_months?: number | null;
+            /** Interval Miles */
+            interval_miles?: number | null;
+            /** Last Completed At */
+            last_completed_at?: string | null;
+            /** Last Completed Mileage */
+            last_completed_mileage?: number | null;
+            /** Known Next Due Date */
+            known_next_due_date?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** MaintenanceScheduleRead */
+        MaintenanceScheduleRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Car Id
+             * Format: uuid
+             */
+            car_id: string;
+            /** Type */
+            type: string;
+            /** Interval Months */
+            interval_months: number | null;
+            /** Interval Miles */
+            interval_miles: number | null;
+            /** Next Due Date */
+            next_due_date: string | null;
+            /** Next Due Mileage */
+            next_due_mileage: number | null;
+            /** Note */
+            note: string | null;
+            roll_policy: components["schemas"]["RollPolicy"];
+            /** Early Renewal Grace Days */
+            early_renewal_grace_days: number | null;
+            /** Renewal Strategy */
+            renewal_strategy: string | null;
+            /** Last Notified At */
+            last_notified_at: string | null;
+            /** Due Date Overridden */
+            due_date_overridden: boolean;
+            status: components["schemas"]["ScheduleStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Is Overdue */
+            is_overdue: boolean;
+            /** Days Until Due */
+            days_until_due: number | null;
+            /** Is Estimated */
+            is_estimated: boolean;
+            /** Last Completed At */
+            last_completed_at: string | null;
+            /** Is Mileage Derived */
+            is_mileage_derived: boolean;
+        };
+        /** MaintenanceScheduleUpdate */
+        MaintenanceScheduleUpdate: {
+            /** Interval Months */
+            interval_months?: number | null;
+            /** Interval Miles */
+            interval_miles?: number | null;
+            /** Next Due Date */
+            next_due_date?: string | null;
+            status?: components["schemas"]["ScheduleStatus"] | null;
+            /** Note */
+            note?: string | null;
         };
         /** MessageOut */
         MessageOut: {
@@ -667,11 +950,75 @@ export interface components {
             /** Refresh Token */
             refresh_token: string;
         };
+        /** ReminderFeedItem */
+        ReminderFeedItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Schedule Id
+             * Format: uuid
+             */
+            schedule_id: string;
+            /**
+             * Car Id
+             * Format: uuid
+             */
+            car_id: string;
+            /** Car Label */
+            car_label: string;
+            /** Type */
+            type: string;
+            /** Label */
+            label: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Kind */
+            kind: string;
+            /** Days Overdue */
+            days_overdue: number;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ReminderFeedResponse */
+        ReminderFeedResponse: {
+            /** Unread Count */
+            unread_count: number;
+            /** Items */
+            items: components["schemas"]["ReminderFeedItem"][];
+        };
+        /** ReminderReadAllResponse */
+        ReminderReadAllResponse: {
+            /** Ok */
+            ok: boolean;
+            /** Marked */
+            marked: number;
+        };
+        /** ReminderReadResponse */
+        ReminderReadResponse: {
+            /** Ok */
+            ok: boolean;
+        };
         /**
          * RollPolicy
          * @enum {string}
          */
         RollPolicy: "from_completion" | "from_due_date" | "custom";
+        /**
+         * ScheduleStatus
+         * @enum {string}
+         */
+        ScheduleStatus: "pending" | "completed" | "dismissed" | "needs_date";
         /** SignupRequest */
         SignupRequest: {
             /**
@@ -1067,6 +1414,107 @@ export interface operations {
             };
         };
     };
+    list_car_maintenance_cars__car_id__maintenance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceScheduleRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_car_maintenance_cars__car_id__maintenance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceScheduleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceScheduleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_create_car_maintenance_cars__car_id__maintenance_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceBulkCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceBulkCreateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_diagnosis_endpoint_diagnosis_post: {
         parameters: {
             query?: never;
@@ -1273,6 +1721,207 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MaintenancePresetOut"][];
+                };
+            };
+        };
+    };
+    get_maintenance_history_maintenance__schedule_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceEventRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_maintenance_schedule_maintenance__schedule_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_maintenance_schedule_maintenance__schedule_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceScheduleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceScheduleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_maintenance_schedule_maintenance__schedule_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceCompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceScheduleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reminders_reminders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderFeedResponse"];
+                };
+            };
+        };
+    };
+    read_reminder_reminders__reminder_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reminder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderReadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_all_reminders_reminders_read_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderReadAllResponse"];
                 };
             };
         };

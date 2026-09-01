@@ -9,6 +9,20 @@ from app.services.maintenance.projection import (
 )
 
 
+# Pre-ticked in the onboarding checklist. Server-owned: the client never decides this.
+_SUGGESTED_TYPES = frozenset(
+    {
+        "mot",
+        "nct",
+        "insurance",
+        "road_tax",
+        "motor_tax",
+        "full_service",
+        "oil_change",
+    }
+)
+
+
 class Preset(BaseModel):
     type: str
     label: str
@@ -19,6 +33,10 @@ class Preset(BaseModel):
     interval_months_after_10y: int | None = None
     early_renewal_grace_days: int | None = None
     renewal_strategy: str | None = None
+
+    @property
+    def suggested(self) -> bool:
+        return self.type in _SUGGESTED_TYPES
 
 
 _GB_PRESETS: tuple[Preset, ...] = (

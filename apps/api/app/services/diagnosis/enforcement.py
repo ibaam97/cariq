@@ -40,7 +40,7 @@ class BudgetEnforcementError(RuntimeError):
     pass
 
 
-_TURN_ADAPTER = TypeAdapter(DiagnosisTurn)
+_TURN_ADAPTER: TypeAdapter[DiagnosisTurn] = TypeAdapter(DiagnosisTurn)
 
 
 def _parse_diagnosis_turn(content: Any) -> DiagnosisTurn | None:
@@ -52,7 +52,8 @@ def _parse_diagnosis_turn(content: Any) -> DiagnosisTurn | None:
         return None
 
     try:
-        return _TURN_ADAPTER.validate_python(raw)
+        turn = _TURN_ADAPTER.validate_python(raw)
+        return turn
     except Exception:
         return None
 
@@ -61,7 +62,7 @@ def _is_assistant_turn(entry: dict[str, Any]) -> bool:
     return entry.get("role") == "assistant"
 
 
-def count_asked(history: list[dict[str, Any]]) -> int:
+def count_asked(history: list[dict[str, str]]) -> int:
     asked = 0
     for item in history:
         if not _is_assistant_turn(item):
@@ -76,7 +77,7 @@ def count_asked(history: list[dict[str, Any]]) -> int:
     return asked
 
 
-def questions_remaining(history: list[dict[str, Any]]) -> int:
+def questions_remaining(history: list[dict[str, str]]) -> int:
     return max(0, MAX_QUESTIONS - count_asked(history))
 
 
@@ -116,7 +117,7 @@ def apply_safety_filter(
     if not detect_safety(combined_text):
         return result, False
 
-    payload = result.model_dump(mode="python")
+    payload: dict[str, Any] = result.model_dump(mode="python")
     payload["safety_critical"] = True
     payload["difficulty"] = Difficulty.professional_only
     payload["diy_cost_pence"] = None

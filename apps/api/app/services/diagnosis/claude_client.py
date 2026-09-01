@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import time
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 from uuid import UUID
 
 from anthropic import AsyncAnthropic
@@ -30,7 +30,7 @@ class LLMProvider(Protocol):
         self,
         *,
         system: str,
-        messages: list[dict],
+        messages: list[dict[str, Any]],
     ) -> LLMResult: ...
 
 
@@ -52,14 +52,14 @@ class AnthropicDiagnosisProvider:
         self,
         *,
         system: str,
-        messages: list[dict],
+        messages: list[dict[str, Any]],
     ) -> LLMResult:
         response = await self._client.messages.create(
             model=self._model,
             system=system,
             max_tokens=self._max_tokens,
             temperature=self._temperature,
-            messages=messages,
+            messages=cast(Any, messages),
         )
 
         usage = getattr(response, "usage", None)
@@ -89,7 +89,7 @@ async def call_diagnosis_model(
     *,
     db: AsyncSession,
     system: str,
-    messages: list[dict],
+    messages: list[dict[str, Any]],
     feature: str = "diagnosis",
     user_id: UUID | None = None,
     diagnosis_id: UUID | None = None,

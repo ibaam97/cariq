@@ -132,7 +132,7 @@ async def run_turn_endpoint(
 	car_context = diagnosis.car_context
 	user_context = diagnosis.user_context
 
-	async def event_stream() -> AsyncIterator[dict]:
+	async def event_stream() -> AsyncIterator[dict[str, str]]:
 		# The request-scoped session is torn down once this handler returns the
 		# streaming response, so the generator uses its own session for the turn.
 		try:
@@ -184,7 +184,7 @@ async def get_diagnosis_state_endpoint(
 
 	return DiagnosisStateOut(
 		id=diagnosis.id,
-		status=str(diagnosis.status),
+		status=diagnosis.status.value,
 		car_id=diagnosis.car_id,
 		car_make=car.make if car else None,
 		car_model=car.model if car else None,
@@ -209,7 +209,7 @@ async def abandon_diagnosis_endpoint(
 		)
 
 	abandoned = await abandon_diagnosis(db, user_id, diagnosis_id)
-	return AbandonDiagnosisResponse(id=abandoned.id, status=str(abandoned.status))
+	return AbandonDiagnosisResponse(id=abandoned.id, status=abandoned.status.value)
 
 
 @account_router.get("/usage", response_model=UsageOut)

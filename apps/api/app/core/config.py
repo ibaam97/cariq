@@ -1,13 +1,20 @@
 # Pydantic settings — loads all config from environment / .env file.
 
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def _api_env_file() -> str:
+    return str(Path(__file__).resolve().parents[2] / ".env")
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=_api_env_file(), extra="ignore")
 
     # Database
     database_url: str
+    redis_url: str = "redis://localhost:6379"
 
     # Auth / JWT
     jwt_secret: str
@@ -49,4 +56,4 @@ class Settings(BaseSettings):
     
 
 
-settings = Settings()
+settings = Settings()  # type: ignore[call-arg]

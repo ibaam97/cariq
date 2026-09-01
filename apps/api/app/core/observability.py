@@ -1,9 +1,11 @@
 # app/core/observability.py
 import logging
 import re
+from typing import Any
 
 import logfire
 import sentry_sdk
+from fastapi import FastAPI
 
 from app.core.config import settings  # your existing env loader
 
@@ -18,7 +20,7 @@ _SENSITIVE_KEY_RE = re.compile(
 _REDACTED = "[redacted]"
 
 
-def _redact(value):
+def _redact(value: object) -> object:
     if isinstance(value, dict):
         return {
             key: (_REDACTED if _SENSITIVE_KEY_RE.search(str(key)) else _redact(val))
@@ -29,11 +31,11 @@ def _redact(value):
     return value
 
 
-def _request_attributes_mapper(request, attributes):
-    return _redact(attributes)
+def _request_attributes_mapper(request: object, attributes: dict[str, object]) -> dict[str, object]:
+    return _redact(attributes)  # type: ignore[return-value]
 
 
-def _scrub_callback(match: logfire.ScrubMatch):
+def _scrub_callback(match: logfire.ScrubMatch) -> object | None:
     # Logfire scrubs values whose key/content matches sensitive patterns. The
     # FastAPI `db` dependency (an AsyncSession) trips the "session" pattern as a
     # benign false positive — keep it. We NEVER un-scrub real secrets: returning
@@ -43,11 +45,11 @@ def _scrub_callback(match: logfire.ScrubMatch):
         match.path == ("attributes", "fastapi.arguments.values", "db")
         and match.pattern_match.group(0) == "session"
     ):
-        return match.value
+        return object.__new__(object) if match.value is None else match.value
     return None
 
 
-def init_logfire(app) -> None:
+def init_logfire(app: FastAPI | None = None) -> None:
     # DEV-ONLY tracing. send_to_logfire="if-token-present" is the gate: with no
     # LOGFIRE_TOKEN in the env, Logfire is a no-op and prod stays clean. A dev
     # tracing tool must never prevent the API from starting, so every call here
@@ -61,11 +63,12 @@ def init_logfire(app) -> None:
             console=False,
             scrubbing=logfire.ScrubbingOptions(callback=_scrub_callback),
         )
-        logfire.instrument_fastapi(
-            app,
-            capture_headers=True,
-            request_attributes_mapper=_request_attributes_mapper,
-        )
+        if app is not None:
+            logfire.instrument_fastapi(
+                app,
+                capture_headers=True,
+                request_attributes_mapper=_request_attributes_mapper,
+            )
         logfire.instrument_pydantic()
         # capture_all records full bodies + headers; gate on CAPTURE_BODIES.
         if settings.CAPTURE_BODIES:
@@ -89,8 +92,12 @@ def init_sentry() -> None:
         before_send=_scrub,
     )
 
-def _scrub(event, hint):
-    headers = event.get("request", {}).get("headers", {})
-    if "Authorization" in headers:           # belt-and-braces if a token ever sneaks in
-        headers["Authorization"] = "[Filtered]"
+def _scrub(event: Any, hint: dict[str, Any]) -> Any:
+    if not isinstance(event, dict):
+        return event
+    request = event.get("request")
+    if isinstance(request, dict):
+        headers = request.get("headers")
+        if isinstance(headers, dict) and "Authorization" in headers:
+            headers["Authorization"] = "[Filtered]"
     return event

@@ -13,6 +13,7 @@ class ScheduleStatus(StrEnum):
     pending = "pending"
     completed = "completed"
     dismissed = "dismissed"
+    needs_date = "needs_date"
 
 
 class MaintenancePresetOut(BaseModel):
@@ -23,6 +24,7 @@ class MaintenancePresetOut(BaseModel):
     roll_policy: RollPolicy
     early_renewal_grace_days: int | None
     renewal_strategy: str | None
+    suggested: bool
 
 
 class MaintenanceScheduleCreate(BaseModel):
@@ -36,11 +38,9 @@ class MaintenanceScheduleCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_due_date_source(self) -> "MaintenanceScheduleCreate":
-        has_last_completed = self.last_completed_at is not None
-        has_known_due = self.known_next_due_date is not None
-        if has_last_completed == has_known_due:
+        if self.last_completed_at is not None and self.known_next_due_date is not None:
             raise ValueError(
-                "provide exactly one of last_completed_at or known_next_due_date"
+                "provide at most one of last_completed_at or known_next_due_date"
             )
         return self
 
@@ -67,7 +67,7 @@ class MaintenanceScheduleRead(BaseModel):
     type: str
     interval_months: int | None
     interval_miles: int | None
-    next_due_date: date
+    next_due_date: date | None
     next_due_mileage: int | None
     note: str | None
     roll_policy: RollPolicy
@@ -79,7 +79,9 @@ class MaintenanceScheduleRead(BaseModel):
     created_at: datetime
     updated_at: datetime
     is_overdue: bool
-    days_until_due: int
+    days_until_due: int | None
+    is_estimated: bool
+    last_completed_at: date | None
     is_mileage_derived: bool
 
 
@@ -94,3 +96,20 @@ class MaintenanceEventRead(BaseModel):
     cost_pence: int | None
     currency: str | None
     created_at: datetime
+
+
+class MaintenanceCompleteIn(BaseModel):
+    completed_at: date
+    mileage_at_completion: int | None = Field(default=None, ge=0)
+    note: str | None = None
+    cost_pence: int | None = Field(default=None, ge=0)
+    currency: str | None = Field(default=None, min_length=3, max_length=3)
+
+
+class MaintenanceBulkCreateIn(BaseModel):
+    schedules: list[MaintenanceScheduleCreate] = Field(min_length=1)
+
+
+class MaintenanceBulkCreateOut(BaseModel):
+    created: list[MaintenanceScheduleRead]
+    skipped: list[str]
