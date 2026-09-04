@@ -26,6 +26,7 @@ class VehicleLookupResult(BaseModel):
     nct_expiry: date | None = None
     tax_expiry: date | None = None
     insurance_expiry: date | None = None
+    has_legal_dates: bool
     data_age_warning: bool
 
 

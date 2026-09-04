@@ -17,10 +17,13 @@ from app.models import (
     VehicleLookupGlobalCounter,
     VehicleLookupUserCounter,
 )
-from app.services.vehicle_lookup.client import MotorCheckClientError
+from app.services.vehicle_lookup.client import (
+    MotorCheckClientError,
+    MotorCheckNotFoundError,
+)
 from app.services.vehicle_lookup.store import VehicleLookupValidationError, lookup_vehicle
 
-FIXTURE_PATH = Path(__file__).parents[2] / "fixtures" / "motorcheck_identity_sample.json"
+FIXTURE_PATH = Path(__file__).parents[2] / "fixtures" / "motorcheck_identity_vin_ie.json"
 
 
 async def _create_user(email: str) -> User:
@@ -153,5 +156,54 @@ async def test_client_failure_is_unavailable_with_one_recorded_attempt(monkeypat
         assert call.operation == "identity_lookup"
         assert call.status_code == 401
         assert call.status == "failed"
+    finally:
+        await _cleanup(email)
+
+
+@pytest.mark.asyncio
+async def test_not_found_error_returns_not_found_reason_and_is_not_cached(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "motorcheck_enabled", True)
+    monkeypatch.setattr(settings, "motorcheck_use_fixture", False)
+    email = f"lookup-notfound-{uuid4()}@test.local"
+    user = await _create_user(email)
+
+    async def fail_not_found(_: str) -> dict[str, object]:
+        raise MotorCheckNotFoundError("Vehicle not found in database", status_code=404)
+
+    monkeypatch.setattr("app.services.vehicle_lookup.store.fetch_identity", fail_not_found)
+    try:
+        async with AsyncSessionLocal() as session:
+            result = await lookup_vehicle(session, str(user.id), "07D68055")
+        assert result.reason == "not_found"
+        async with AsyncSessionLocal() as session:
+            lookups = (
+                (
+                    await session.execute(
+                        select(VehicleLookup).where(VehicleLookup.reg_normalised == "07D68055")
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            assert lookups == []
+    finally:
+        await _cleanup(email)
+
+
+@pytest.mark.asyncio
+async def test_500_or_garbage_404_returns_lookup_failed(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "motorcheck_enabled", True)
+    monkeypatch.setattr(settings, "motorcheck_use_fixture", False)
+    email = f"lookup-garbage-{uuid4()}@test.local"
+    user = await _create_user(email)
+
+    async def fail_garbage(_: str) -> dict[str, object]:
+        raise MotorCheckClientError("HTML Not Found", status_code=404)
+
+    monkeypatch.setattr("app.services.vehicle_lookup.store.fetch_identity", fail_garbage)
+    try:
+        async with AsyncSessionLocal() as session:
+            result = await lookup_vehicle(session, str(user.id), "07D68055")
+        assert result.reason == "lookup_failed"
     finally:
         await _cleanup(email)

@@ -32,50 +32,46 @@ def _integer(value: object | None) -> int | None:
     return None
 
 
+def _normalise_transmission(value: object | None) -> str | None:
+    if not isinstance(value, str) or not value:
+        return None
+    cleaned = value.strip()
+    if cleaned.upper() == "A":
+        return "Automatic"
+    if cleaned.upper() == "M":
+        return "Manual"
+    return cleaned
+
+
 def map_identity_response(raw: dict[str, object], *, reg_normalised: str) -> VehicleLookupResult:
     vehicle = _mapping(raw, "vehicle")
-    nvdf = _mapping(raw, "nvdf")
 
-    reg_date = _date(
-        _first(vehicle.get("regDate"), nvdf.get("regDate"), nvdf.get("regDateIe"))
-    )
-    nct_expiry = _date(_first(vehicle.get("NCTExpiryDate"), nvdf.get("nctExpDate")))
-    tax_expiry = _date(_first(vehicle.get("taxExpiryDate"), nvdf.get("taxExpDate")))
-    insurance_expiry = _date(nvdf.get("insuranceExpDate"))
+    reg_date = _date(_first(vehicle.get("reg_date"), vehicle.get("reg_date_ie")))
+    nct_expiry = _date(vehicle.get("NCT_expiry_date"))
+    tax_expiry = _date(vehicle.get("tax_expiry_date"))
+    insurance_expiry = _date(vehicle.get("insuranceExpDate"))
     expiry_dates = (nct_expiry, tax_expiry, insurance_expiry)
+
+    has_legal_dates = any(expiry is not None for expiry in expiry_dates)
+    data_age_warning = any(expiry is not None and expiry < date.today() for expiry in expiry_dates)
 
     return VehicleLookupResult(
         reg_normalised=reg_normalised,
-        make=_first(vehicle.get("make"), nvdf.get("make")),
-        model=_first(vehicle.get("model"), nvdf.get("model")),
-        version=_first(vehicle.get("version"), nvdf.get("version")),
+        make=_first(vehicle.get("make")),
+        model=_first(vehicle.get("model")),
+        version=_first(vehicle.get("version")),
         reg_date=reg_date,
-        year=_integer(_first(vehicle.get("year"), nvdf.get("year")))
-        or (reg_date.year if reg_date else None),
-        fuel_type=_first(
-            vehicle.get("fuel"), vehicle.get("fuelType"), nvdf.get("fuel"), nvdf.get("fuelType")
-        ),
-        body=_first(
-            vehicle.get("body"), vehicle.get("bodyType"), nvdf.get("body"), nvdf.get("bodyType")
-        ),
-        doors=_integer(_first(vehicle.get("doors"), nvdf.get("doors"))),
-        colour=_first(
-            vehicle.get("colour"), vehicle.get("color"), nvdf.get("colour"), nvdf.get("color")
-        ),
-        transmission=_first(vehicle.get("transmission"), nvdf.get("transmission")),
-        engine_cc=_integer(
-            _first(
-                vehicle.get("engineCc"),
-                vehicle.get("engineCC"),
-                nvdf.get("engineCc"),
-                nvdf.get("engineCC"),
-            )
-        ),
-        vin=_first(vehicle.get("vin"), vehicle.get("VIN"), nvdf.get("vin"), nvdf.get("VIN")),
+        year=_integer(vehicle.get("year_of_manufacture")) or (reg_date.year if reg_date else None),
+        fuel_type=_first(vehicle.get("fuel"), vehicle.get("fuel_type")),
+        body=_first(vehicle.get("body"), vehicle.get("body_type")),
+        doors=_integer(vehicle.get("doors")),
+        colour=_first(vehicle.get("colour"), vehicle.get("color")),
+        transmission=_normalise_transmission(_first(vehicle.get("transmission"))),
+        engine_cc=_integer(_first(vehicle.get("engine_cc"), vehicle.get("engineCc"))),
+        vin=_first(vehicle.get("chassis_no"), vehicle.get("vin"), vehicle.get("VIN")),
         nct_expiry=nct_expiry,
         tax_expiry=tax_expiry,
         insurance_expiry=insurance_expiry,
-        data_age_warning=any(
-            expiry is not None and expiry < date.today() for expiry in expiry_dates
-        ),
+        has_legal_dates=has_legal_dates,
+        data_age_warning=data_age_warning,
     )

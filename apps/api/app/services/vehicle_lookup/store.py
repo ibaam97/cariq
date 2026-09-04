@@ -10,7 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.models import ExternalAPICall, VehicleLookup, VehicleLookupUserCounter
 from app.schemas.vehicle_lookup import VehicleLookupResult, VehicleLookupUnavailable
-from app.services.vehicle_lookup.client import MotorCheckClientError, fetch_identity
+from app.services.vehicle_lookup.client import (
+    MotorCheckClientError,
+    MotorCheckNotFoundError,
+    fetch_identity,
+)
 from app.services.vehicle_lookup.mapper import map_identity_response
 from app.services.vehicle_lookup.quota import (
     LookupBudgetExhausted,
@@ -87,7 +91,18 @@ async def lookup_vehicle(
         return map_identity_response(cached.raw_response, reg_normalised=reg_normalised)
 
     if settings.motorcheck_use_fixture:
-        raw_response = await fetch_identity(reg_normalised)
+        try:
+            raw_response = await fetch_identity(reg_normalised)
+        except MotorCheckNotFoundError:
+            return VehicleLookupUnavailable(
+                reason="not_found",
+                remaining_user_lookups=await _remaining_user_lookups(db, user_id),
+            )
+        except MotorCheckClientError:
+            return VehicleLookupUnavailable(
+                reason="lookup_failed",
+                remaining_user_lookups=await _remaining_user_lookups(db, user_id),
+            )
     else:
         try:
             await reserve_lookup(db, user_id)
@@ -102,6 +117,19 @@ async def lookup_vehicle(
         started_at = perf_counter()
         try:
             raw_response = await fetch_identity(reg_normalised)
+        except MotorCheckNotFoundError as exc:
+            await _record_outbound_attempt(
+                db,
+                user_id=user_id,
+                status_code=exc.status_code,
+                latency_ms=int((perf_counter() - started_at) * 1000),
+                status="failed",
+                error_type="NO_VEHICLE_DATA",
+            )
+            return VehicleLookupUnavailable(
+                reason="not_found",
+                remaining_user_lookups=await _remaining_user_lookups(db, user_id),
+            )
         except MotorCheckClientError as exc:
             await _record_outbound_attempt(
                 db,

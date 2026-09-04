@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "message": "The vehicle with registration 'NOTAREG' could not be found in our vehicle database",
+      "name": "NO_VEHICLE_DATA",
+      "at": null,
+      "extra": []
+    }
+  ]
+}
