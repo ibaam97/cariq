@@ -8,9 +8,17 @@ import { COLORS, SPACING } from '@/lib/constants';
 
 export default function HeaderBack() {
   const router = useRouter();
+  const handlePress = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/maintenance');
+    }
+  };
+
   return (
     <Pressable
-      onPress={() => router.back()}
+      onPress={handlePress}
       accessibilityRole="button"
       accessibilityLabel="Go back"
       hitSlop={SPACING.md}

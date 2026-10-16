@@ -435,6 +435,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vehicle-lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lookup Vehicle Identity */
+        post: operations["lookup_vehicle_identity_vehicle_lookup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/debug-sentry": {
         parameters: {
             query?: never;
@@ -1104,6 +1121,57 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VehicleLookupIn */
+        VehicleLookupIn: {
+            /** Reg */
+            reg: string;
+        };
+        /** VehicleLookupResult */
+        VehicleLookupResult: {
+            /** Reg Normalised */
+            reg_normalised: string;
+            /** Make */
+            make?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Version */
+            version?: string | null;
+            /** Reg Date */
+            reg_date?: string | null;
+            /** Year */
+            year?: number | null;
+            /** Fuel Type */
+            fuel_type?: string | null;
+            /** Body */
+            body?: string | null;
+            /** Doors */
+            doors?: number | null;
+            /** Colour */
+            colour?: string | null;
+            /** Transmission */
+            transmission?: string | null;
+            /** Engine Cc */
+            engine_cc?: number | null;
+            /** Vin */
+            vin?: string | null;
+            /** Nct Expiry */
+            nct_expiry?: string | null;
+            /** Tax Expiry */
+            tax_expiry?: string | null;
+            /** Insurance Expiry */
+            insurance_expiry?: string | null;
+            /** Has Legal Dates */
+            has_legal_dates: boolean;
+            /** Data Age Warning */
+            data_age_warning: boolean;
+        };
+        /** VehicleLookupUnavailable */
+        VehicleLookupUnavailable: {
+            /** Reason */
+            reason: string;
+            /** Remaining User Lookups */
+            remaining_user_lookups?: number | null;
         };
     };
     responses: never;
@@ -2011,6 +2079,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lookup_vehicle_identity_vehicle_lookup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleLookupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleLookupResult"] | components["schemas"]["VehicleLookupUnavailable"];
                 };
             };
             /** @description Validation Error */

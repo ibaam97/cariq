@@ -1,5 +1,5 @@
 // Add-car form. Mirrors CarCreate on the backend.
-import { useMemo, useState } from 'react';
+import { useMemo, useReducer, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -12,13 +12,24 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+
 import SearchableDropdown from '@/components/SearchableDropdown';
+import { ConfirmDatesStep } from '@/features/cars/onboarding/ConfirmDatesStep';
+import { ConfirmVehicleStep } from '@/features/cars/onboarding/ConfirmVehicleStep';
+import { RegLookupStep } from '@/features/cars/onboarding/RegLookupStep';
+import {
+  getCarCreatePayload,
+  getTickedSchedules,
+  initialRegLookupState,
+  regLookupStateReducer,
+  type LegalDateKey,
+} from '@/features/cars/onboarding/regLookupState';
 import {
   useMakes,
   useModelDetails,
   useModelsForMake,
 } from '@/hooks/useVehicleCatalogue';
-import { COLORS } from '@/lib/constants';
+import { COLORS, SPACING } from '@/lib/constants';
 import { saveActiveCarId } from '@/services/auth';
 import {
   createCar,
@@ -30,6 +41,8 @@ import {
   TRANSMISSION_LABELS,
   type FuelType,
 } from '@/services/cars';
+import { bulkCreateCarMaintenance } from '@/services/maintenance';
+import { lookupVehicle } from '@/services/vehicleLookup';
 import type { Drivetrain, Transmission } from '@/types/cars';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -77,6 +90,12 @@ function validate(values: {
 
 export default function NewCarScreen() {
   const router = useRouter();
+
+  // Reg lookup state
+  const [lookupState, dispatch] = useReducer(regLookupStateReducer, initialRegLookupState);
+  const [creatingFromLookup, setCreatingFromLookup] = useState(false);
+
+  // Manual car form state
   const { makes, loading: makesLoading, error: makesError } = useMakes();
   const [make, setMake] = useState<string | null>(null);
   const [model, setModel] = useState<string | null>(null);
@@ -143,6 +162,80 @@ export default function NewCarScreen() {
     setDrivetrain(null);
   };
 
+  // Reg Lookup Handlers
+  const handleLookupSubmit = async () => {
+    if (!lookupState.regInput.trim() || lookupState.loading) return;
+    dispatch({ type: 'SUBMIT_LOOKUP' });
+    try {
+      const response = await lookupVehicle(lookupState.regInput.trim());
+      if ('reason' in response) {
+        dispatch({ type: 'LOOKUP_UNAVAILABLE', unavailable: response });
+      } else {
+        dispatch({ type: 'LOOKUP_SUCCESS', result: response });
+      }
+    } catch {
+      dispatch({
+        type: 'LOOKUP_UNAVAILABLE',
+        unavailable: { reason: 'lookup_failed' },
+      });
+    }
+  };
+
+  const createCarFromLookupWithSchedules = async (
+    tickedSchedules: Array<{ type: LegalDateKey; known_next_due_date: string }>
+  ) => {
+    if (!lookupState.lookupResult || creatingFromLookup) return;
+    setCreatingFromLookup(true);
+    try {
+      const payload = getCarCreatePayload(lookupState.lookupResult, lookupState.mileageInput);
+      const car = await createCar(payload);
+      await saveActiveCarId(car.id);
+
+      // Step 5 — Do NOT persist the reg on the car
+      // The reg is used for the lookup and then dropped. It is personal data with no
+      // current use, and the share card already excludes it deliberately.
+      // The vehicle_lookups cache retains it if the Phase-2 buying assistant needs history.
+
+      if (tickedSchedules.length > 0) {
+        try {
+          await bulkCreateCarMaintenance(car.id, tickedSchedules);
+        } catch {
+          // If bulk call fails, the CAR still exists — surface schedule failure separately
+          Alert.alert(
+            'Car created',
+            'Your car was saved, but we could not set up your reminders automatically. You can add them from the Schedules view.'
+          );
+        }
+      }
+
+      router.replace({ pathname: '/maintenance/suggested', params: { carId: car.id } });
+    } catch (err) {
+      Alert.alert('Could not add car', (err as Error).message);
+    } finally {
+      setCreatingFromLookup(false);
+    }
+  };
+
+  const handleConfirmVehicle = async () => {
+    if (!lookupState.lookupResult) return;
+    // Step 3 — BRANCH ON has_legal_dates
+    if (lookupState.lookupResult.has_legal_dates) {
+      dispatch({ type: 'CONFIRM_VEHICLE' });
+    } else {
+      // If has_legal_dates is false: SKIP dates step entirely and create car directly
+      await createCarFromLookupWithSchedules([]);
+    }
+  };
+
+  const handleConfirmDates = async () => {
+    const ticked = getTickedSchedules(lookupState);
+    await createCarFromLookupWithSchedules(ticked);
+  };
+
+  const handleSkipDates = async () => {
+    await createCarFromLookupWithSchedules([]);
+  };
+
   const submit = async () => {
     setTouched({ make: true, model: true, year: true, mileage: true });
     if (!isValid || !make || !model || !effectiveYear || !effectiveFuel || submitting) return;
@@ -168,6 +261,68 @@ export default function NewCarScreen() {
       setSubmitting(false);
     }
   };
+
+  // Render steps
+  if (lookupState.step === 'input') {
+    return (
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+          <RegLookupStep
+            regInput={lookupState.regInput}
+            loading={lookupState.loading}
+            unavailableReason={lookupState.unavailableReason}
+            onChangeReg={(reg) => dispatch({ type: 'SET_REG', reg })}
+            onSubmit={handleLookupSubmit}
+            onManualEntry={() => dispatch({ type: 'MANUAL_ENTRY' })}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    );
+  }
+
+  if (lookupState.step === 'confirm_vehicle' && lookupState.lookupResult) {
+    return (
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+          <ConfirmVehicleStep
+            result={lookupState.lookupResult}
+            mileageInput={lookupState.mileageInput}
+            onChangeMileage={(mileage) => dispatch({ type: 'SET_MILEAGE', mileage })}
+            onConfirm={handleConfirmVehicle}
+            onManualEntry={() => dispatch({ type: 'MANUAL_ENTRY' })}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    );
+  }
+
+  if (lookupState.step === 'confirm_dates') {
+    return (
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+          <ConfirmDatesStep
+            dates={lookupState.dates}
+            dataAgeWarning={lookupState.lookupResult?.data_age_warning ?? false}
+            creating={creatingFromLookup}
+            onToggleDate={(key) => dispatch({ type: 'TOGGLE_DATE', key })}
+            onUpdateDate={(key, date) => dispatch({ type: 'UPDATE_DATE', key, date })}
+            onConfirmPastDate={(key) => dispatch({ type: 'CONFIRM_PAST_DATE', key })}
+            onConfirm={handleConfirmDates}
+            onSkip={handleSkipDates}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    );
+  }
 
   return (
     <KeyboardAvoidingView

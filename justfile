@@ -40,7 +40,7 @@ dev:
     @echo "→ launching API on :8000 and Expo ({{platform}})…  Ctrl+C to stop both."
     set -m; trap 'kill 0' EXIT INT TERM; \
         (cd {{api_dir}} && uv run uvicorn app.main:app --reload --port 8000) & \
-        (cd {{mobile_dir}} && npx expo start --{{platform}}) & \
+        (cd {{mobile_dir}} && npx expo start --{{platform}} --localhost) & \
         wait
 
 # Stop everything started by `just dev` (Postgres container).

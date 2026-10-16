@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import { DatePickerField } from '@/components/DatePickerField';
 import { COLORS, SPACING } from '@/lib/constants';
+import { getCar, type Car } from '@/services/cars';
 import { completeMaintenanceSchedule } from '@/services/maintenance';
 import { formatDueDate } from '@/features/maintenance/format';
 
@@ -14,6 +15,7 @@ type Props = {
 
 export default function CompleteSheet({ scheduleId, carId }: Props) {
   const router = useRouter();
+  const [car, setCar] = useState<Car | null>(null);
   const [completedAt, setCompletedAt] = useState<string | null>(new Date().toISOString().slice(0, 10));
   const [mileage, setMileage] = useState('');
   const [note, setNote] = useState('');
@@ -22,6 +24,19 @@ export default function CompleteSheet({ scheduleId, carId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [nextDueMessage, setNextDueMessage] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      void (async () => {
+        try {
+          const carData = await getCar(carId);
+          setCar(carData);
+        } catch {
+          // Best effort car fetch
+        }
+      })();
+    }, [carId]),
+  );
 
   const submit = useCallback(async () => {
     if (!completedAt || busy) return;
@@ -74,7 +89,19 @@ export default function CompleteSheet({ scheduleId, carId }: Props) {
       />
 
       <View>
-        <Text style={styles.label}>Mileage at completion (optional)</Text>
+        <View style={styles.labelRow}>
+          <Text style={styles.label}>Mileage at completion (optional)</Text>
+          {car?.mileage ? (
+            <Pressable
+              onPress={() => setMileage(String(car.mileage))}
+              accessibilityRole="button"
+            >
+              <Text style={styles.shortcutText}>
+                Use current ({car.mileage.toLocaleString()} mi)
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
         <TextInput value={mileage} onChangeText={setMileage} keyboardType="number-pad" style={styles.input} />
       </View>
 
@@ -105,7 +132,9 @@ const styles = StyleSheet.create({
   heading: { fontSize: 22, fontWeight: '700', color: COLORS.textPrimary },
   error: { color: COLORS.danger },
   success: { color: COLORS.success, fontWeight: '600' },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary },
+  shortcutText: { fontSize: 12, fontWeight: '600', color: COLORS.free },
   input: {
     borderWidth: 1,
     borderColor: '#D1D5DB',

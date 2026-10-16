@@ -5,6 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { DatePickerField } from '@/components/DatePickerField';
 import { COLORS, SPACING } from '@/lib/constants';
 import { ApiError } from '@/services/api';
+import { getCar, type Car } from '@/services/cars';
 import {
   createCarMaintenance,
   listCarMaintenance,
@@ -21,6 +22,7 @@ type Props = {
 
 export default function AddReminder({ carId, scheduleId }: Props) {
   const router = useRouter();
+  const [car, setCar] = useState<Car | null>(null);
   const [presets, setPresets] = useState<ReminderPreset[] | null>(null);
   const [selected, setSelected] = useState<ReminderPreset | null>(null);
   const [knownNextDueDate, setKnownNextDueDate] = useState<string | null>(null);
@@ -35,6 +37,13 @@ export default function AddReminder({ carId, scheduleId }: Props) {
   const isEditing = scheduleId != null;
 
   const hydrate = useCallback(async () => {
+    try {
+      const carData = await getCar(carId);
+      setCar(carData);
+    } catch {
+      // Best effort car load for mileage shortcut
+    }
+
     const nextPresets = await listMaintenancePresets();
     setPresets(nextPresets);
 
@@ -175,21 +184,68 @@ export default function AddReminder({ carId, scheduleId }: Props) {
           <Text style={styles.prompt}>{promptLabel}</Text>
 
           {selected.roll_policy === 'from_due_date' ? (
-            <DatePickerField
-              label="Next due date"
-              value={knownNextDueDate}
-              onChange={setKnownNextDueDate}
-            />
+            <View style={styles.dateFieldWrap}>
+              <DatePickerField
+                label="Next due date"
+                value={knownNextDueDate}
+                onChange={setKnownNextDueDate}
+              />
+              <Pressable
+                style={styles.shortcutBtn}
+                onPress={() => setKnownNextDueDate(new Date().toISOString().split('T')[0])}
+                accessibilityRole="button"
+              >
+                <Text style={styles.shortcutText}>⚡ Set date to today</Text>
+              </Pressable>
+            </View>
           ) : (
             <>
-              <DatePickerField
-                label="Last completed date"
-                value={lastCompletedAt}
-                onChange={setLastCompletedAt}
-                maximumDate={new Date()}
-              />
+              <View style={styles.dateFieldWrap}>
+                <DatePickerField
+                  label="Last completed date"
+                  value={lastCompletedAt}
+                  onChange={setLastCompletedAt}
+                  maximumDate={new Date()}
+                />
+                <View style={styles.shortcutRow}>
+                  <Pressable
+                    style={styles.shortcutBtn}
+                    onPress={() => setLastCompletedAt(new Date().toISOString().split('T')[0])}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.shortcutText}>⚡ Set date to today</Text>
+                  </Pressable>
+                  {car?.mileage ? (
+                    <Pressable
+                      style={styles.shortcutBtn}
+                      onPress={() => {
+                        setLastCompletedAt(new Date().toISOString().split('T')[0]);
+                        setLastCompletedMileage(String(car.mileage));
+                      }}
+                      accessibilityRole="button"
+                    >
+                      <Text style={styles.shortcutText}>
+                        ⚡ Today at {car.mileage.toLocaleString()} mi
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              </View>
+
               <View>
-                <Text style={styles.label}>Mileage at completion (optional)</Text>
+                <View style={styles.labelRow}>
+                  <Text style={styles.label}>Mileage at completion (optional)</Text>
+                  {car?.mileage ? (
+                    <Pressable
+                      onPress={() => setLastCompletedMileage(String(car.mileage))}
+                      accessibilityRole="button"
+                    >
+                      <Text style={styles.inlineShortcutText}>
+                        Use current ({car.mileage.toLocaleString()} mi)
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
                 <TextInput
                   value={lastCompletedMileage}
                   onChangeText={setLastCompletedMileage}
@@ -250,6 +306,21 @@ const styles = StyleSheet.create({
   presetTitle: { fontSize: 15, fontWeight: '600', color: COLORS.textPrimary },
   form: { gap: SPACING.md },
   prompt: { fontSize: 16, fontWeight: '600', color: COLORS.textPrimary },
+  dateFieldWrap: { gap: SPACING.xs },
+  shortcutRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs, marginTop: SPACING.xs },
+  shortcutBtn: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 4,
+    borderRadius: 6,
+    marginTop: SPACING.xs,
+  },
+  shortcutText: { fontSize: 12, fontWeight: '600', color: COLORS.free },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  inlineShortcutText: { fontSize: 12, fontWeight: '600', color: COLORS.free },
   label: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary },
   input: {
     borderWidth: 1,

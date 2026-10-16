@@ -90,1187 +90,9 @@ exports[`OnboardingBasics snapshot matches snapshot 1`] = `
            of 3
         </Text>
       </View>
-      <Text
-        style={
-          {
-            "color": "#111827",
-            "fontSize": 26,
-            "fontWeight": "700",
-          }
-        }
-      >
-        Tell us about your car
-      </Text>
-      <Text
-        style={
-          {
-            "color": "#6B7280",
-            "fontSize": 15,
-            "marginTop": -8,
-          }
-        }
-      >
-        We use this to personalise advice and reminders.
-      </Text>
       <View
         style={
           {
-            "gap": 24,
-          }
-        }
-      >
-        <View
-          style={
-            {
-              "gap": 4,
-            }
-          }
-        >
-          <Text
-            style={
-              {
-                "color": "#6B7280",
-                "fontSize": 13,
-                "fontWeight": "600",
-              }
-            }
-          >
-            Make
-          </Text>
-          <View
-            accessibilityLabel="Make: Select make"
-            accessibilityRole="button"
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": undefined,
-                "expanded": undefined,
-                "selected": undefined,
-              }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-            style={
-              [
-                {
-                  "alignItems": "center",
-                  "backgroundColor": "#FFFFFF",
-                  "borderColor": "#D1D5DB",
-                  "borderRadius": 8,
-                  "borderWidth": 1,
-                  "flexDirection": "row",
-                  "justifyContent": "space-between",
-                  "paddingHorizontal": 16,
-                  "paddingVertical": 12,
-                },
-                false,
-              ]
-            }
-          >
-            <Text
-              style={
-                [
-                  {
-                    "color": "#111827",
-                    "fontSize": 16,
-                  },
-                  {
-                    "color": "#6B7280",
-                  },
-                ]
-              }
-            >
-              Select make
-            </Text>
-            <Text
-              style={
-                {
-                  "color": "#6B7280",
-                  "fontSize": 16,
-                }
-              }
-            >
-              ▾
-            </Text>
-          </View>
-        </View>
-        <View
-          style={
-            {
-              "gap": 4,
-            }
-          }
-        >
-          <Text
-            style={
-              {
-                "color": "#6B7280",
-                "fontSize": 13,
-                "fontWeight": "600",
-              }
-            }
-          >
-            Model
-          </Text>
-          <View
-            accessibilityLabel="Model: Select make first"
-            accessibilityRole="button"
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": undefined,
-                "expanded": undefined,
-                "selected": undefined,
-              }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-            style={
-              [
-                {
-                  "alignItems": "center",
-                  "backgroundColor": "#FFFFFF",
-                  "borderColor": "#D1D5DB",
-                  "borderRadius": 8,
-                  "borderWidth": 1,
-                  "flexDirection": "row",
-                  "justifyContent": "space-between",
-                  "paddingHorizontal": 16,
-                  "paddingVertical": 12,
-                },
-                {
-                  "backgroundColor": "#F9FAFB",
-                  "opacity": 0.6,
-                },
-              ]
-            }
-          >
-            <Text
-              style={
-                [
-                  {
-                    "color": "#111827",
-                    "fontSize": 16,
-                  },
-                  {
-                    "color": "#6B7280",
-                  },
-                ]
-              }
-            >
-              Select make first
-            </Text>
-            <Text
-              style={
-                {
-                  "color": "#6B7280",
-                  "fontSize": 16,
-                }
-              }
-            >
-              ▾
-            </Text>
-          </View>
-        </View>
-        <View
-          style={
-            {
-              "gap": 4,
-            }
-          }
-        >
-          <Text
-            style={
-              {
-                "color": "#6B7280",
-                "fontSize": 13,
-                "fontWeight": "600",
-              }
-            }
-          >
-            Year
-          </Text>
-          <View
-            accessibilityLabel="Year: Select model first"
-            accessibilityRole="button"
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": undefined,
-                "expanded": undefined,
-                "selected": undefined,
-              }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-            style={
-              [
-                {
-                  "alignItems": "center",
-                  "backgroundColor": "#FFFFFF",
-                  "borderColor": "#D1D5DB",
-                  "borderRadius": 8,
-                  "borderWidth": 1,
-                  "flexDirection": "row",
-                  "justifyContent": "space-between",
-                  "paddingHorizontal": 16,
-                  "paddingVertical": 12,
-                },
-                {
-                  "backgroundColor": "#F9FAFB",
-                  "opacity": 0.6,
-                },
-              ]
-            }
-          >
-            <Text
-              style={
-                [
-                  {
-                    "color": "#111827",
-                    "fontSize": 16,
-                  },
-                  {
-                    "color": "#6B7280",
-                  },
-                ]
-              }
-            >
-              Select model first
-            </Text>
-            <Text
-              style={
-                {
-                  "color": "#6B7280",
-                  "fontSize": 16,
-                }
-              }
-            >
-              ▾
-            </Text>
-          </View>
-        </View>
-        <View>
-          <Text
-            style={
-              {
-                "color": "#6B7280",
-                "fontSize": 13,
-                "fontWeight": "600",
-                "marginBottom": 4,
-              }
-            }
-          >
-            Fuel type
-          </Text>
-          <View
-            style={
-              {
-                "flexDirection": "row",
-                "flexWrap": "wrap",
-                "gap": 8,
-              }
-            }
-          >
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                Petrol
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                Diesel
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                Hybrid
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                PHEV
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                EV
-              </Text>
-            </View>
-          </View>
-        </View>
-        <View>
-          <Text
-            style={
-              {
-                "color": "#6B7280",
-                "fontSize": 13,
-                "fontWeight": "600",
-                "marginBottom": 4,
-              }
-            }
-          >
-            Transmission (optional)
-          </Text>
-          <View
-            style={
-              {
-                "flexDirection": "row",
-                "flexWrap": "wrap",
-                "gap": 8,
-              }
-            }
-          >
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                Manual
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                Automatic
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                DCT
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                CVT
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                Single-speed
-              </Text>
-            </View>
-          </View>
-        </View>
-        <View>
-          <Text
-            style={
-              {
-                "color": "#6B7280",
-                "fontSize": 13,
-                "fontWeight": "600",
-                "marginBottom": 4,
-              }
-            }
-          >
-            Drivetrain (optional)
-          </Text>
-          <View
-            style={
-              {
-                "flexDirection": "row",
-                "flexWrap": "wrap",
-                "gap": 8,
-              }
-            }
-          >
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                FWD
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                RWD
-              </Text>
-            </View>
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  {
-                    "borderColor": "#D1D5DB",
-                    "borderRadius": 20,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 16,
-                    "paddingVertical": 8,
-                  },
-                  false,
-                ]
-              }
-            >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#111827",
-                      "fontSize": 14,
-                    },
-                    false,
-                  ]
-                }
-              >
-                AWD
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
-      <View
-        accessibilityRole="button"
-        accessibilityState={
-          {
-            "busy": undefined,
-            "checked": undefined,
-            "disabled": undefined,
-            "expanded": undefined,
-            "selected": undefined,
-          }
-        }
-        accessibilityValue={
-          {
-            "max": undefined,
-            "min": undefined,
-            "now": undefined,
-            "text": undefined,
-          }
-        }
-        accessible={true}
-        collapsable={false}
-        focusable={true}
-        onBlur={[Function]}
-        onClick={[Function]}
-        onFocus={[Function]}
-        onResponderGrant={[Function]}
-        onResponderMove={[Function]}
-        onResponderRelease={[Function]}
-        onResponderTerminate={[Function]}
-        onResponderTerminationRequest={[Function]}
-        onStartShouldSetResponder={[Function]}
-        style={
-          {
-            "alignItems": "center",
-            "backgroundColor": "#0F766E",
-            "borderRadius": 8,
-            "marginTop": 8,
             "paddingVertical": 16,
           }
         }
@@ -1278,14 +100,170 @@ exports[`OnboardingBasics snapshot matches snapshot 1`] = `
         <Text
           style={
             {
-              "color": "#fff",
-              "fontSize": 16,
-              "fontWeight": "600",
+              "color": "#111827",
+              "fontSize": 20,
+              "fontWeight": "700",
+              "marginBottom": 4,
             }
           }
         >
-          Next
+          What's your car's registration?
         </Text>
+        <Text
+          style={
+            {
+              "color": "#4B5563",
+              "fontSize": 14,
+              "marginBottom": 24,
+            }
+          }
+        >
+          We'll look up your vehicle details and key renewal dates automatically.
+        </Text>
+        <View
+          style={
+            {
+              "marginBottom": 16,
+            }
+          }
+        >
+          <TextInput
+            autoCapitalize="characters"
+            autoCorrect={false}
+            editable={true}
+            onChangeText={[Function]}
+            placeholder="e.g. 07D68055"
+            placeholderTextColor="#9CA3AF"
+            style={
+              {
+                "backgroundColor": "#F9FAFB",
+                "borderColor": "#D1D5DB",
+                "borderRadius": 8,
+                "borderWidth": 2,
+                "color": "#111827",
+                "fontSize": 22,
+                "fontWeight": "700",
+                "letterSpacing": 2,
+                "paddingHorizontal": 16,
+                "paddingVertical": 8,
+                "textAlign": "center",
+              }
+            }
+            value=""
+          />
+        </View>
+        <View
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": true,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onBlur={[Function]}
+          onClick={[Function]}
+          onFocus={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            [
+              {
+                "alignItems": "center",
+                "backgroundColor": "#0F766E",
+                "borderRadius": 8,
+                "marginBottom": 8,
+                "paddingVertical": 16,
+              },
+              {
+                "opacity": 0.5,
+              },
+              false,
+            ]
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#FFFFFF",
+                "fontSize": 16,
+                "fontWeight": "600",
+              }
+            }
+          >
+            Find my car
+          </Text>
+        </View>
+        <View
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onBlur={[Function]}
+          onClick={[Function]}
+          onFocus={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            [
+              {
+                "alignItems": "center",
+                "paddingVertical": 8,
+              },
+              false,
+            ]
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#0F766E",
+                "fontSize": 15,
+                "fontWeight": "600",
+              }
+            }
+          >
+            Enter details manually
+          </Text>
+        </View>
       </View>
     </View>
   </RCTScrollView>

@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 
 import { DatePickerField } from '@/components/DatePickerField';
 import { COLORS, SPACING, SUGGESTED_SCHEDULE_ORDER } from '@/lib/constants';
+import { getCar, type Car } from '@/services/cars';
 import {
   bulkCreateCarMaintenance,
   listMaintenancePresets,
@@ -44,6 +45,7 @@ function toPayload(preset: ReminderPreset, row: RowState): MaintenanceScheduleCr
 
 export default function SuggestedSchedules({ carId }: Props) {
   const router = useRouter();
+  const [car, setCar] = useState<Car | null>(null);
   const [presets, setPresets] = useState<ReminderPreset[] | null>(null);
   const [rows, setRows] = useState<Record<string, RowState>>({});
   const [busy, setBusy] = useState(false);
@@ -55,6 +57,12 @@ export default function SuggestedSchedules({ carId }: Props) {
       void (async () => {
         try {
           setError(null);
+          try {
+            const loadedCar = await getCar(carId);
+            setCar(loadedCar);
+          } catch {
+            // Best effort car fetch
+          }
           const loaded = await listMaintenancePresets();
           setPresets(orderPresets(loaded));
           setRows(
@@ -67,7 +75,7 @@ export default function SuggestedSchedules({ carId }: Props) {
           setError(e instanceof Error ? e.message : 'Failed to load suggestions');
         }
       })();
-    }, []),
+    }, [carId]),
   );
 
   const goToSchedules = useCallback(() => {
@@ -85,6 +93,19 @@ export default function SuggestedSchedules({ carId }: Props) {
       [type]: { ...current[type], ticked: !current[type].ticked },
     }));
   }, []);
+
+  const handleSetTodayAndMileage = useCallback((type: string) => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    setRows((current) => ({
+      ...current,
+      [type]: {
+        ...current[type],
+        ticked: true,
+        date: todayStr,
+        mileage: car?.mileage ? String(car.mileage) : current[type]?.mileage ?? '',
+      },
+    }));
+  }, [car]);
 
   const submit = useCallback(async () => {
     if (!presets || busy) return;
@@ -167,6 +188,19 @@ export default function SuggestedSchedules({ carId }: Props) {
                   }
                   maximumDate={asksForDueDate ? undefined : new Date()}
                 />
+                <Pressable
+                  style={styles.shortcutBtn}
+                  onPress={() => handleSetTodayAndMileage(preset.type)}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.shortcutText}>
+                    {asksForDueDate
+                      ? '⚡ Set date to today'
+                      : car?.mileage
+                      ? `⚡ Today at ${car.mileage.toLocaleString()} mi`
+                      : '⚡ Set date to today'}
+                  </Text>
+                </Pressable>
                 {!asksForDueDate ? (
                   <View>
                     <Text style={styles.label}>Mileage (optional)</Text>
@@ -235,6 +269,16 @@ const styles = StyleSheet.create({
   rowTitle: { fontSize: 16, fontWeight: '600', color: COLORS.textPrimary },
   rowBody: { gap: SPACING.sm },
   prompt: { fontSize: 14, fontWeight: '600', color: COLORS.textPrimary },
+  shortcutBtn: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  shortcutText: { fontSize: 12, fontWeight: '600', color: COLORS.free },
   label: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary },
   input: {
     borderWidth: 1,

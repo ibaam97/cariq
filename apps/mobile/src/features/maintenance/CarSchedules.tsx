@@ -208,6 +208,20 @@ export default function CarSchedules({ carId, highlightedScheduleId }: Props) {
           </View>
         );
       })}
+
+      <Pressable
+        style={styles.doneBtn}
+        onPress={() => {
+          if (router.canGoBack()) {
+            router.back();
+          } else {
+            router.replace('/(tabs)/maintenance');
+          }
+        }}
+        accessibilityRole="button"
+      >
+        <Text style={styles.doneBtnText}>Done</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -250,4 +264,16 @@ const styles = StyleSheet.create({
   action: { color: COLORS.free, fontWeight: '600' },
   actionDanger: { color: COLORS.danger, fontWeight: '600' },
   historyLink: { marginTop: SPACING.sm, color: COLORS.textSecondary, textDecorationLine: 'underline' },
+  doneBtn: {
+    backgroundColor: COLORS.free,
+    borderRadius: 10,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: SPACING.md,
+  },
+  doneBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 16,
+  },
 });
