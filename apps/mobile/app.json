@@ -6,13 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0F766E"
-    },
     "scheme": "cariq",
     "ios": {
+      "deploymentTarget": "16.4",
       "supportsTablet": false,
       "bundleIdentifier": "app.cariq.mobile"
     },
@@ -30,6 +26,29 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0F766E",
+          "enableFullScreenImage_legacy": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          }
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow CarIQ to use your location while finding nearby garages. Your location is used only for this search."
+        }
+      ],
       "@sentry/react-native"
     ],
     "experiments": {
