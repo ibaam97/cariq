@@ -44,6 +44,10 @@ export default function TabLayout() {
         name="maintenance"
         options={{ title: 'Maintenance', tabBarIcon: tabIcon('🔧') }}
       />
+      <Tabs.Screen
+        name="garages"
+        options={{ title: 'Garages', tabBarIcon: tabIcon('📍') }}
+      />
       <Tabs.Screen name="mods" options={{ title: 'Mods', tabBarIcon: tabIcon('⚡') }} />
       <Tabs.Screen name="cars" options={{ title: 'My Cars', tabBarIcon: tabIcon('🚗') }} />
       <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: tabIcon('☰') }} />

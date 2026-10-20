@@ -384,6 +384,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/garages/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search Garages */
+        post: operations["search_garages_garages_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vehicle-catalogue/makes": {
         parameters: {
             query?: never;
@@ -612,6 +629,13 @@ export interface components {
              */
             resumed: boolean;
         };
+        /** DiagnosisGarageContext */
+        DiagnosisGarageContext: {
+            /** Likely Cause */
+            likely_cause: string;
+            /** Safety Critical */
+            safety_critical: boolean;
+        };
         /** DiagnosisHomeOut */
         DiagnosisHomeOut: {
             active: components["schemas"]["HomeActiveOut"] | null;
@@ -726,6 +750,51 @@ export interface components {
          * @enum {string}
          */
         FuelType: "petrol" | "diesel" | "hybrid" | "phev" | "ev";
+        /** GarageResult */
+        GarageResult: {
+            /** Place Id */
+            place_id: string;
+            /** Name */
+            name: string;
+            /** Address */
+            address?: string | null;
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Rating */
+            rating?: number | null;
+            /** Rating Count */
+            rating_count?: number | null;
+            /** Open Now */
+            open_now?: boolean | null;
+            /** Phone */
+            phone?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Distance M */
+            distance_m?: number | null;
+        };
+        /** GarageSearchRequest */
+        GarageSearchRequest: {
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Query */
+            query?: string | null;
+            /** Diagnosis Id */
+            diagnosis_id?: string | null;
+        };
+        /** GarageSearchResponse */
+        GarageSearchResponse: {
+            /** Garages */
+            garages: components["schemas"]["GarageResult"][];
+            search_centre: components["schemas"]["SearchCentre"];
+            /** Radius M */
+            radius_m: number;
+            diagnosis_context: components["schemas"]["DiagnosisGarageContext"] | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1036,6 +1105,15 @@ export interface components {
          * @enum {string}
          */
         ScheduleStatus: "pending" | "completed" | "dismissed" | "needs_date";
+        /** SearchCentre */
+        SearchCentre: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** Label */
+            label?: string | null;
+        };
         /** SignupRequest */
         SignupRequest: {
             /**
@@ -1990,6 +2068,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReminderReadAllResponse"];
+                };
+            };
+        };
+    };
+    search_garages_garages_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GarageSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarageSearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

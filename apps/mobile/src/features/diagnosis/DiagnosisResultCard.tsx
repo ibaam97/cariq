@@ -3,7 +3,7 @@
 // DIY section. The liability disclaimer is always rendered from the shared
 // legal constant — never inlined here.
 
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS, SPACING } from '@/lib/constants';
 import { LIABILITY_DISCLAIMER } from '@/lib/legal';
@@ -11,9 +11,9 @@ import { LIABILITY_DISCLAIMER } from '@/lib/legal';
 import { formatRange } from './format';
 import type { DiagnosisResult } from './types';
 
-type Props = { result: DiagnosisResult };
+type Props = { result: DiagnosisResult; onFindGarage: () => void };
 
-export default function DiagnosisResultCard({ result }: Props) {
+export default function DiagnosisResultCard({ result, onFindGarage }: Props) {
   const urgent = result.safety_critical;
 
   return (
@@ -59,6 +59,16 @@ export default function DiagnosisResultCard({ result }: Props) {
       ) : (
         <Text style={styles.nextStep}>Recommended: {formatNextStep(result.recommended_next_step)}</Text>
       )}
+
+      <Pressable
+        onPress={onFindGarage}
+        style={[styles.garageCta, urgent && styles.garageCtaUrgent]}
+        accessibilityRole="button"
+      >
+        <Text style={[styles.garageCtaText, urgent && styles.garageCtaTextUrgent]}>
+          Find a garage
+        </Text>
+      </Pressable>
 
       <Text style={styles.disclaimer}>{LIABILITY_DISCLAIMER}</Text>
     </View>
@@ -109,6 +119,20 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xs,
   },
   urgentCtaText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  garageCta: {
+    borderColor: COLORS.free,
+    borderRadius: 8,
+    borderWidth: 1,
+    paddingVertical: SPACING.md,
+    alignItems: 'center',
+    marginTop: SPACING.xs,
+  },
+  garageCtaUrgent: {
+    backgroundColor: COLORS.danger,
+    borderColor: COLORS.danger,
+  },
+  garageCtaText: { color: COLORS.free, fontSize: 16, fontWeight: '700' },
+  garageCtaTextUrgent: { color: '#fff' },
   disclaimer: {
     fontSize: 11,
     color: COLORS.textSecondary,

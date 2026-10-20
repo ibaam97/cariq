@@ -70,7 +70,17 @@ export default function DiagnosisChat({ diagnosisId }: Props) {
 
         {streaming && <ActivityIndicator color={COLORS.free} style={styles.typing} />}
 
-        {result && <DiagnosisResultCard result={result} />}
+        {result && (
+          <DiagnosisResultCard
+            result={result}
+            onFindGarage={() =>
+              router.push({
+                pathname: '/(tabs)/garages',
+                params: { diagnosis_id: diagnosisId },
+              })
+            }
+          />
+        )}
 
         {status === 'closed' && (
           <View style={styles.terminalBox}>
