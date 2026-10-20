@@ -3,7 +3,7 @@
 Binding constraints when generating code for this repo. If a suggestion would violate one of these, stop and flag it.
 
 ## Stack baseline
-- Mobile: Expo SDK 56, React Native 0.85, React 19.2, expo-router, New Architecture on. TypeScript strict.
+- Mobile: Expo SDK 57, React Native 0.86, React 19.2, expo-router, New Architecture on. TypeScript strict. iOS scene lifecycle enabled via `expo-build-properties` for Xcode 27.
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2.0 async, Pydantic v2, managed with `uv`.
 - DB: Plain Postgres (16) via docker-compose locally; managed Postgres in cloud.
 - Auth: Custom — email + bcrypt password + HS256 JWT (access + refresh) issued by our API. Tokens persisted on mobile in `expo-secure-store`.
@@ -55,7 +55,7 @@ Binding constraints when generating code for this repo. If a suggestion would vi
 
 ## External APIs
 - DVLA vehicle lookup is rate-limited. Cache in Postgres. Handle 429s gracefully and always offer manual entry fallback.
-- Google Places cached by lat/lng grid square for 24h. Never call Places on every map pan.
+- Google Places content (name, address, rating, phone, website, hours) is **never cached or stored** — Google's terms forbid it; only `place_id` may be persisted. Control Places cost with the field mask (a pricing control), a per-user rate limit, and a global daily spend cap. Never call Places on every map pan.
 - OBD-II fault code translations cached aggressively (codes are a fixed standard).
 - Every external call logs to `external_api_calls`.
 
@@ -70,7 +70,7 @@ Binding constraints when generating code for this repo. If a suggestion would vi
 - Push tokens refreshed on every app open, written to `users.expo_push_token`.
 - Permission prompts (location, notifications, camera, BLE) preceded by a rationale screen. Never call the OS prompt cold.
 - Notifications requested **after** the first valuable action (first diagnosis or first reminder), not on launch.
-- Use current SDK 56 APIs: `expo-audio`/`expo-video` (not `expo-av`), the new `expo-file-system` API, the object-oriented `expo-contacts`/`expo-media-library` if needed.
+- Use current SDK 57 APIs: `expo-audio`/`expo-video` (not `expo-av`), the new `expo-file-system` API, the object-oriented `expo-contacts`/`expo-media-library` if needed.
 
 ## Safety-critical content
 - Brakes, steering, tyres, airbags, structural — the AI always recommends a professional, never DIY instructions. Enforced in the system prompt AND a server-side post-filter on diagnosis output.
