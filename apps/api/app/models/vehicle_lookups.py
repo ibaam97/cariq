@@ -3,7 +3,15 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, func, text
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -61,7 +69,6 @@ class VehicleLookupUserCounter(Base):
         nullable=False,
         server_default=text("0"),
     )
-
 
 class VehicleLookupGlobalCounter(Base):
     __tablename__ = "vehicle_lookup_global_counters"

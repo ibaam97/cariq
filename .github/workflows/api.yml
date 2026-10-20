@@ -54,6 +54,6 @@ jobs:
           R2_ACCESS_KEY: placeholder
           R2_SECRET_KEY: placeholder
           R2_BUCKET: cariq-media
-          GOOGLE_PLACES_KEY: placeholder
+          GOOGLE_PLACES_API_KEY: placeholder
           DVLA_API_KEY: placeholder
           DAILY_LLM_BUDGET_PENCE: '10000'

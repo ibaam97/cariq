@@ -1,0 +1,343 @@
+{
+  "places": [
+    {
+      "id": "anon_place_01",
+      "displayName": {
+        "text": "Example Garage 01",
+        "languageCode": "en"
+      },
+      "formattedAddress": "1 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3530227,
+        "longitude": -6.2647453
+      },
+      "nationalPhoneNumber": "(01) 555 0101"
+    },
+    {
+      "id": "anon_place_02",
+      "displayName": {
+        "text": "Example Garage 02",
+        "languageCode": "en"
+      },
+      "formattedAddress": "2 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3523402,
+        "longitude": -6.2548059
+      },
+      "rating": 5,
+      "userRatingCount": 280,
+      "currentOpeningHours": {
+        "openNow": false
+      },
+      "nationalPhoneNumber": "(01) 555 0102"
+    },
+    {
+      "id": "anon_place_03",
+      "displayName": {
+        "text": "Example Garage 03",
+        "languageCode": "en"
+      },
+      "formattedAddress": "3 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3512379,
+        "longitude": -6.2507041
+      },
+      "rating": 5,
+      "userRatingCount": 140,
+      "currentOpeningHours": {
+        "openNow": true
+      },
+      "websiteUri": "https://garage-03.example/"
+    },
+    {
+      "id": "anon_place_04",
+      "displayName": {
+        "text": "Example Garage 04",
+        "languageCode": "en"
+      },
+      "formattedAddress": "4 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3546141,
+        "longitude": -6.2474629
+      },
+      "rating": 3.9,
+      "userRatingCount": 261,
+      "currentOpeningHours": {
+        "openNow": false
+      },
+      "nationalPhoneNumber": "(01) 555 0104",
+      "websiteUri": "https://garage-04.example/"
+    },
+    {
+      "id": "anon_place_05",
+      "displayName": {
+        "text": "Example Garage 05",
+        "languageCode": "en"
+      },
+      "formattedAddress": "5 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3517747,
+        "longitude": -6.2569068
+      },
+      "rating": 4.6,
+      "userRatingCount": 57,
+      "currentOpeningHours": {
+        "openNow": true
+      },
+      "nationalPhoneNumber": "(01) 555 0105",
+      "websiteUri": "https://garage-05.example/"
+    },
+    {
+      "id": "anon_place_06",
+      "displayName": {
+        "text": "Example Garage 06",
+        "languageCode": "en"
+      },
+      "formattedAddress": "6 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3567243,
+        "longitude": -6.2654898
+      },
+      "rating": 4.0,
+      "userRatingCount": 109,
+      "currentOpeningHours": {
+        "openNow": false
+      },
+      "nationalPhoneNumber": "(01) 555 0106",
+      "websiteUri": "https://garage-06.example/"
+    },
+    {
+      "id": "anon_place_07",
+      "displayName": {
+        "text": "Example Garage 07",
+        "languageCode": "en"
+      },
+      "formattedAddress": "7 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3511695,
+        "longitude": -6.2469952
+      },
+      "currentOpeningHours": {
+        "openNow": true
+      },
+      "nationalPhoneNumber": "(01) 555 0107",
+      "websiteUri": "https://garage-07.example/"
+    },
+    {
+      "id": "anon_place_08",
+      "displayName": {
+        "text": "Example Garage 08",
+        "languageCode": "en"
+      },
+      "formattedAddress": "8 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3514253,
+        "longitude": -6.2686049
+      },
+      "rating": 4.3,
+      "userRatingCount": 285,
+      "currentOpeningHours": {
+        "openNow": true
+      },
+      "nationalPhoneNumber": "(01) 555 0108"
+    },
+    {
+      "id": "anon_place_09",
+      "displayName": {
+        "text": "Example Garage 09",
+        "languageCode": "en"
+      },
+      "formattedAddress": "9 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3523555,
+        "longitude": -6.2724042
+      },
+      "rating": 3.3,
+      "userRatingCount": 22,
+      "currentOpeningHours": {
+        "openNow": false
+      },
+      "nationalPhoneNumber": "(01) 555 0109"
+    },
+    {
+      "id": "anon_place_10",
+      "displayName": {
+        "text": "Example Garage 10",
+        "languageCode": "en"
+      },
+      "formattedAddress": "10 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3509926,
+        "longitude": -6.2521154
+      },
+      "rating": 1,
+      "userRatingCount": 151,
+      "currentOpeningHours": {
+        "openNow": true
+      },
+      "nationalPhoneNumber": "(01) 555 0110",
+      "websiteUri": "https://garage-10.example/"
+    },
+    {
+      "id": "anon_place_11",
+      "displayName": {
+        "text": "Example Garage 11",
+        "languageCode": "en"
+      },
+      "formattedAddress": "11 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3485215,
+        "longitude": -6.2462847
+      },
+      "rating": 2.8,
+      "userRatingCount": 117,
+      "currentOpeningHours": {
+        "openNow": false
+      },
+      "nationalPhoneNumber": "(01) 555 0111"
+    },
+    {
+      "id": "anon_place_12",
+      "displayName": {
+        "text": "Example Garage 12",
+        "languageCode": "en"
+      },
+      "formattedAddress": "12 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3590665,
+        "longitude": -6.2605522
+      }
+    },
+    {
+      "id": "anon_place_13",
+      "displayName": {
+        "text": "Example Garage 13",
+        "languageCode": "en"
+      },
+      "formattedAddress": "13 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3472457,
+        "longitude": -6.2606933
+      },
+      "nationalPhoneNumber": "(01) 555 0113"
+    },
+    {
+      "id": "anon_place_14",
+      "displayName": {
+        "text": "Example Garage 14",
+        "languageCode": "en"
+      },
+      "formattedAddress": "14 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3562435,
+        "longitude": -6.2742071
+      }
+    },
+    {
+      "id": "anon_place_15",
+      "displayName": {
+        "text": "Example Garage 15",
+        "languageCode": "en"
+      },
+      "formattedAddress": "15 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3556179,
+        "longitude": -6.2486057
+      },
+      "rating": 3.7,
+      "userRatingCount": 103,
+      "currentOpeningHours": {
+        "openNow": true
+      },
+      "nationalPhoneNumber": "(01) 555 0115"
+    },
+    {
+      "id": "anon_place_16",
+      "displayName": {
+        "text": "Example Garage 16",
+        "languageCode": "en"
+      },
+      "formattedAddress": "16 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3580277,
+        "longitude": -6.2540479
+      },
+      "rating": 1.5,
+      "userRatingCount": 208,
+      "currentOpeningHours": {
+        "openNow": false
+      },
+      "nationalPhoneNumber": "(01) 555 0116"
+    },
+    {
+      "id": "anon_place_17",
+      "displayName": {
+        "text": "Example Garage 17",
+        "languageCode": "en"
+      },
+      "formattedAddress": "17 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3444814,
+        "longitude": -6.2802179
+      },
+      "nationalPhoneNumber": "(01) 555 0117",
+      "websiteUri": "https://garage-17.example/"
+    },
+    {
+      "id": "anon_place_18",
+      "displayName": {
+        "text": "Example Garage 18",
+        "languageCode": "lt"
+      },
+      "formattedAddress": "18 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3523253,
+        "longitude": -6.2482948
+      },
+      "rating": 4.1,
+      "userRatingCount": 392,
+      "currentOpeningHours": {
+        "openNow": false
+      },
+      "nationalPhoneNumber": "(01) 555 0118"
+    },
+    {
+      "id": "anon_place_19",
+      "displayName": {
+        "text": "Example Garage 19",
+        "languageCode": "en"
+      },
+      "formattedAddress": "19 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.3462337,
+        "longitude": -6.2524328
+      },
+      "rating": 1.6,
+      "userRatingCount": 260,
+      "currentOpeningHours": {
+        "openNow": false
+      },
+      "nationalPhoneNumber": "(01) 555 0119",
+      "websiteUri": "https://garage-19.example/"
+    },
+    {
+      "id": "anon_place_20",
+      "displayName": {
+        "text": "Example Garage 20",
+        "languageCode": "pt"
+      },
+      "formattedAddress": "20 Example Street, Dublin, Ireland",
+      "location": {
+        "latitude": 53.358899,
+        "longitude": -6.2559231
+      },
+      "rating": 3.3,
+      "userRatingCount": 112,
+      "currentOpeningHours": {
+        "openNow": true
+      },
+      "nationalPhoneNumber": "(01) 555 0120",
+      "websiteUri": "https://garage-20.example/"
+    }
+  ]
+}

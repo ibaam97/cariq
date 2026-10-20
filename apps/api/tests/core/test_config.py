@@ -19,7 +19,7 @@ def test_settings_read_env_from_api_directory(monkeypatch, tmp_path) -> None:
         "R2_ACCESS_KEY",
         "R2_SECRET_KEY",
         "R2_BUCKET",
-        "GOOGLE_PLACES_KEY",
+        "GOOGLE_PLACES_API_KEY",
         "DVLA_API_KEY",
         "DAILY_LLM_BUDGET_PENCE",
         "CORS_ORIGINS",

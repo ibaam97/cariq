@@ -1,0 +1,26 @@
+{
+  "places": [
+    {
+      "id": "synthetic_dublin_garage",
+      "displayName": {"text": "Example Dublin Garage", "languageCode": "en"},
+      "formattedAddress": "1 Example Street, Dublin, Ireland",
+      "location": {"latitude": 53.35, "longitude": -6.26},
+      "rating": 4.6,
+      "userRatingCount": 123,
+      "currentOpeningHours": {"openNow": true},
+      "nationalPhoneNumber": "01 000 0000",
+      "websiteUri": "https://garage.example"
+    },
+    {
+      "id": "synthetic_small_garage",
+      "displayName": {"text": "Example Small Garage", "languageCode": "en"},
+      "formattedAddress": "2 Example Road, Dublin, Ireland",
+      "location": {"latitude": 53.351, "longitude": -6.261},
+      "currentOpeningHours": {"openNow": false}
+    },
+    {
+      "id": "synthetic_minimal_garage",
+      "displayName": {"text": "Example Minimal Garage"}
+    }
+  ]
+}

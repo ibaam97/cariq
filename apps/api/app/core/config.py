@@ -34,7 +34,12 @@ class Settings(BaseSettings):
     r2_bucket: str
 
     # External APIs
-    google_places_key: str
+    # Server-side only: the Places key must never reach the mobile bundle.
+    google_places_enabled: bool = False
+    google_places_use_fixture: bool = True
+    google_places_api_key: str = ""
+    places_search_radius_m: int = 15_000
+    places_max_results: int = 20
     dvla_api_key: str
     motorcheck_enabled: bool = False
     motorcheck_use_fixture: bool = True
