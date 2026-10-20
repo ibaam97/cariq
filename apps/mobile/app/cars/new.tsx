@@ -29,7 +29,7 @@ import {
   useModelDetails,
   useModelsForMake,
 } from '@/hooks/useVehicleCatalogue';
-import { COLORS, SPACING } from '@/lib/constants';
+import { COLORS } from '@/lib/constants';
 import { saveActiveCarId } from '@/services/auth';
 import {
   createCar,
@@ -139,7 +139,7 @@ export default function NewCarScreen() {
 
   const errors = useMemo(
     () => validate({ make: make ?? '', model: model ?? '', year: effectiveYear ?? '', mileage }),
-    [make, model, year, mileage],
+    [make, model, effectiveYear, mileage],
   );
   const isValid = Object.keys(errors).length === 0;
   const touchField = (key: FieldKey) => setTouched((t) => ({ ...t, [key]: true }));
@@ -182,7 +182,7 @@ export default function NewCarScreen() {
   };
 
   const createCarFromLookupWithSchedules = async (
-    tickedSchedules: Array<{ type: LegalDateKey; known_next_due_date: string }>
+    tickedSchedules: { type: LegalDateKey; known_next_due_date: string }[]
   ) => {
     if (!lookupState.lookupResult || creatingFromLookup) return;
     setCreatingFromLookup(true);

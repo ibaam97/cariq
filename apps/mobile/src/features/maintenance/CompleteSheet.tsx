@@ -61,7 +61,7 @@ export default function CompleteSheet({ scheduleId, carId }: Props) {
     } finally {
       setBusy(false);
     }
-  }, [busy, carId, completedAt, costPence, currency, mileage, note, router, scheduleId]);
+  }, [busy, completedAt, costPence, currency, mileage, note, scheduleId]);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>

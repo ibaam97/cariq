@@ -132,7 +132,7 @@ exports[`OnboardingBasics snapshot matches snapshot 1`] = `
             autoCorrect={false}
             editable={true}
             onChangeText={[Function]}
-            placeholder="e.g. 07D68055"
+            placeholder="e.g. 12D12345"
             placeholderTextColor="#9CA3AF"
             style={
               {

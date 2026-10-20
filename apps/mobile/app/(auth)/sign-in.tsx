@@ -7,7 +7,7 @@ import type { CountryCode } from '@/services/auth';
 
 type Mode = 'sign-in' | 'sign-up';
 
-const COUNTRY_OPTIONS: Array<{ code: CountryCode; label: string }> = [
+const COUNTRY_OPTIONS: { code: CountryCode; label: string }[] = [
   { code: 'GB', label: 'United Kingdom' },
   { code: 'IE', label: 'Ireland' },
 ];

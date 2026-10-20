@@ -4,7 +4,7 @@ import { COLORS } from '@/lib/constants';
 import { useSession } from '@/lib/session';
 import type { CountryCode } from '@/services/auth';
 
-const COUNTRY_OPTIONS: Array<{ code: CountryCode; label: string }> = [
+const COUNTRY_OPTIONS: { code: CountryCode; label: string }[] = [
   { code: 'GB', label: 'United Kingdom' },
   { code: 'IE', label: 'Ireland' },
 ];

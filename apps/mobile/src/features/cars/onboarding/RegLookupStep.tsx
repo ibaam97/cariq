@@ -33,9 +33,9 @@ export function RegLookupStep({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>What's your car's registration?</Text>
+      <Text style={styles.title}>What&apos;s your car&apos;s registration?</Text>
       <Text style={styles.subtitle}>
-        We'll look up your vehicle details and key renewal dates automatically.
+        We&apos;ll look up your vehicle details and key renewal dates automatically.
       </Text>
 
       <View style={styles.inputContainer}>

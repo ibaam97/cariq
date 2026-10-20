@@ -75,7 +75,7 @@ export function ConfirmVehicleStep({
         style={({ pressed }) => [styles.confirmBtn, pressed && styles.pressed]}
         accessibilityRole="button"
       >
-        <Text style={styles.confirmBtnText}>Yes, that's my car</Text>
+        <Text style={styles.confirmBtnText}>Yes, that&apos;s my car</Text>
       </Pressable>
 
       <Pressable

@@ -11,12 +11,11 @@ jest.mock('../src/services/vehicleLookup', () => ({
 }));
 
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 
 import { ConfirmDatesStep } from '../src/features/cars/onboarding/ConfirmDatesStep';
 import { ConfirmVehicleStep } from '../src/features/cars/onboarding/ConfirmVehicleStep';
 import { RegLookupStep } from '../src/features/cars/onboarding/RegLookupStep';
-import { lookupVehicle } from '../src/services/vehicleLookup';
 import type { VehicleLookupResult } from '../src/types/vehicleLookup';
 
 const mockLookupResult: VehicleLookupResult = {
@@ -50,7 +49,7 @@ describe('Onboarding step components', () => {
       const onSubmit = jest.fn();
       const onManualEntry = jest.fn();
 
-      const { getByText, getByPlaceholderText } = render(
+      const { getByText } = render(
         <RegLookupStep
           regInput="12D12345"
           loading={false}

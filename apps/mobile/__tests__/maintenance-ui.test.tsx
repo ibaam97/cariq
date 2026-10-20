@@ -4,7 +4,7 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
   useNavigation: () => ({ getParent: () => ({ setOptions: jest.fn() }) }),
   useFocusEffect: (cb: () => void) => {
-    const React = require('react') as typeof import('react');
+    const React = jest.requireActual<typeof import('react')>('react');
     React.useEffect(() => {
       cb();
     }, [cb]);

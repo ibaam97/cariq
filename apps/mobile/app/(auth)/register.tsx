@@ -15,7 +15,7 @@ import { useSession } from '@/lib/session';
 import { ApiAuthError, type CountryCode } from '@/services/auth';
 import PasswordInput from '@/components/PasswordInput';
 
-const COUNTRY_OPTIONS: Array<{ code: CountryCode; label: string }> = [
+const COUNTRY_OPTIONS: { code: CountryCode; label: string }[] = [
   { code: 'GB', label: 'United Kingdom' },
   { code: 'IE', label: 'Ireland' },
 ];

@@ -21,7 +21,7 @@ type Props = {
 function typeLabelsFromPresets(
   schedules: MaintenanceSchedule[],
   labels: Record<string, string>,
-): Array<MaintenanceSchedule & { displayLabel: string }> {
+): (MaintenanceSchedule & { displayLabel: string })[] {
   return schedules.map((schedule) => ({
     ...schedule,
     displayLabel: labels[schedule.type] ?? schedule.type.replace('_', ' '),

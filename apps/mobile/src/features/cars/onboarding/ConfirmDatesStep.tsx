@@ -33,7 +33,7 @@ export function ConfirmDatesStep({
     <View style={styles.container}>
       <Text style={styles.title}>Confirm your renewal dates</Text>
       <Text style={styles.subtitle}>
-        We found these from your registration — check they're right.
+        We found these from your registration — check they&apos;re right.
       </Text>
 
       <View style={styles.datesList}>
@@ -117,7 +117,7 @@ export function ConfirmDatesStep({
         style={({ pressed }) => [styles.skipBtn, pressed && styles.pressed]}
         accessibilityRole="button"
       >
-        <Text style={styles.skipBtnText}>I'll add these later</Text>
+        <Text style={styles.skipBtnText}>I&apos;ll add these later</Text>
       </Pressable>
     </View>
   );

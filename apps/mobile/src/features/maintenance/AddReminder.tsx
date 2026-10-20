@@ -11,7 +11,6 @@ import {
   listCarMaintenance,
   listMaintenancePresets,
   updateMaintenanceSchedule,
-  type MaintenanceSchedule,
   type ReminderPreset,
 } from '@/services/maintenance';
 

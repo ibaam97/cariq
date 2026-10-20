@@ -22,8 +22,9 @@ jest.mock('../src/hooks/useVehicleCatalogue', () => ({
 }));
 
 jest.mock('../src/components/SearchableDropdown', () => {
-  const React = require('react');
-  const { Pressable, Text, View } = require('react-native');
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { Pressable, Text, View } =
+    jest.requireActual<typeof import('react-native')>('react-native');
 
   return function MockedSearchableDropdown({ options, onChange }: { options: string[]; onChange: (value: string) => void }) {
     return (

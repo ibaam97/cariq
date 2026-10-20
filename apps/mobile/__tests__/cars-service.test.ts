@@ -1,3 +1,5 @@
+/* eslint-disable import/first */
+
 jest.mock('../src/services/api', () => ({
   api: {
     post: jest.fn().mockResolvedValue({ id: 'car-1' }),
