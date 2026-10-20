@@ -41,7 +41,8 @@ Core goals reflected in implementation:
 
 ## Persistence
 - PostgreSQL 16 (local via Docker Compose)
-- SQLAlchemy 2.0 async ORM
+- SQLAlchemy 2.0 async ORM, installed with the `asyncio` extra so `greenlet` is
+  available on all supported architectures, including Apple Silicon
 - asyncpg driver
 - Alembic for schema migrations
 
