@@ -143,6 +143,9 @@ jobs:
           echo "IOS_SIMULATOR_UDID=$simulator_id" >> "$GITHUB_ENV"
 
       - name: Run app + API iOS E2E tests
+        # Shorter than the job limit so the upload step below still runs and saves
+        # the logs when this step hangs; a job-level timeout skips it.
+        timeout-minutes: 60
         working-directory: apps/mobile
         env:
           E2E_POSTGRES_URL: postgresql://runner@127.0.0.1:5432/postgres
