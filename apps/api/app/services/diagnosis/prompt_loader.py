@@ -2,34 +2,55 @@ from __future__ import annotations
 
 import hashlib
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
-PROMPT_VERSION: str = "diagnosis_v1"
-PROMPT_PATH: Path = Path(__file__).resolve().parents[3] / "prompts" / "diagnosis_v1.md"
+PROMPTS_DIR: Path = Path(__file__).resolve().parents[3] / "prompts"
 
 
-def _load_static_template() -> str:
+@dataclass(frozen=True)
+class LoadedPrompt:
+    """A versioned prompt template; ``hash`` is sha256 of the template sent to the model."""
+
+    version: str
+    hash: str
+    template: str
+
+    def render(self, values: dict[str, str]) -> str:
+        rendered = self.template
+        for name, value in values.items():
+            rendered = rendered.replace("{{ " + name + " }}", value)
+        return rendered
+
+
+def load_prompt(version: str, required_placeholders: tuple[str, ...]) -> LoadedPrompt:
+    """Load prompts/<version>.md, strip author notes, and check its placeholders."""
+    path = PROMPTS_DIR / f"{version}.md"
     try:
-        raw_template = PROMPT_PATH.read_text(encoding="utf-8")
+        raw_template = path.read_text(encoding="utf-8")
     except OSError as exc:
-        raise RuntimeError(f"Failed to load prompt template at {PROMPT_PATH}") from exc
+        raise RuntimeError(f"Failed to load prompt template at {path}") from exc
 
     # Author notes are embedded as HTML comments and should never reach the model.
-    stripped_template = re.sub(r"<!--.*?-->", "", raw_template, flags=re.DOTALL)
+    template = re.sub(r"<!--.*?-->", "", raw_template, flags=re.DOTALL)
 
-    if "{{ car_context }}" not in stripped_template:
-        raise RuntimeError("Prompt template is missing required placeholder {{ car_context }}")
-    if "{{ user_context }}" not in stripped_template:
-        raise RuntimeError("Prompt template is missing required placeholder {{ user_context }}")
+    for name in required_placeholders:
+        if "{{ " + name + " }}" not in template:
+            raise RuntimeError(f"Prompt template is missing required placeholder {{{{ {name} }}}}")
 
-    return stripped_template
+    return LoadedPrompt(
+        version=version,
+        hash=hashlib.sha256(template.encode("utf-8")).hexdigest(),
+        template=template,
+    )
 
 
-_STATIC_TEMPLATE: str = _load_static_template()
-PROMPT_HASH: str = hashlib.sha256(_STATIC_TEMPLATE.encode("utf-8")).hexdigest()
+DIAGNOSIS_PROMPT = load_prompt("diagnosis_v1", ("car_context", "user_context"))
+PROMPT_VERSION: str = DIAGNOSIS_PROMPT.version
+PROMPT_HASH: str = DIAGNOSIS_PROMPT.hash
+
+SAFETY_JUDGE_PROMPT = load_prompt("safety_judge_v1", ("car_context", "conversation", "result_json"))
 
 
 def render_system_prompt(car_context: str, user_context: str) -> str:
-    return _STATIC_TEMPLATE.replace("{{ car_context }}", car_context).replace(
-        "{{ user_context }}", user_context
-    )
+    return DIAGNOSIS_PROMPT.render({"car_context": car_context, "user_context": user_context})

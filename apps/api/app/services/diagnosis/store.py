@@ -23,6 +23,7 @@ from app.schemas.diagnosis import (
     HomeActiveOut,
     HomeRecentItemOut,
 )
+from app.schemas.judge import JudgeIssue, JudgeOutcome
 from app.services.diagnosis.enforcement import count_asked
 from app.services.diagnosis.outcome import Closed, ModelTurn, TurnOutcome
 from app.services.diagnosis.prompt_loader import PROMPT_HASH, PROMPT_VERSION
@@ -135,6 +136,8 @@ async def append_assistant_outcome(
     diagnosis_id: UUID,
     outcome: TurnOutcome,
     raw_text: str,
+    judge_outcome: JudgeOutcome | None = None,
+    judge_issues: list[JudgeIssue] | None = None,
 ) -> None:
     diagnosis = await get_diagnosis_for_user(db, diagnosis_id, user_id)
     if diagnosis is None:
@@ -207,6 +210,10 @@ async def append_assistant_outcome(
                 diy_cost_high_pence=diy_high,
                 garage_cost_low_pence=result.garage_cost_pence.low,
                 garage_cost_high_pence=result.garage_cost_pence.high,
+                judge_outcome=judge_outcome.value if judge_outcome is not None else None,
+                judge_issues=[issue.value for issue in judge_issues or []]
+                if judge_outcome is not None
+                else None,
             )
         )
         diagnosis.status = DiagnosisStatus.complete

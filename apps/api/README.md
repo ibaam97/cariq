@@ -245,6 +245,7 @@ Files:
 - `app/services/diagnosis/pipeline.py`
 - `app/services/diagnosis/store.py`
 - `app/services/diagnosis/claude_client.py`
+- `app/services/diagnosis/judge.py`
 - `app/services/diagnosis/prompt_loader.py`
 - `app/services/diagnosis/quota.py`
 
@@ -252,12 +253,15 @@ Flow summary:
 1. Create diagnosis with server-built context snapshot (`car_context`, `user_context`).
 2. Stream each turn via SSE endpoint (`/diagnosis/{id}/turn`).
 3. Persist user message before model call.
-4. Call model, enforce safety and budget logic, persist assistant outcome.
+4. Call model, enforce budget logic, then on a completed result run the keyword safety
+   filter and the LLM safety judge (`JUDGE_MODEL`, `prompts/safety_judge_v1.md`), then
+   persist the assistant outcome with the judge outcome on `diagnosis_results`.
+   A judge that is unavailable fails closed on safety-related results.
 5. Emit typed SSE event(s) to client.
 
 Key controls:
 - monthly quota reservation (`usage_counters` via upsert)
-- global daily spend cap check before turn execution
+- global daily spend cap check before turn execution (diagnosis + safety judge spend)
 - prompt hash/version snapshot per diagnosis
 - persisted result record for completed diagnosis
 

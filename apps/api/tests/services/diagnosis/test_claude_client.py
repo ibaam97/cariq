@@ -68,6 +68,7 @@ class _FakeProvider:
         messages: list[dict],
         max_tokens: int,
         temperature: float | None,
+        output_config: object | None,
     ) -> object:
         assert isinstance(model, str)
         assert isinstance(system, str)
@@ -312,9 +313,11 @@ async def test_anthropic_provider_uses_per_call_model_and_optional_temperature(
         messages=[{"role": "user", "content": "hi"}],
         max_tokens=256,
         temperature=temperature,
+        output_config=None,
     )
 
     sent = client.messages.last_kwargs
+    assert sent["output_config"] is anthropic.omit
     assert sent["model"] == model
     assert sent["max_tokens"] == 256
     if temperature is None:

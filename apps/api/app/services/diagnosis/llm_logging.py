@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.constants import DAILY_CAP_FEATURES
 from app.models.observability import LLMCall
 
 
@@ -68,10 +69,11 @@ async def write_llm_call(
 
 
 async def diagnosis_spend_today_pence(db: AsyncSession, *, now: datetime | None = None) -> int:
+    """Today's (UTC) spend on the diagnosis flow: the diagnosis calls plus their safety judge."""
     resolved_now = now or datetime.now(UTC)
     start_of_utc_day = resolved_now.replace(hour=0, minute=0, second=0, microsecond=0)
     stmt = select(func.coalesce(func.sum(LLMCall.cost_pence), 0)).where(
-        LLMCall.feature == "diagnosis",
+        LLMCall.feature.in_(DAILY_CAP_FEATURES),
         LLMCall.created_at >= start_of_utc_day,
     )
     result = await db.execute(stmt)

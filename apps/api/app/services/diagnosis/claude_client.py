@@ -9,6 +9,7 @@ from typing import Any, Protocol, cast
 from uuid import UUID
 
 from anthropic import AsyncAnthropic, omit
+from anthropic.types import OutputConfigParam
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -38,6 +39,7 @@ class LLMProvider(Protocol):
         messages: list[dict[str, Any]],
         max_tokens: int,
         temperature: float | None,
+        output_config: OutputConfigParam | None,
     ) -> LLMResult: ...
 
 
@@ -55,6 +57,7 @@ class AnthropicProvider:
         messages: list[dict[str, Any]],
         max_tokens: int,
         temperature: float | None,
+        output_config: OutputConfigParam | None,
     ) -> LLMResult:
         response = await self._client.messages.create(
             model=model,
@@ -63,6 +66,7 @@ class AnthropicProvider:
             messages=cast(Any, messages),
             # Some models (e.g. Haiku 5.5) reject any explicit temperature; None omits it.
             temperature=omit if temperature is None else temperature,
+            output_config=omit if output_config is None else output_config,
         )
 
         usage = getattr(response, "usage", None)
@@ -133,6 +137,8 @@ async def call_model_and_parse[T](
     parse: Callable[[str], T],
     max_tokens: int = DIAGNOSIS_MAX_TOKENS,
     temperature: float | None = DIAGNOSIS_TEMPERATURE,
+    output_config: OutputConfigParam | None = None,
+    timeout_s: float | None = None,
     feature: str = "diagnosis",
     user_id: UUID | None = None,
     provider: LLMProvider | None = None,
@@ -144,6 +150,8 @@ async def call_model_and_parse[T](
 
     A pydantic ValidationError from ``parse`` is logged with status "parse_error"
     and re-raised, so llm_calls shows schema failures, not just transport failures.
+    ``timeout_s`` bounds the provider call; expiry is logged as "timeout" and raises
+    TimeoutError.
     """
     resolved_provider = provider or AnthropicProvider()
     started_at = datetime.now(UTC)
@@ -159,13 +167,15 @@ async def call_model_and_parse[T](
     parsing = False
 
     try:
-        result = await resolved_provider.complete(
-            model=model,
-            system=system,
-            messages=messages,
-            max_tokens=max_tokens,
-            temperature=temperature,
-        )
+        async with asyncio.timeout(timeout_s):
+            result = await resolved_provider.complete(
+                model=model,
+                system=system,
+                messages=messages,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                output_config=output_config,
+            )
         model_name = result.model
         input_tokens = result.input_tokens
         output_tokens = result.output_tokens

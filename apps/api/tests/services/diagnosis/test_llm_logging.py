@@ -4,7 +4,10 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import delete
 
+from app.db.session import AsyncSessionLocal
+from app.models import LLMCall
 from app.services.diagnosis import llm_logging
 
 
@@ -28,32 +31,6 @@ class _FailingCommitSession(_RecordingSession):
     async def commit(self) -> None:
         self.commits += 1
         raise RuntimeError("commit failed")
-
-
-class _ScalarResult:
-    def __init__(self, value: int) -> None:
-        self._value = value
-
-    def scalar_one(self) -> int:
-        return self._value
-
-
-class _SpendSession:
-    def __init__(self, rows: list[dict[str, object]]) -> None:
-        self.rows = rows
-
-    async def execute(self, statement: object) -> _ScalarResult:
-        compiled = statement.compile()
-        params = dict(compiled.params)
-
-        cutoff = next(v for v in params.values() if isinstance(v, datetime))
-        feature = next(v for v in params.values() if v == "diagnosis")
-
-        total = 0
-        for row in self.rows:
-            if row["feature"] == feature and row["created_at"] >= cutoff:
-                total += int(row["cost_pence"])
-        return _ScalarResult(total)
 
 
 async def test_record_llm_call_success_commits_row() -> None:
@@ -122,37 +99,54 @@ async def test_record_llm_call_failure_is_best_effort_and_captures_exception(
     assert isinstance(captured[0], RuntimeError)
 
 
-async def test_diagnosis_spend_today_pence_sums_only_todays_diagnosis_rows() -> None:
-    # Fixed reference time so the test is deterministic regardless of wall clock
-    # (rows built relative to real now can straddle UTC midnight in the CI hour).
-    now = datetime(2026, 7, 20, 12, 0, tzinfo=UTC)
+def _spend_row(*, feature: str, created_at: datetime, cost_pence: int, tag: str) -> LLMCall:
+    return LLMCall(
+        created_at=created_at,
+        feature=feature,
+        provider="anthropic",
+        model="test-model",
+        prompt_version=tag,
+        prompt_hash="0" * 64,
+        input_tokens=1,
+        output_tokens=1,
+        cost_pence=cost_pence,
+        latency_ms=1,
+        status="ok",
+    )
+
+
+async def test_diagnosis_spend_today_pence_sums_todays_diagnosis_and_judge_rows() -> None:
+    # A far-future UTC day so no real rows fall inside the open-ended ">= start of day".
+    now = datetime(2099, 3, 10, 12, 0, tzinfo=UTC)
+    tag = f"spend_test_{uuid4().hex[:12]}"
     rows = [
-        {
-            "feature": "diagnosis",
-            "created_at": now - timedelta(hours=1),
-            "cost_pence": 120,
-        },
-        {
-            "feature": "diagnosis",
-            "created_at": now - timedelta(hours=2),
-            "cost_pence": 80,
-        },
-        {
-            "feature": "other",
-            "created_at": now - timedelta(hours=1),
-            "cost_pence": 500,
-        },
-        {
-            "feature": "diagnosis",
-            "created_at": now - timedelta(days=1, minutes=1),
-            "cost_pence": 999,
-        },
+        _spend_row(
+            feature="diagnosis", created_at=now - timedelta(hours=1), cost_pence=120, tag=tag
+        ),
+        _spend_row(
+            feature="diagnosis", created_at=now - timedelta(hours=2), cost_pence=80, tag=tag
+        ),
+        _spend_row(
+            feature="safety_judge", created_at=now - timedelta(hours=1), cost_pence=7, tag=tag
+        ),
+        _spend_row(feature="other", created_at=now - timedelta(hours=1), cost_pence=500, tag=tag),
+        _spend_row(
+            feature="diagnosis",
+            created_at=now - timedelta(hours=12, minutes=1),
+            cost_pence=999,
+            tag=tag,
+        ),
     ]
-    session = _SpendSession(rows)
+    async with AsyncSessionLocal() as session:
+        session.add_all(rows)
+        await session.commit()
+        try:
+            total = await llm_logging.diagnosis_spend_today_pence(session, now=now)
+        finally:
+            await session.execute(delete(LLMCall).where(LLMCall.prompt_version == tag))
+            await session.commit()
 
-    total = await llm_logging.diagnosis_spend_today_pence(session, now=now)
-
-    assert total == 200
+    assert total == 207
 
 
 async def test_is_over_daily_cap_uses_configured_cap(monkeypatch: pytest.MonkeyPatch) -> None:

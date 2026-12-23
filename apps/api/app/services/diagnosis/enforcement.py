@@ -95,7 +95,7 @@ def detect_safety(text: str) -> bool:
     return any(keyword in haystack for keywords in SAFETY_KEYWORDS.values() for keyword in keywords)
 
 
-def _result_text_blob(result: DiagnosisResult) -> str:
+def result_text_blob(result: DiagnosisResult) -> str:
     also_possible_text = " ".join(f"{item.cause} {item.why}" for item in result.also_possible)
     parts_text = " ".join(part.name for part in result.parts)
     return " ".join([
@@ -113,17 +113,20 @@ def apply_safety_filter(
     if result.safety_critical:
         return result, False
 
-    combined_text = f"{conversation_text}\n{_result_text_blob(result)}"
-    if not detect_safety(combined_text):
+    if not detect_safety(f"{conversation_text}\n{result_text_blob(result)}"):
         return result, False
 
+    return escalate_to_safety_critical(result), True
+
+
+def escalate_to_safety_critical(result: DiagnosisResult) -> DiagnosisResult:
+    """Force the safety-critical shape: professional only, no DIY cost, urgent next step."""
     payload: dict[str, Any] = result.model_dump(mode="python")
     payload["safety_critical"] = True
     payload["difficulty"] = Difficulty.professional_only
     payload["diy_cost_pence"] = None
     payload["recommended_next_step"] = NextStep.seek_professional_urgent
-    escalated = DiagnosisResult.model_validate(payload)
-    return escalated, True
+    return DiagnosisResult.model_validate(payload)
 
 
 def consecutive_redirects(history: list[dict[str, Any]]) -> int:

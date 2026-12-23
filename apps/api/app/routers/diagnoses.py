@@ -158,6 +158,8 @@ async def run_turn_endpoint(
 					diagnosis_id,
 					result.outcome,
 					raw_text=result.raw_text,
+					judge_outcome=result.judge_outcome,
+					judge_issues=result.judge_issues,
 				)
 			event_name, event_payload = outcome_to_event(result.outcome)
 			yield {"event": event_name, "data": json.dumps(event_payload)}

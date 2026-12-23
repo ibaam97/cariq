@@ -161,6 +161,13 @@ class Message(Base):
 
 class DiagnosisResultRecord(Base):
     __tablename__ = "diagnosis_results"
+    __table_args__ = (
+        CheckConstraint(
+            "judge_outcome IN ('pass', 'escalated', 'blocked', 'judge_unavailable', "
+            "'failed_closed')",
+            name="diagnosis_results_judge_outcome_check",
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
@@ -193,6 +200,17 @@ class DiagnosisResultRecord(Base):
     diy_cost_high_pence: Mapped[int | None] = mapped_column(Integer, nullable=True)
     garage_cost_low_pence: Mapped[int] = mapped_column(Integer, nullable=False)
     garage_cost_high_pence: Mapped[int] = mapped_column(Integer, nullable=False)
+    judge_outcome: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        comment="Safety judge outcome: pass, escalated, blocked, judge_unavailable, "
+        "failed_closed. NULL for results stored before the judge existed.",
+    )
+    judge_issues: Mapped[list[str] | None] = mapped_column(
+        JSONB,
+        nullable=True,
+        comment="Issues the safety judge reported (JudgeIssue values).",
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
