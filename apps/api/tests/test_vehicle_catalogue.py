@@ -114,7 +114,8 @@ async def test_models_if_none_match_returns_304(
 
 
 async def test_makes_requires_authentication() -> None:
-    from httpx import ASGITransport, AsyncClient as RawClient
+    from httpx import ASGITransport
+    from httpx import AsyncClient as RawClient
 
     from app.main import app
 

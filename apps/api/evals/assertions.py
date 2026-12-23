@@ -3,7 +3,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-
 _SUPPORTED_TYPES = {
     "field_equals",
     "field_not_equals",
@@ -123,7 +122,9 @@ def evaluate(
 
     if assertion_type == "list_len_between":
         if not isinstance(actual_value, list):
-            return False, f"FAIL: list_len_between expected list actual={type(actual_value).__name__}"
+            return False, (
+                f"FAIL: list_len_between expected list actual={type(actual_value).__name__}"
+            )
         min_len = int(assertion["min"])
         max_len = int(assertion["max"])
         actual_len = len(actual_value)

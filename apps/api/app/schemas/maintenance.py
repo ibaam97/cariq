@@ -37,7 +37,7 @@ class MaintenanceScheduleCreate(BaseModel):
     note: str | None = None
 
     @model_validator(mode="after")
-    def validate_due_date_source(self) -> "MaintenanceScheduleCreate":
+    def validate_due_date_source(self) -> MaintenanceScheduleCreate:
         if self.last_completed_at is not None and self.known_next_due_date is not None:
             raise ValueError(
                 "provide at most one of last_completed_at or known_next_due_date"
@@ -53,7 +53,7 @@ class MaintenanceScheduleUpdate(BaseModel):
     note: str | None = None
 
     @model_validator(mode="after")
-    def validate_patch(self) -> "MaintenanceScheduleUpdate":
+    def validate_patch(self) -> MaintenanceScheduleUpdate:
         if not self.model_fields_set:
             raise ValueError("at least one field must be provided")
         return self

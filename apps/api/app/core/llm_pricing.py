@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 
 class UnknownModelError(ValueError):
@@ -43,7 +43,7 @@ def case_cost_pence(model: str, input_tokens: list[int], output_tokens: list[int
         raise ValueError("input_tokens and output_tokens must have the same length")
 
     total = 0
-    for call_input_tokens, call_output_tokens in zip(input_tokens, output_tokens):
+    for call_input_tokens, call_output_tokens in zip(input_tokens, output_tokens, strict=True):
         total += call_cost_pence(
             model=model,
             input_tokens=call_input_tokens,

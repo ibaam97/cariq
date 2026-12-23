@@ -42,7 +42,9 @@ async def _create_car(user_id: UUID) -> Car:
 
 async def _cleanup_users(*emails: str) -> None:
     async with AsyncSessionLocal() as session:
-        await session.execute(text("delete from users where email = any(:emails)"), {"emails": list(emails)})
+        await session.execute(
+            text("delete from users where email = any(:emails)"), {"emails": list(emails)}
+        )
         await session.commit()
 
 
@@ -105,7 +107,9 @@ async def test_car_maintenance_response_includes_estimated_and_overdue_flags(
         # Use dedicated user token to read this user's car.
         from app.core.security import create_access_token
 
-        authenticated_client.headers["Authorization"] = f"Bearer {create_access_token(str(user.id))}"
+        authenticated_client.headers["Authorization"] = (
+            f"Bearer {create_access_token(str(user.id))}"
+        )
         response = await authenticated_client.get(f"/cars/{car.id}/maintenance")
 
         assert response.status_code == 200
@@ -163,7 +167,9 @@ async def test_maintenance_history_returns_newest_first(
 
         from app.core.security import create_access_token
 
-        authenticated_client.headers["Authorization"] = f"Bearer {create_access_token(str(user.id))}"
+        authenticated_client.headers["Authorization"] = (
+            f"Bearer {create_access_token(str(user.id))}"
+        )
         response = await authenticated_client.get(f"/maintenance/{schedule.id}/history")
 
         assert response.status_code == 200

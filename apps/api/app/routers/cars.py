@@ -91,7 +91,11 @@ async def list_car_maintenance(
 		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
-@router.post("/{car_id}/maintenance", response_model=MaintenanceScheduleRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+	"/{car_id}/maintenance",
+	response_model=MaintenanceScheduleRead,
+	status_code=status.HTTP_201_CREATED,
+)
 async def create_car_maintenance(
 	car_id: UUID,
 	payload: MaintenanceScheduleCreate,
@@ -104,7 +108,9 @@ async def create_car_maintenance(
 		for row in rows:
 			if row.id == schedule.id:
 				return row
-		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance schedule not found")
+		raise HTTPException(
+			status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance schedule not found"
+		)
 	except MaintenanceNotFoundError as exc:
 		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 	except MaintenanceConflictError as exc:

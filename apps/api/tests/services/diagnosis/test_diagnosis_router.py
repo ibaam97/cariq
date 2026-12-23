@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 
 from app.core.security import create_access_token, hash_password
 from app.db.session import AsyncSessionLocal
@@ -108,7 +108,9 @@ async def test_turn_uses_persisted_history_for_questions_remaining(
                 turn=GatheringTurn(phase="gathering", intent="ask", message="next question"),
                 origin=Origin.model,
             ),
-            raw_text=json.dumps({"phase": "gathering", "intent": "ask", "message": "next question"}),
+            raw_text=json.dumps(
+                {"phase": "gathering", "intent": "ask", "message": "next question"}
+            ),
         )
 
     monkeypatch.setattr("app.routers.diagnoses.run_diagnosis_turn", _fake_run_diagnosis_turn)

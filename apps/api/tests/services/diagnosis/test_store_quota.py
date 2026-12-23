@@ -3,10 +3,10 @@ from __future__ import annotations
 import asyncio
 import json
 from datetime import UTC, datetime
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, select
 
 from app.db.session import AsyncSessionLocal
 from app.models import (
@@ -226,8 +226,12 @@ async def test_quota_race_on_last_slot_allows_exactly_one_success() -> None:
 
     try:
         async with AsyncSessionLocal() as session:
-            await check_and_reserve_quota(session, str(user.id), now=datetime(2026, 7, 5, tzinfo=UTC))
-            await check_and_reserve_quota(session, str(user.id), now=datetime(2026, 7, 5, tzinfo=UTC))
+            await check_and_reserve_quota(
+                session, str(user.id), now=datetime(2026, 7, 5, tzinfo=UTC)
+            )
+            await check_and_reserve_quota(
+                session, str(user.id), now=datetime(2026, 7, 5, tzinfo=UTC)
+            )
 
         async def reserve_once() -> str:
             async with AsyncSessionLocal() as session:
@@ -294,12 +298,19 @@ async def test_terminal_guard_blocks_appending_to_complete_or_closed() -> None:
                     turn=CompleteTurn(phase="complete", result=_result_payload()),
                     origin=Origin.safety_escalated,
                 ),
-                raw_text=json.dumps({"phase": "complete", "result": _result_payload().model_dump(mode="python")}),
+                raw_text=json.dumps(
+                    {
+                        "phase": "complete",
+                        "result": _result_payload().model_dump(mode="python"),
+                    }
+                ),
             )
 
         async with AsyncSessionLocal() as session:
             with pytest.raises(DiagnosisTerminalError):
-                await append_user_message(session, str(user.id), diagnosis_complete.id, "one more message")
+                await append_user_message(
+                    session, str(user.id), diagnosis_complete.id, "one more message"
+                )
 
         async with AsyncSessionLocal() as session:
             creation = await create_diagnosis(session, str(user.id), "car", "user")
@@ -314,7 +325,9 @@ async def test_terminal_guard_blocks_appending_to_complete_or_closed() -> None:
 
         async with AsyncSessionLocal() as session:
             with pytest.raises(DiagnosisTerminalError):
-                await append_user_message(session, str(user.id), diagnosis_closed.id, "one more message")
+                await append_user_message(
+                    session, str(user.id), diagnosis_closed.id, "one more message"
+                )
     finally:
         await _cleanup_users(email)
 

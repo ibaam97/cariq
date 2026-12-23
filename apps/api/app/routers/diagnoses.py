@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sse_starlette.sse import EventSourceResponse
 
-from app.api.deps import get_diagnosis_or_404, get_current_user
+from app.api.deps import get_current_user, get_diagnosis_or_404
 from app.db.session import AsyncSessionLocal, get_db
 from app.models import Diagnosis, DiagnosisStatus
 from app.schemas.diagnosis import (
@@ -20,6 +20,7 @@ from app.schemas.diagnosis import (
 	MessageOut,
 	UsageOut,
 )
+from app.services.auth import get_user
 from app.services.cars import get_car_for_user
 from app.services.diagnosis.context import format_car_context
 from app.services.diagnosis.enforcement import questions_remaining
@@ -38,7 +39,6 @@ from app.services.diagnosis.store import (
 	list_diagnosis_messages,
 	list_message_history,
 )
-from app.services.auth import get_user
 from app.services.user_context import build_user_context
 
 router = APIRouter(prefix="/diagnosis", tags=["diagnosis"])

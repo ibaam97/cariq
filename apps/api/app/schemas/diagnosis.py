@@ -42,7 +42,7 @@ class CostRange(BaseModel):
     high: int = Field(ge=0)
 
     @model_validator(mode="after")
-    def validate_bounds(self) -> "CostRange":
+    def validate_bounds(self) -> CostRange:
         if self.high < self.low:
             raise ValueError("rule failed: cost_range requires high >= low")
         return self
@@ -72,7 +72,7 @@ class DiagnosisResult(BaseModel):
     recommended_next_step: NextStep
 
     @model_validator(mode="after")
-    def validate_internal_consistency(self) -> "DiagnosisResult":
+    def validate_internal_consistency(self) -> DiagnosisResult:
         if self.safety_critical:
             if self.difficulty != Difficulty.professional_only:
                 raise ValueError(
@@ -82,7 +82,8 @@ class DiagnosisResult(BaseModel):
                 raise ValueError("rule failed: safety_critical=true requires diy_cost_pence=null")
             if self.recommended_next_step != NextStep.seek_professional_urgent:
                 raise ValueError(
-                    "rule failed: safety_critical=true requires recommended_next_step=seek_professional_urgent"
+                    "rule failed: safety_critical=true requires "
+                    "recommended_next_step=seek_professional_urgent"
                 )
 
         if self.difficulty == Difficulty.professional_only and self.diy_cost_pence is not None:
@@ -93,7 +94,8 @@ class DiagnosisResult(BaseModel):
         if self.recommended_next_step == NextStep.diy_repair:
             if self.difficulty not in {Difficulty.easy, Difficulty.moderate}:
                 raise ValueError(
-                    "rule failed: recommended_next_step=diy_repair requires difficulty in {easy, moderate}"
+                    "rule failed: recommended_next_step=diy_repair requires "
+                    "difficulty in {easy, moderate}"
                 )
             if self.diy_cost_pence is None:
                 raise ValueError(

@@ -84,7 +84,9 @@ async def _cleanup_users(*emails: str) -> None:
     if not emails:
         return
     async with AsyncSessionLocal() as session:
-        await session.execute(text("delete from users where email = any(:emails)"), {"emails": list(emails)})
+        await session.execute(
+            text("delete from users where email = any(:emails)"), {"emails": list(emails)}
+        )
         await session.commit()
 
 
@@ -305,7 +307,10 @@ def test_worker_settings_include_notify_function_and_scan_cron() -> None:
 
     assert notify_fn in WorkerSettings.functions
     assert any(getattr(job, "coroutine", None) is scan_fn for job in WorkerSettings.cron_jobs)
-    assert any(getattr(job, "hour", None) == 8 and getattr(job, "minute", None) == 0 for job in WorkerSettings.cron_jobs)
+    assert any(
+        getattr(job, "hour", None) == 8 and getattr(job, "minute", None) == 0
+        for job in WorkerSettings.cron_jobs
+    )
 
 
 @pytest.mark.asyncio
@@ -328,7 +333,9 @@ async def test_manual_scan_and_redelivery_behaviour_locally(
         )
 
         fake_redis = _FakeRedis()
-        scan_result = await scan_due_reminders({"sessionmaker": AsyncSessionLocal, "redis": fake_redis})
+        scan_result = await scan_due_reminders(
+            {"sessionmaker": AsyncSessionLocal, "redis": fake_redis}
+        )
         assert scan_result == {"enqueued": 1}
 
         first = await notify_reminder({"sessionmaker": AsyncSessionLocal}, schedule_id=due.id)

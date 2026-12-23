@@ -122,10 +122,7 @@ async def call_diagnosis_model(
         return result
     except Exception as exc:
         error_type = type(exc).__name__
-        if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
-            status = "timeout"
-        else:
-            status = "error"
+        status = "timeout" if isinstance(exc, (asyncio.TimeoutError, TimeoutError)) else "error"
         raise
     finally:
         latency_ms = int((time.monotonic() - started) * 1000)

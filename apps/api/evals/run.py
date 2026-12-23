@@ -4,10 +4,11 @@ import argparse
 import json
 import os
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from anthropic import Anthropic
 from pydantic import TypeAdapter, ValidationError
@@ -197,7 +198,9 @@ def _evaluate_case_assertions(
 ) -> list[dict[str, Any]]:
     failures: list[dict[str, Any]] = []
     for index, assertion in enumerate(case["assertions"]):
-        target_turn, target_error = _resolve_target_turn(assertion=assertion, parsed_turns=parsed_turns)
+        target_turn, target_error = _resolve_target_turn(
+            assertion=assertion, parsed_turns=parsed_turns
+        )
         if target_turn is None:
             failures.append(
                 {
@@ -258,7 +261,9 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
             for user_message in case["conversation"]:
                 messages = build_messages(messages, user_message, ask_budget)
                 
-                def call_fn(messages) -> tuple[str, CallMetrics]:
+                def call_fn(
+                    messages, system_prompt: str = system_prompt
+                ) -> tuple[str, CallMetrics]:
                     return _call_claude(
                         client=client,
                         model=model,
@@ -279,7 +284,8 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
                     max_retries=1,
                     retry_instruction=(
                         "Your previous response failed schema validation. "
-                        "Respond again with only the JSON object that matches the diagnosis contract. "
+                        "Respond again with only the JSON object that matches the diagnosis "
+                        "contract. "
                         "Do not include markdown, code fences, or extra text."
                     ),
                     error_label="parse_with_retry",
@@ -494,7 +500,9 @@ def _resolve_model_name() -> str:
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run diagnosis_v1 eval harness")
     parser.add_argument("--cases", type=str, default=None, help="Comma-separated case id prefixes")
-    parser.add_argument("--cached", action="store_true", help="Replay latest results file without API calls")
+    parser.add_argument(
+        "--cached", action="store_true", help="Replay latest results file without API calls"
+    )
     return parser.parse_args()
 
 

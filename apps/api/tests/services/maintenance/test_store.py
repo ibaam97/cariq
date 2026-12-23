@@ -60,7 +60,9 @@ async def _cleanup_users(*emails: str) -> None:
     if not emails:
         return
     async with AsyncSessionLocal() as session:
-        await session.execute(text("delete from users where email = any(:emails)"), {"emails": list(emails)})
+        await session.execute(
+            text("delete from users where email = any(:emails)"), {"emails": list(emails)}
+        )
         await session.commit()
 
 
@@ -173,7 +175,9 @@ async def test_get_presets_for_user_raises_on_unsupported_country(
                     "Unsupported country code 'FR'. Supported countries: GB, IE."
                 )
 
-            monkeypatch.setattr("app.services.maintenance.store.get_user_country", _raise_unsupported)
+            monkeypatch.setattr(
+                "app.services.maintenance.store.get_user_country", _raise_unsupported
+            )
 
             with pytest.raises(UnsupportedCountryError):
                 await get_presets_for_user(session, str(user.id))

@@ -25,7 +25,7 @@ def test_prompt_hash_is_static_and_not_affected_by_rendered_context() -> None:
     second_prompt = prompt_loader.render_system_prompt("CAR_B", "USER_B")
 
     assert first_prompt != second_prompt
-    assert prompt_loader.PROMPT_HASH == baseline_hash
+    assert baseline_hash == prompt_loader.PROMPT_HASH
 
 
 def test_render_system_prompt_substitutes_both_placeholders() -> None:

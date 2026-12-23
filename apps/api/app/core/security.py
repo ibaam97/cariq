@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 import bcrypt
@@ -22,7 +22,7 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 
 def _create_token(subject: str, token_type: TokenType, expires_in: timedelta) -> str:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = {
         "sub": subject,
         "type": token_type,

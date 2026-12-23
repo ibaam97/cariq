@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from uuid import UUID
-
 from datetime import date
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession

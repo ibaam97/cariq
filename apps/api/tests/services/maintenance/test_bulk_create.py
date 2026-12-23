@@ -177,7 +177,9 @@ async def test_bulk_create_is_atomic_when_one_item_is_invalid() -> None:
                     str(user.id),
                     car.id,
                     [
-                        MaintenanceScheduleCreate(type="mot", known_next_due_date=date(2026, 8, 14)),
+                        MaintenanceScheduleCreate(
+                            type="mot", known_next_due_date=date(2026, 8, 14)
+                        ),
                         MaintenanceScheduleCreate(type="not_a_real_preset"),
                     ],
                     today=TODAY,

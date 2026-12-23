@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import asyncio
-from types import SimpleNamespace
 
 import pytest
 
-from app.services.diagnosis import claude_client
-from app.services.diagnosis import llm_logging
+from app.services.diagnosis import claude_client, llm_logging
 
 
 class _FakeMessagesClient:
@@ -138,7 +136,7 @@ async def test_call_diagnosis_model_timeout_logs_timeout_and_reraises(
             messages=[{"role": "user", "content": "My brakes are grinding."}],
             user_id=None,
             feature="diagnosis",
-            provider=_FakeProvider(error=asyncio.TimeoutError()),
+            provider=_FakeProvider(error=TimeoutError()),
             trace_id="trace-3",
         )
 

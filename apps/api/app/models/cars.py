@@ -55,7 +55,10 @@ class Car(Base):
     )
     annual_mileage_rate: Mapped[int | None] = mapped_column(
         nullable=True,
-        comment="Estimated miles per year; populated by measured rate from odometer deltas (2a reproject fan-out).",
+        comment=(
+            "Estimated miles per year; populated by measured rate from odometer deltas "
+            "(2a reproject fan-out)."
+        ),
     )
     fuel_type: Mapped[str] = mapped_column(
         Text,

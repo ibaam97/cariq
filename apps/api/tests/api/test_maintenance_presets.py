@@ -83,8 +83,12 @@ async def test_maintenance_presets_mark_suggested_server_side(
 ) -> None:
     client_gb, client_ie, _, _ = maintenance_auth_clients
 
-    suggested_gb = {p["type"] for p in (await client_gb.get("/maintenance/presets")).json() if p["suggested"]}
-    suggested_ie = {p["type"] for p in (await client_ie.get("/maintenance/presets")).json() if p["suggested"]}
+    suggested_gb = {
+        p["type"] for p in (await client_gb.get("/maintenance/presets")).json() if p["suggested"]
+    }
+    suggested_ie = {
+        p["type"] for p in (await client_ie.get("/maintenance/presets")).json() if p["suggested"]
+    }
 
     assert suggested_gb == {"mot", "road_tax", "insurance", "full_service", "oil_change"}
     assert suggested_ie == {"nct", "motor_tax", "insurance", "full_service", "oil_change"}

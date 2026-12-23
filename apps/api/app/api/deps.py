@@ -1,7 +1,6 @@
 # FastAPI dependency providers. Verifies our JWTs and enforces ownership.
 
 from typing import Annotated
-
 from uuid import UUID
 
 import jwt

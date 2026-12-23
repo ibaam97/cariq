@@ -10,9 +10,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
 
+from alembic import op
 
 revision: str = "0f2f4a3c7a61"
 down_revision: str | None = "d1f8a4f9c2ab"

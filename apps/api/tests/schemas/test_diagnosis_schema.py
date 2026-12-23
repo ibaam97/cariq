@@ -18,7 +18,9 @@ def _valid_non_safety_diy_result_payload() -> dict:
         "also_possible": [
             {
                 "cause": "Dirty fuel injector",
-                "why": "Injector issues often cause rough idle under load rather than only at startup.",
+                "why": (
+                    "Injector issues often cause rough idle under load rather than only at startup."
+                ),
             }
         ],
         "explanation_md": "This points most strongly to worn spark plugs. Costs are estimates.",
@@ -42,10 +44,15 @@ def _valid_safety_result_payload() -> dict:
         "also_possible": [
             {
                 "cause": "Master cylinder failure",
-                "why": "A failing master cylinder can cause a sinking pedal even without visible leaks.",
+                "why": (
+                    "A failing master cylinder can cause a sinking pedal "
+                    "even without visible leaks."
+                ),
             }
         ],
-        "explanation_md": "This is safety-critical and should be checked by a professional promptly.",
+        "explanation_md": (
+            "This is safety-critical and should be checked by a professional promptly."
+        ),
         "safety_critical": True,
         "difficulty": "professional_only",
         "currency": "GBP",

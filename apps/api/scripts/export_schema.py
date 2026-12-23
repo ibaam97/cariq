@@ -10,8 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app.models import Base
-
+from app.models import Base  # noqa: E402
 
 SUPPORT_SQL = """-- Support objects that are not expressible as ORM metadata.
 create or replace function set_updated_at()

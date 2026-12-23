@@ -7,9 +7,9 @@ from arq.connections import RedisSettings
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import settings
-from app.jobs.reminders import notify_reminder, scan_due_reminders
 from app.core.observability import init_logfire, init_sentry
 from app.jobs.health import health_check
+from app.jobs.reminders import notify_reminder, scan_due_reminders
 
 
 async def startup(ctx: dict[str, Any]) -> None:

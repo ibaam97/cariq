@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import contextlib
+from datetime import UTC, datetime
 from uuid import UUID
 
 import sentry_sdk
@@ -23,10 +24,8 @@ async def record_llm_call(
         db.add(LLMCall(**fields))
         await db.commit()
     except Exception as exc:
-        try:
+        with contextlib.suppress(Exception):
             await db.rollback()
-        except Exception:
-            pass
         sentry_sdk.capture_exception(exc)
         return None
 
@@ -69,7 +68,7 @@ async def write_llm_call(
 
 
 async def diagnosis_spend_today_pence(db: AsyncSession, *, now: datetime | None = None) -> int:
-    resolved_now = now or datetime.now(timezone.utc)
+    resolved_now = now or datetime.now(UTC)
     start_of_utc_day = resolved_now.replace(hour=0, minute=0, second=0, microsecond=0)
     stmt = select(func.coalesce(func.sum(LLMCall.cost_pence), 0)).where(
         LLMCall.feature == "diagnosis",

@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from enum import Enum
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
-class FuelType(str, Enum):
+class FuelType(StrEnum):
     petrol = "petrol"
     diesel = "diesel"
     hybrid = "hybrid"
@@ -15,7 +15,7 @@ class FuelType(str, Enum):
     ev = "ev"
 
 
-class Transmission(str, Enum):
+class Transmission(StrEnum):
     manual = "manual"
     automatic = "automatic"
     dct = "dct"
@@ -23,7 +23,7 @@ class Transmission(str, Enum):
     single_speed = "single_speed"
 
 
-class Drivetrain(str, Enum):
+class Drivetrain(StrEnum):
     fwd = "fwd"
     rwd = "rwd"
     awd = "awd"
@@ -75,8 +75,10 @@ class CarUpdate(BaseModel):
         return value
 
     @model_validator(mode="after")
-    def validate_patch(self) -> "CarUpdate":
-        if not self.model_fields_set or all(getattr(self, field) is None for field in self.model_fields_set):
+    def validate_patch(self) -> CarUpdate:
+        if not self.model_fields_set or all(
+            getattr(self, field) is None for field in self.model_fields_set
+        ):
             raise ValueError("at least one field must be provided")
         return self
 

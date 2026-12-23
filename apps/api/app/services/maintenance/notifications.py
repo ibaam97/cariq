@@ -7,7 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Car, MaintenanceSchedule, ReminderNotification
 
-
 NOTIFY_THROTTLE_DAYS = 7
 
 
@@ -31,9 +30,7 @@ def should_notify(
     days_since_last_notification = (today - last_notified_at).days
     if days_since_last_notification <= 0:
         return False
-    if days_since_last_notification < NOTIFY_THROTTLE_DAYS:
-        return False
-    return True
+    return days_since_last_notification >= NOTIFY_THROTTLE_DAYS
 
 
 def notification_kind(next_due_date: date, today: date) -> str:

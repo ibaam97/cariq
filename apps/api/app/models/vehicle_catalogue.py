@@ -40,7 +40,8 @@ class VehicleCatalogueEntry(Base):
             name="vehicle_catalogue_fuel_types_check",
         ),
         CheckConstraint(
-            "transmission_options <@ ARRAY['manual','automatic','dct','cvt','single_speed']::text[]",
+            "transmission_options <@ "
+            "ARRAY['manual','automatic','dct','cvt','single_speed']::text[]",
             name="vehicle_catalogue_transmissions_check",
         ),
         CheckConstraint(
@@ -83,7 +84,10 @@ class VehicleCatalogueEntry(Base):
     body_type: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
-        comment="Body style (hatchback, saloon, estate, suv, coupe, convertible, mpv, pickup, van, roadster).",
+        comment=(
+            "Body style (hatchback, saloon, estate, suv, coupe, convertible, mpv, pickup, van, "
+            "roadster)."
+        ),
     )
     vehicle_category: Mapped[str | None] = mapped_column(
         Text,

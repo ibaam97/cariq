@@ -8,7 +8,6 @@ from app.services.maintenance.projection import (
     UnknownRenewalStrategy,
 )
 
-
 # Pre-ticked in the onboarding checklist. Server-owned: the client never decides this.
 _SUGGESTED_TYPES = frozenset(
     {

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -81,12 +81,12 @@ async def test_record_llm_call_success_commits_row() -> None:
     assert session.rollbacks == 0
 
     row = session.added[0]
-    assert getattr(row, "user_id") == user_id
-    assert getattr(row, "feature") == "diagnosis"
-    assert getattr(row, "provider") == "anthropic"
-    assert getattr(row, "model") == "claude-sonnet-4-6"
-    assert getattr(row, "status") == "success"
-    assert getattr(row, "error_type") is None
+    assert row.user_id == user_id
+    assert row.feature == "diagnosis"
+    assert row.provider == "anthropic"
+    assert row.model == "claude-sonnet-4-6"
+    assert row.status == "success"
+    assert row.error_type is None
 
 
 async def test_record_llm_call_failure_is_best_effort_and_captures_exception(
@@ -125,7 +125,7 @@ async def test_record_llm_call_failure_is_best_effort_and_captures_exception(
 async def test_diagnosis_spend_today_pence_sums_only_todays_diagnosis_rows() -> None:
     # Fixed reference time so the test is deterministic regardless of wall clock
     # (rows built relative to real now can straddle UTC midnight in the CI hour).
-    now = datetime(2026, 7, 20, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 7, 20, 12, 0, tzinfo=UTC)
     rows = [
         {
             "feature": "diagnosis",

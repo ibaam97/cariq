@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -148,7 +148,7 @@ async def test_get_state_returns_ordered_messages_and_result(
 
     async with AsyncSessionLocal() as session:
         diagnosis = (await create_diagnosis(session, user_id, "car", "user")).diagnosis
-        base = datetime.now(timezone.utc)
+        base = datetime.now(UTC)
         session.add(
             Message(
                 diagnosis_id=diagnosis.id,

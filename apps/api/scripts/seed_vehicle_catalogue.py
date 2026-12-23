@@ -20,12 +20,12 @@ _API_ROOT = Path(__file__).resolve().parent.parent
 if str(_API_ROOT) not in sys.path:
     sys.path.insert(0, str(_API_ROOT))
 
-from sqlalchemy import case, func, select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import case, func, select  # noqa: E402
+from sqlalchemy.dialects.postgresql import insert as pg_insert  # noqa: E402
+from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
-from app.db.session import AsyncSessionLocal, engine
-from app.models import VehicleCatalogueEntry
+from app.db.session import AsyncSessionLocal, engine  # noqa: E402
+from app.models import VehicleCatalogueEntry  # noqa: E402
 
 logger = logging.getLogger("seed_vehicle_catalogue")
 

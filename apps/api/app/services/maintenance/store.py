@@ -14,13 +14,15 @@ from app.schemas.maintenance import (
     MaintenanceScheduleCreate,
     MaintenanceScheduleRead,
     MaintenanceScheduleUpdate,
+)
+from app.schemas.maintenance import (
     ScheduleStatus as ScheduleStatusSchema,
 )
 from app.services.cars import get_car_for_user
 from app.services.maintenance.constants import DEFAULT_ANNUAL_MILEAGE_RATE
 from app.services.maintenance.presets import Preset, get_presets
 from app.services.maintenance.projection import RollPolicy, project_next_due
-from app.services.user_context import UnsupportedCountryError, get_user_country
+from app.services.user_context import get_user_country
 
 
 class MaintenanceNotFoundError(RuntimeError):
@@ -155,7 +157,9 @@ def _build_schedule(
     interval_months = (
         payload.interval_months if payload.interval_months is not None else preset.interval_months
     )
-    interval_miles = payload.interval_miles if payload.interval_miles is not None else preset.interval_miles
+    interval_miles = (
+        payload.interval_miles if payload.interval_miles is not None else preset.interval_miles
+    )
     if interval_months is None and interval_miles is None:
         raise MaintenanceValidationError("Schedule interval must include months or miles")
 
@@ -321,7 +325,11 @@ async def list_schedules_for_car(
             latest_event_subquery.c.schedule_id == MaintenanceSchedule.id,
         )
         .where(MaintenanceSchedule.car_id == car_id)
-        .order_by(status_order, MaintenanceSchedule.next_due_date.asc(), MaintenanceSchedule.created_at.asc())
+        .order_by(
+            status_order,
+            MaintenanceSchedule.next_due_date.asc(),
+            MaintenanceSchedule.created_at.asc(),
+        )
     )
     rows = list((await db.execute(stmt)).all())
     return [
@@ -375,7 +383,11 @@ async def patch_schedule(
     if "note" in fields:
         schedule.note = fields["note"]
 
-    if interval_changed and not schedule.due_date_overridden and schedule.status != ScheduleStatus.needs_date:
+    if (
+        interval_changed
+        and not schedule.due_date_overridden
+        and schedule.status != ScheduleStatus.needs_date
+    ):
         car_stmt = select(Car).where(Car.id == schedule.car_id)
         car = (await db.execute(car_stmt)).scalar_one()
 

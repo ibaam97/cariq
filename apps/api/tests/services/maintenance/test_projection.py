@@ -9,8 +9,8 @@ from app.services.maintenance import presets
 from app.services.maintenance.presets import Preset, get_presets, validate_renewal_strategies
 from app.services.maintenance.projection import (
     RENEWAL_STRATEGIES,
-    UnknownRenewalStrategy,
     RollPolicy,
+    UnknownRenewalStrategy,
     project_next_due,
     reproject_for_mileage_update,
 )
