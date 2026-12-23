@@ -149,13 +149,20 @@ jobs:
         working-directory: apps/mobile
         env:
           E2E_POSTGRES_URL: postgresql://runner@127.0.0.1:5432/postgres
-        run: npm run test:e2e:ios:api
+        # Keep the step's own output: when Maestro's driver hangs, that output is the
+        # only place the reason shows. bash for pipefail, so a failure still fails the step.
+        shell: bash
+        run: |
+          mkdir -p .e2e-artifacts
+          npm run test:e2e:ios:api 2>&1 | tee .e2e-artifacts/step.log
 
       - name: Upload E2E logs, screenshots, and JUnit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ios-api-e2e
-          path: apps/mobile/.e2e-artifacts/
+          path: |
+            apps/mobile/.e2e-artifacts/
+            /Users/runner/.maestro/tests/
           include-hidden-files: true
           if-no-files-found: warn
