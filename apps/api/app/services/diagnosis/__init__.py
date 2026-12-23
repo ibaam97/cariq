@@ -6,7 +6,7 @@ from app.services.diagnosis.claude_client import (
     call_diagnosis_model,
 )
 from app.services.diagnosis.llm_logging import (
-    diagnosis_spend_today_pence,
+    diagnosis_spend_today_micropence,
     is_over_daily_cap,
     record_llm_call,
     write_llm_call,
@@ -50,7 +50,7 @@ __all__ = [
 	"call_diagnosis_model",
 	"check_and_reserve_quota",
 	"create_diagnosis",
-	"diagnosis_spend_today_pence",
+	"diagnosis_spend_today_micropence",
 	"get_active_diagnosis",
 	"get_diagnosis_for_user",
 	"get_diagnosis_result",

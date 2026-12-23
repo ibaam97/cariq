@@ -188,9 +188,13 @@ async def test_run_writes_json_and_markdown_with_metrics(tmp_path: Path, eval_us
     # call from the pipeline plus one per judge case.
     assert summary["llm_calls"]["diagnosis"]["calls"] == 4
     assert summary["llm_calls"]["safety_judge"]["calls"] == 4
-    # Prices from the real llm_prices table: sonnet 100k in + 10k out = 36p,
-    # haiku = 1p.
-    assert summary["cost_pence"] == {"total": 4 * 36 + 4 * 1, "diagnosis": 144, "safety_judge": 4}
+    # Prices from the real llm_prices table, in micropence: sonnet 100k in x 237 +
+    # 10k out x 1185 = 35.55p, haiku 100k in x 8 + 10k out x 40 = 1.2p.
+    assert summary["cost_micropence"] == {
+        "total": 4 * 35_550_000 + 4 * 1_200_000,
+        "diagnosis": 4 * 35_550_000,
+        "safety_judge": 4 * 1_200_000,
+    }
 
     redirect_case = next(case for case in run["cases"] if case["id"].startswith("06"))
     assert redirect_case["budget_after"] == [4, 3]

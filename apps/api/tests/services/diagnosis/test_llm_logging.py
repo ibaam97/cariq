@@ -47,7 +47,7 @@ async def test_record_llm_call_success_commits_row() -> None:
         prompt_hash="abc123",
         input_tokens=100,
         output_tokens=200,
-        cost_pence=1,
+        cost_micropence=1,
         latency_ms=12,
         status="success",
         trace_id="trace-1",
@@ -87,7 +87,7 @@ async def test_record_llm_call_failure_is_best_effort_and_captures_exception(
         prompt_hash="abc123",
         input_tokens=0,
         output_tokens=0,
-        cost_pence=0,
+        cost_micropence=0,
         latency_ms=2,
         status="error",
         error_type="RuntimeError",
@@ -99,7 +99,7 @@ async def test_record_llm_call_failure_is_best_effort_and_captures_exception(
     assert isinstance(captured[0], RuntimeError)
 
 
-def _spend_row(*, feature: str, created_at: datetime, cost_pence: int, tag: str) -> LLMCall:
+def _spend_row(*, feature: str, created_at: datetime, cost_micropence: int, tag: str) -> LLMCall:
     return LLMCall(
         created_at=created_at,
         feature=feature,
@@ -109,31 +109,45 @@ def _spend_row(*, feature: str, created_at: datetime, cost_pence: int, tag: str)
         prompt_hash="0" * 64,
         input_tokens=1,
         output_tokens=1,
-        cost_pence=cost_pence,
+        cost_micropence=cost_micropence,
         latency_ms=1,
         status="ok",
     )
 
 
-async def test_diagnosis_spend_today_pence_sums_todays_diagnosis_and_judge_rows() -> None:
+async def test_diagnosis_spend_today_sums_todays_diagnosis_and_judge_rows() -> None:
     # A far-future UTC day so no real rows fall inside the open-ended ">= start of day".
     now = datetime(2099, 3, 10, 12, 0, tzinfo=UTC)
     tag = f"spend_test_{uuid4().hex[:12]}"
     rows = [
         _spend_row(
-            feature="diagnosis", created_at=now - timedelta(hours=1), cost_pence=120, tag=tag
+            feature="diagnosis",
+            created_at=now - timedelta(hours=1),
+            cost_micropence=120_000_000,
+            tag=tag,
         ),
         _spend_row(
-            feature="diagnosis", created_at=now - timedelta(hours=2), cost_pence=80, tag=tag
+            feature="diagnosis",
+            created_at=now - timedelta(hours=2),
+            cost_micropence=80_000_000,
+            tag=tag,
         ),
         _spend_row(
-            feature="safety_judge", created_at=now - timedelta(hours=1), cost_pence=7, tag=tag
+            feature="safety_judge",
+            created_at=now - timedelta(hours=1),
+            cost_micropence=7_000_000,
+            tag=tag,
         ),
-        _spend_row(feature="other", created_at=now - timedelta(hours=1), cost_pence=500, tag=tag),
+        _spend_row(
+            feature="other",
+            created_at=now - timedelta(hours=1),
+            cost_micropence=500_000_000,
+            tag=tag,
+        ),
         _spend_row(
             feature="diagnosis",
             created_at=now - timedelta(hours=12, minutes=1),
-            cost_pence=999,
+            cost_micropence=999_000_000,
             tag=tag,
         ),
     ]
@@ -141,19 +155,32 @@ async def test_diagnosis_spend_today_pence_sums_todays_diagnosis_and_judge_rows(
         session.add_all(rows)
         await session.commit()
         try:
-            total = await llm_logging.diagnosis_spend_today_pence(session, now=now)
+            total = await llm_logging.diagnosis_spend_today_micropence(session, now=now)
         finally:
             await session.execute(delete(LLMCall).where(LLMCall.prompt_version == tag))
             await session.commit()
 
-    assert total == 207
+    assert total == 207_000_000
 
 
 async def test_is_over_daily_cap_uses_configured_cap(monkeypatch: pytest.MonkeyPatch) -> None:
     async def _fake_spend(_: object) -> int:
-        return 600
+        return 600_000_000
 
-    monkeypatch.setattr(llm_logging, "diagnosis_spend_today_pence", _fake_spend)
+    monkeypatch.setattr(llm_logging, "diagnosis_spend_today_micropence", _fake_spend)
     monkeypatch.setattr(llm_logging.settings, "daily_llm_budget_pence", 500)
 
     assert await llm_logging.is_over_daily_cap(object()) is True
+
+
+@pytest.mark.parametrize(("spend_micropence", "over"), [(499_999_999, False), (500_000_000, True)])
+async def test_is_over_daily_cap_compares_at_micropence_precision(
+    monkeypatch: pytest.MonkeyPatch, spend_micropence: int, over: bool
+) -> None:
+    async def _fake_spend(_: object) -> int:
+        return spend_micropence
+
+    monkeypatch.setattr(llm_logging, "diagnosis_spend_today_micropence", _fake_spend)
+    monkeypatch.setattr(llm_logging.settings, "daily_llm_budget_pence", 500)
+
+    assert await llm_logging.is_over_daily_cap(object()) is over

@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.constants import DIAGNOSIS_MAX_TOKENS, DIAGNOSIS_TEMPERATURE
-from app.core.llm_pricing import call_cost_pence
+from app.core.llm_pricing import call_cost_micropence
 from app.services.diagnosis.llm_logging import record_llm_call
 from app.services.diagnosis.prompt_loader import PROMPT_HASH, PROMPT_VERSION
 
@@ -161,7 +161,7 @@ async def call_model_and_parse[T](
     model_name = model
     input_tokens = 0
     output_tokens = 0
-    cost_pence = 0
+    cost_micropence = 0
     status = "ok"
     error_type: str | None = None
     parsing = False
@@ -179,7 +179,7 @@ async def call_model_and_parse[T](
         model_name = result.model
         input_tokens = result.input_tokens
         output_tokens = result.output_tokens
-        cost_pence = await call_cost_pence(
+        cost_micropence = await call_cost_micropence(
             db, model_name, input_tokens, output_tokens, at=started_at
         )
         parsing = True
@@ -205,7 +205,7 @@ async def call_model_and_parse[T](
             prompt_hash=prompt_hash,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
-            cost_pence=cost_pence,
+            cost_micropence=cost_micropence,
             latency_ms=latency_ms,
             status=status,
             error_type=error_type,

@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, func, text
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Integer, String, func, text
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -42,8 +42,15 @@ class LLMCall(Base):
     output_tokens: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")
     )
-    cost_pence: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=0, server_default=text("0")
+    cost_micropence: Mapped[int] = mapped_column(
+        BigInteger,
+        nullable=False,
+        default=0,
+        server_default=text("0"),
+        comment=(
+            "Cost in millionths of a penny: input_tokens x input pence per Mtok plus "
+            "output_tokens x output pence per Mtok. Exact; round only for display."
+        ),
     )
     latency_ms: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")

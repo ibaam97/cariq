@@ -1,4 +1,9 @@
-"""LLM cost calculation. Prices live only in the llm_prices table."""
+"""LLM cost calculation. Prices live only in the llm_prices table.
+
+Costs are integer micropence (millionths of a penny). A price is pence per million
+tokens, so tokens x price is exactly micropence and needs no rounding; format_pence
+converts for display.
+"""
 
 from __future__ import annotations
 
@@ -8,12 +13,12 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.constants import LLM_PRICE_CACHE_TTL_S, TOKENS_PER_MTOK
+from app.core.constants import LLM_PRICE_CACHE_TTL_S, MICROPENCE_PER_PENNY
 from app.models.llm_price import LLMPrice
 
 
@@ -57,13 +62,18 @@ class PriceTable:
         model_rates = self._rates.get(model)
         return model_rates is not None and model_rates[0].effective_from <= at
 
-    def cost_pence(self, model: str, input_tokens: int, output_tokens: int, *, at: datetime) -> int:
+    def cost_micropence(
+        self, model: str, input_tokens: int, output_tokens: int, *, at: datetime
+    ) -> int:
         rate = self.rate_at(model, at)
-        unrounded_total_pence = (
-            (Decimal(input_tokens) * Decimal(rate.input_pence_per_mtok))
-            + (Decimal(output_tokens) * Decimal(rate.output_pence_per_mtok))
-        ) / Decimal(TOKENS_PER_MTOK)
-        return int(unrounded_total_pence.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        return (
+            input_tokens * rate.input_pence_per_mtok + output_tokens * rate.output_pence_per_mtok
+        )
+
+
+def format_pence(micropence: int) -> str:
+    """Pence to four decimal places, for reports; the only place cost is rounded."""
+    return f"{Decimal(micropence) / Decimal(MICROPENCE_PER_PENNY):.4f}"
 
 
 @dataclass
@@ -106,7 +116,7 @@ def clear_price_cache() -> None:
     _cache.loaded_at_monotonic = 0.0
 
 
-async def call_cost_pence(
+async def call_cost_micropence(
     db: AsyncSession,
     model: str,
     input_tokens: int,
@@ -115,10 +125,10 @@ async def call_cost_pence(
     at: datetime,
 ) -> int:
     table = await get_price_table(db)
-    return table.cost_pence(model, input_tokens, output_tokens, at=at)
+    return table.cost_micropence(model, input_tokens, output_tokens, at=at)
 
 
-async def case_cost_pence(
+async def case_cost_micropence(
     db: AsyncSession,
     model: str,
     input_tokens: list[int],
@@ -131,7 +141,7 @@ async def case_cost_pence(
 
     table = await get_price_table(db)
     return sum(
-        table.cost_pence(model, call_input, call_output, at=at)
+        table.cost_micropence(model, call_input, call_output, at=at)
         for call_input, call_output in zip(input_tokens, output_tokens, strict=True)
     )
 

@@ -26,6 +26,7 @@ Binding constraints when generating code for this repo. If a suggestion would vi
 - All monetary amounts stored and computed as **integers in pence**. Never floats for money.
 - Convert to display strings (`£12.50`) only at the UI boundary.
 - Cost ranges are two integer columns (low/high), not a string.
+- LLM call costs are the exception: stored as integer **micropence** (millionths of a penny, `llm_calls.cost_micropence`), because one call is often under 1p. Tokens × pence-per-Mtok is already exact in that unit. The daily cap, metrics views and eval reports use it; round only for display (`format_pence`).
 
 ## API conventions
 - All JSON fields are **snake_case**, backend and mobile. No camelCase from the API.
@@ -33,7 +34,7 @@ Binding constraints when generating code for this repo. If a suggestion would vi
 - Mobile TS types are **generated** from Pydantic into `packages/shared-types/`. Do not hand-write duplicates.
 
 ## LLM calls (Claude / OpenAI)
-- Every LLM call logs a row to `llm_calls`: user_id, feature, model, prompt_version, prompt_hash, input_tokens, output_tokens, cost_pence, latency_ms, status.
+- Every LLM call logs a row to `llm_calls`: user_id, feature, model, prompt_version, prompt_hash, input_tokens, output_tokens, cost_micropence, latency_ms, status.
 - Structured outputs forced via JSON mode + strict Pydantic schema. Always validate. On parse failure, retry once, then surface a clean error — never return malformed data.
 - System prompts live in versioned files under `prompts/` (e.g. `prompts/diagnosis_v1.md`). Never edit a version in place — bump to v2. Tag every diagnosis row with the prompt hash.
 - Car profile is injected as context on every diagnosis and Q&A call. No exception.

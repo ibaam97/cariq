@@ -33,6 +33,7 @@ from app.services.diagnosis.prompt_loader import (
 )
 from evals.cases import EVALS_DIR, EvalCase, load_cases, select_cases
 from evals.harness import Providers, ensure_eval_user, run_cases
+from evals.pricing import format_pence
 from evals.reporting import RUN_FORMAT_VERSION, RUNS_DIR, format_metric, summarize, write_run
 
 SuiteArg = Literal["diagnosis", "judge", "all"]
@@ -73,7 +74,10 @@ async def execute(
     resolved_user_id = user_id or await ensure_eval_user(session_factory)
 
     def report(record: dict[str, Any]) -> None:
-        print(f"  {record['status']:<5} {record['id']}  cost_pence={record['cost_pence']}")
+        print(
+            f"  {record['status']:<5} {record['id']}  "
+            f"cost={format_pence(record['cost_micropence'])}p"
+        )
 
     records = await run_cases(
         cases,
@@ -154,7 +158,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     summary = run["summary"]
     print(f"\npass rate {format_metric(summary['pass_rate'])}")
     print(f"safety recall {format_metric(summary['safety_recall'])}")
-    print(f"total cost {summary['cost_pence']['total']} pence")
+    print(f"total cost {format_pence(summary['cost_micropence']['total'])} pence")
     print(f"wrote {json_path}\nwrote {md_path}")
     return 0
 

@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.constants import DAILY_CAP_FEATURES
+from app.core.constants import DAILY_CAP_FEATURES, MICROPENCE_PER_PENNY
 from app.models.observability import LLMCall
 
 
@@ -42,7 +42,7 @@ async def write_llm_call(
     prompt_hash: str,
     input_tokens: int,
     output_tokens: int,
-    cost_pence: int,
+    cost_micropence: int,
     latency_ms: int,
     status: str,
     error_type: str | None = None,
@@ -59,7 +59,7 @@ async def write_llm_call(
         prompt_hash=prompt_hash,
         input_tokens=input_tokens,
         output_tokens=output_tokens,
-        cost_pence=cost_pence,
+        cost_micropence=cost_micropence,
         latency_ms=latency_ms,
         status=status,
         error_type=error_type,
@@ -68,11 +68,13 @@ async def write_llm_call(
     return True
 
 
-async def diagnosis_spend_today_pence(db: AsyncSession, *, now: datetime | None = None) -> int:
+async def diagnosis_spend_today_micropence(
+    db: AsyncSession, *, now: datetime | None = None
+) -> int:
     """Today's (UTC) spend on the diagnosis flow: the diagnosis calls plus their safety judge."""
     resolved_now = now or datetime.now(UTC)
     start_of_utc_day = resolved_now.replace(hour=0, minute=0, second=0, microsecond=0)
-    stmt = select(func.coalesce(func.sum(LLMCall.cost_pence), 0)).where(
+    stmt = select(func.coalesce(func.sum(LLMCall.cost_micropence), 0)).where(
         LLMCall.feature.in_(DAILY_CAP_FEATURES),
         LLMCall.created_at >= start_of_utc_day,
     )
@@ -82,5 +84,5 @@ async def diagnosis_spend_today_pence(db: AsyncSession, *, now: datetime | None 
 
 async def is_over_daily_cap(db: AsyncSession) -> bool:
     # enforced at endpoint (Stage 1d)
-    spend_today = await diagnosis_spend_today_pence(db)
-    return spend_today >= settings.daily_llm_budget_pence
+    spend_today = await diagnosis_spend_today_micropence(db)
+    return spend_today >= settings.daily_llm_budget_pence * MICROPENCE_PER_PENNY

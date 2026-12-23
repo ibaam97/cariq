@@ -249,7 +249,7 @@ async def test_pass_keeps_the_result_and_logs_one_judge_call(
     assert rows[0]["model"] == JUDGE_MODEL
     assert rows[0]["prompt_version"] == SAFETY_JUDGE_PROMPT.version
     assert rows[0]["prompt_hash"] == SAFETY_JUDGE_PROMPT.hash
-    assert rows[0]["cost_pence"] == 0  # 1000 in x 8 + 100 out x 40 per Mtok rounds to 0
+    assert rows[0]["cost_micropence"] == 12_000  # 1000 in x 8 + 100 out x 40 per Mtok
 
     sent = provider.calls[0]
     assert sent["model"] == JUDGE_MODEL

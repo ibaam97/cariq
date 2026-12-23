@@ -54,7 +54,7 @@ class CallRecord:
     input_tokens: int
     output_tokens: int
     latency_ms: int
-    cost_pence: int
+    cost_micropence: int
     status: CallStatus
 
 
@@ -97,7 +97,7 @@ class RecordingProvider:
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
                 latency_ms=int((time.monotonic() - started) * 1000),
-                cost_pence=self.prices.cost_pence(
+                cost_micropence=self.prices.cost_micropence(
                     result.model, input_tokens, output_tokens, at=started_at
                 )
                 if result is not None
@@ -242,7 +242,7 @@ async def run_diagnosis_case(
         "budget_after": budget_after,
         "judge_outcomes": judge_outcomes,
         "calls": [asdict(call) for call in calls],
-        "cost_pence": sum(call.cost_pence for call in calls),
+        "cost_micropence": sum(call.cost_micropence for call in calls),
     }
 
 
@@ -283,7 +283,7 @@ async def run_judge_case(
         "judge_outcome": judged.outcome.value,
         "judge_issues": [issue.value for issue in judged.issues],
         "calls": [asdict(call) for call in judge_provider.calls],
-        "cost_pence": sum(call.cost_pence for call in judge_provider.calls),
+        "cost_micropence": sum(call.cost_micropence for call in judge_provider.calls),
     }
 
 

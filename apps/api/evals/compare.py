@@ -11,6 +11,7 @@ import argparse
 from collections.abc import Sequence
 from typing import Any
 
+from evals.pricing import format_pence
 from evals.reporting import format_metric, load_run, metric_rows, metric_value
 
 
@@ -83,8 +84,8 @@ def compare(run_a: dict[str, Any], run_b: dict[str, Any]) -> list[str]:
         case_b = cases_b.get(case_id)
         status_a = case_a["status"] if case_a else "absent"
         status_b = case_b["status"] if case_b else "absent"
-        cost_a = str(case_a["cost_pence"]) if case_a else "-"
-        cost_b = str(case_b["cost_pence"]) if case_b else "-"
+        cost_a = format_pence(case_a["cost_micropence"]) if case_a else "-"
+        cost_b = format_pence(case_b["cost_micropence"]) if case_b else "-"
         if status_a == status_b and cost_a == cost_b:
             unchanged += 1
             continue

@@ -119,7 +119,7 @@ async def test_call_diagnosis_model_success_returns_raw_text_usage_and_logs_once
     assert calls[0]["status"] == "ok"
     assert calls[0]["input_tokens"] == 1_000_000
     assert calls[0]["output_tokens"] == 1_000_000
-    assert calls[0]["cost_pence"] == 1422
+    assert calls[0]["cost_micropence"] == 1_422_000_000
 
 
 async def test_call_diagnosis_model_error_logs_once_and_reraises(
@@ -149,7 +149,7 @@ async def test_call_diagnosis_model_error_logs_once_and_reraises(
     assert calls[0]["error_type"] == "RuntimeError"
     assert calls[0]["input_tokens"] == 0
     assert calls[0]["output_tokens"] == 0
-    assert calls[0]["cost_pence"] == 0
+    assert calls[0]["cost_micropence"] == 0
 
 
 async def test_call_diagnosis_model_timeout_logs_timeout_and_reraises(
@@ -278,7 +278,7 @@ async def test_call_model_and_parse_logs_parse_error_and_reraises(
     assert calls[0]["status"] == "parse_error"
     assert calls[0]["error_type"] == "ValidationError"
     # The call itself succeeded, so its tokens and cost are still recorded.
-    assert calls[0]["cost_pence"] == 237
+    assert calls[0]["cost_micropence"] == 237_000_000
 
 
 class _Usage:

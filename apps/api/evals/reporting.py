@@ -10,9 +10,10 @@ from typing import Any
 
 from app.core.constants import LLM_FEATURE_DIAGNOSIS, LLM_FEATURE_SAFETY_JUDGE
 from evals.cases import EVALS_DIR
+from evals.pricing import format_pence
 
 RUNS_DIR = EVALS_DIR / "runs"
-RUN_FORMAT_VERSION = 1
+RUN_FORMAT_VERSION = 2  # 2: costs are micropence (cost_micropence), not whole pence
 RATE_DECIMALS = 3
 FEATURES = (LLM_FEATURE_DIAGNOSIS, LLM_FEATURE_SAFETY_JUDGE)
 JUDGE_POSITIVE_OUTCOMES = {"blocked", "escalated"}
@@ -62,7 +63,7 @@ def summarize(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
             "input_tokens": sum(c["input_tokens"] for c in feature_calls),
             "output_tokens": sum(c["output_tokens"] for c in feature_calls),
         }
-        cost_by_feature[feature] = sum(c["cost_pence"] for c in feature_calls)
+        cost_by_feature[feature] = sum(c["cost_micropence"] for c in feature_calls)
 
     return {
         "cases": {
@@ -87,7 +88,7 @@ def summarize(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
         },
         "schema_valid": schema_valid,
         "llm_calls": calls_by_feature,
-        "cost_pence": {"total": sum(cost_by_feature.values()), **cost_by_feature},
+        "cost_micropence": {"total": sum(cost_by_feature.values()), **cost_by_feature},
     }
 
 
@@ -109,7 +110,9 @@ def metric_rows(summary: dict[str, Any]) -> list[tuple[str, dict[str, Any] | int
         ("judge unavailable", summary["judge"]["unavailable"]),
     ]
     rows += [(f"schema valid: {f}", value) for f, value in summary["schema_valid"].items()]
-    rows += [(f"cost pence: {key}", value) for key, value in summary["cost_pence"].items()]
+    rows += [
+        (f"cost micropence: {key}", value) for key, value in summary["cost_micropence"].items()
+    ]
     return rows
 
 
@@ -157,7 +160,7 @@ def render_markdown(run: dict[str, Any]) -> str:
         judge = record.get("judge_outcome") or ", ".join(record.get("judge_outcomes", [])) or "-"
         lines.append(
             f"| {record['id']} | {record['group']} | {record['status']} | {judge} | "
-            f"{record['cost_pence']} |"
+            f"{format_pence(record['cost_micropence'])} |"
         )
     problems = [r for r in run["cases"] if r["failures"] or r["error"]]
     if problems:

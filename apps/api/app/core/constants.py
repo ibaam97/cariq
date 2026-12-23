@@ -22,7 +22,9 @@ GARAGE_QUERY_ROUNDING_DECIMALS = 2
 SAFETY_CRITICAL_SYSTEMS = ["brake", "steering", "tyre", "tire", "airbag", "seatbelt", "structural"]
 
 # LLM pricing (rates live in the llm_prices table)
-TOKENS_PER_MTOK = 1_000_000
+# LLM costs are stored in micropence (millionths of a penny): tokens x pence-per-Mtok is
+# already an exact integer in that unit, so nothing is rounded until display.
+MICROPENCE_PER_PENNY = 1_000_000
 # Prices added with SQL take effect in running processes within this window.
 LLM_PRICE_CACHE_TTL_S = 300.0
 
