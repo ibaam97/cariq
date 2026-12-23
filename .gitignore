@@ -11,6 +11,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!apps/mobile/src/lib/
 lib64/
 parts/
 sdist/
