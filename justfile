@@ -88,6 +88,14 @@ test:
 test-api *args:
     cd {{api_dir}} && uv run pytest -v {{args}}
 
+# Real native app + disposable PostgreSQL + FastAPI, with automatic cleanup.
+test-e2e:
+    cd {{api_dir}} && uv run python -m scripts.e2e_ios
+
+# Validate test infrastructure without claiming simulator UI coverage.
+test-e2e-api:
+    cd {{api_dir}} && uv run python -m scripts.e2e_ios --api-only
+
 # ── Evals ───────────────────────────────────────────────────────────────────
 # Live run of all diagnosis eval cases.
 eval-diagnosis:

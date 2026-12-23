@@ -47,7 +47,10 @@
     "web": "expo start --web",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "jest --config jest.config.cjs --passWithNoTests"
+    "test": "jest --config jest.config.cjs --passWithNoTests",
+    "test:e2e:ios": "./scripts/e2e-ios.sh",
+    "test:e2e:ios:installed": "./scripts/e2e-ios.sh --installed",
+    "test:e2e:ios:api": "cd ../api && uv run python -m scripts.e2e_ios"
   },
   "private": true,
   "type": "module"

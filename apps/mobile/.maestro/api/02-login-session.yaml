@@ -1,0 +1,34 @@
+appId: app.cariq.mobile
+name: Reject invalid credentials, log in, update country, and restore session
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn: "Email"
+- inputText: ${E2E_LOGIN_EMAIL}
+- tapOn: "Password"
+- inputText: "incorrect-password"
+- hideKeyboard
+- tapOn:
+    text: "Log in"
+    index: 1
+- assertVisible: "Invalid email or password"
+- tapOn: "Password"
+- eraseText: 100
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Log in"
+    index: 1
+- assertVisible: ".*My Cars.*"
+- tapOn: ".*My Cars.*"
+- assertVisible: "Select 2020 Toyota Corolla"
+- tapOn: "Select 2020 Toyota Corolla"
+- tapOn: ".*More.*"
+- assertVisible: ${E2E_LOGIN_EMAIL}
+- tapOn: "Ireland"
+- stopApp
+- launchApp
+- assertVisible: ".*More.*"
+- tapOn: ".*More.*"
+- assertVisible: ${E2E_LOGIN_EMAIL}

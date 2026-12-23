@@ -1,0 +1,31 @@
+appId: app.cariq.mobile
+name: Complete a seeded maintenance schedule and read its history
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn: "Email"
+- inputText: ${E2E_MAINTENANCE_EMAIL}
+- tapOn: "Password"
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Log in"
+    index: 1
+- assertVisible: ".*My Cars.*"
+- tapOn: ".*My Cars.*"
+- tapOn: "Select 2020 Toyota Corolla"
+- tapOn: ".*Maintenance.*"
+- tapOn: "Schedules"
+- assertVisible: "Oil change"
+- tapOn: "Mark done"
+- assertVisible: "Completed date"
+- tapOn: "Use current.*"
+- scrollUntilVisible:
+    element: "Save completion"
+    direction: DOWN
+- tapOn: "Save completion"
+- assertVisible: "Back to schedules"
+- tapOn: "Back to schedules"
+- tapOn: "Service history"
+- assertVisible: ".*45,000.*"

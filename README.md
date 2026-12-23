@@ -33,6 +33,111 @@ just db-reset
 
 Run `just` (no args) at any time to list all available recipes.
 
+## Automated iOS simulator tests
+
+### Real app + API + database, one command
+
+```bash
+cd apps/mobile
+npm run test:e2e:ios:api
+```
+
+Or run `just test-e2e` from the repository root. No manual API startup, `.env`
+editing, database creation, or test-account setup is needed.
+
+The Python runner:
+
+1. Starts its own PostgreSQL 16 Docker container with temporary in-memory storage
+   and a dynamically allocated loopback port, independent of docker-compose.
+2. Creates a uniquely named `cariq_e2e_<uuid>` database, applies the real Alembic
+   migrations, and seeds the vehicle catalogue.
+3. Starts the real FastAPI server on an unused loopback port, with a fresh JWT
+   secret, disabled paid integrations, no telemetry, and a zero LLM spend cap.
+4. Seeds two accounts and cars through the real API, including an oil-change
+   schedule for the maintenance journey. A third account is registered by the UI.
+5. Builds and installs the Release app with that API URL, then runs Maestro.
+6. Reads back the UI-created/updated records through authenticated API endpoints,
+   including cross-user 404 and unauthenticated 401 checks.
+7. Stops its API and removes its container, database, and test accounts on success,
+   failure, or interruption. It never resets your development database.
+
+Covered journeys:
+
+- Register a GB account, manually add a Ford Focus, save its mileage and five
+  suggested reminders, and reload the car from the API after restarting the app.
+- Reject an incorrect password, log in to a seeded account, load its Toyota
+  Corolla, change country to Ireland, and restore the session after restarting.
+- Log in to the maintenance account, complete its oil-change schedule, read
+  service history, and verify the completion mileage and next due date.
+
+These are real mobile-to-API tests, not Jest mocks. They do not exercise paid
+diagnosis, media upload, Google Maps, or live vehicle lookup integrations.
+
+Each run retains API logs, Maestro output/screenshots, a JUnit report, and a
+`result.json` under the ignored `apps/mobile/.e2e-artifacts/<run-id>/` directory.
+Do not commit these artifacts; they can contain test-account data. Failed commands
+return a nonzero exit code. Docker container removal does not remove these logs.
+
+CI runs the same command in **Mobile CI → Mobile + API iOS E2E** on mobile/API
+changes, or manually with **Mobile CI → Run workflow**, and uploads the artifacts.
+Because hosted macOS runners do not provide Docker, CI starts local PostgreSQL
+and supplies `E2E_POSTGRES_URL=postgresql://runner@127.0.0.1:5432/postgres`.
+The runner only accepts a loopback `/postgres` admin URL, creates a unique test
+database, and drops only that generated database afterward.
+
+To check only the backend infrastructure without a simulator, run
+`just test-e2e-api`. This validates migrations, fixture creation, authentication,
+ownership checks, and cleanup; it reports `API_ONLY_PASS`, not a native E2E pass.
+
+### Prerequisites and simulator selection
+
+Install API/mobile dependencies first (`uv sync --project apps/api` and
+`cd apps/mobile && npm ci --legacy-peer-deps`). You need Docker Desktop running,
+Python 3.12 via `uv`, Xcode with an iOS simulator runtime, a compatible Node.js,
+CocoaPods, Java 17+, and Maestro. No provider credentials are needed.
+
+```bash
+brew install cocoapods openjdk@17
+brew tap mobile-dev-inc/tap
+brew install mobile-dev-inc/tap/maestro
+```
+
+Check `node --version`, `uv --version`, `pod --version`, and `maestro --version`.
+On Apple Silicon use native arm64 tools and put their directories on PATH before
+older Intel installations. CocoaPods also requires a UTF-8 locale, such as
+`LANG=en_US.UTF-8`.
+
+Use a dedicated test simulator: flows clear app data and simulator Keychain.
+If exactly one simulator is booted, the runner uses it; otherwise it looks for
+`iPhone 16 Pro` when none are booted. Ambiguous selection fails instead of
+choosing arbitrarily. Select a specific simulator using its UDID:
+
+```bash
+xcrun simctl list devices available
+cd apps/mobile
+IOS_SIMULATOR_UDID=<simulator-udid> npm run test:e2e:ios:api
+```
+
+`IOS_SIMULATOR_NAME` also works when unique across installed runtimes. Build,
+install, and Maestro all use the same simulator. Native builds reuse Xcode's
+cache, but the app is rebuilt to embed each test API's URL.
+
+### Backend-free UI smoke test
+
+The original password-mismatch flow remains available without an API:
+
+```bash
+cd apps/mobile
+npm run test:e2e:ios
+# Test the already-installed binary, skipping native build and installation:
+npm run test:e2e:ios:installed
+```
+
+The installed-app smoke test does not test unbuilt source changes or run the
+app-to-API journeys. Maestro driver startup allows 300 seconds (override
+`MAESTRO_DRIVER_STARTUP_TIMEOUT` in milliseconds). On driver failures inspect the
+run artifacts and `~/.maestro/tests`; the runner does not erase or restart devices.
+
 ## Running locally
 
 In separate terminals:

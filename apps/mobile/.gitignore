@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Disposable end-to-end test logs and reports
+/.e2e-artifacts/

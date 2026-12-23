@@ -3,13 +3,20 @@
 name: Mobile CI
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'apps/mobile/**'
+      - 'apps/api/**'
+      - 'docker-compose.yml'
+      - 'justfile'
       - '.github/workflows/mobile.yml'
   pull_request:
     paths:
       - 'apps/mobile/**'
+      - 'apps/api/**'
+      - 'docker-compose.yml'
+      - 'justfile'
       - '.github/workflows/mobile.yml'
 
 jobs:
@@ -38,3 +45,100 @@ jobs:
 
       - name: TypeScript
         run: npx tsc --noEmit
+
+  ios-e2e:
+    name: Mobile + API iOS E2E
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.19.4'
+          cache: 'npm'
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Set up Python and uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install and start PostgreSQL
+        run: |
+          brew install postgresql@16
+          postgres_bin="$(brew --prefix postgresql@16)/bin"
+          echo "$postgres_bin" >> "$GITHUB_PATH"
+          export PATH="$postgres_bin:$PATH"
+          brew services start postgresql@16
+          for attempt in $(seq 1 60); do
+            if pg_isready -h 127.0.0.1 -p 5432; then
+              break
+            fi
+            sleep 1
+          done
+          pg_isready -h 127.0.0.1 -p 5432
+
+      - name: Install API dependencies
+        run: uv sync --locked --project apps/api
+
+      - name: Test E2E runner
+        working-directory: apps/api
+        run: |
+          uv run ruff check scripts/e2e_ios.py tests/test_e2e_runner.py
+          uv run mypy scripts/e2e_ios.py
+          uv run python -c '
+          import os, pytest
+          from scripts.e2e_ios import test_environment
+          os.environ.update(test_environment("postgresql+asyncpg://127.0.0.1/unused"))
+          raise SystemExit(pytest.main(["tests/test_e2e_runner.py", "-q"]))
+          '
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci --legacy-peer-deps
+
+      - name: Install Maestro
+        run: |
+          brew tap mobile-dev-inc/tap
+          brew install mobile-dev-inc/tap/maestro
+
+      - name: Select available CI simulator
+        run: |
+          simulator_id="$(xcrun simctl list devices available --json | node -e '
+            const fs = require("node:fs");
+            const devices = Object.entries(JSON.parse(fs.readFileSync(0, "utf8")).devices)
+              .filter(([runtime]) => runtime.startsWith("com.apple.CoreSimulator.SimRuntime.iOS-"))
+              .flatMap(([, devices]) => devices)
+              .filter((device) => device.isAvailable && device.name.startsWith("iPhone"));
+            if (devices.length === 0) {
+              console.error("No available iPhone simulator on the CI runner");
+              process.exit(1);
+            }
+            console.log(devices[0].udid);
+          ')"
+          echo "IOS_SIMULATOR_UDID=$simulator_id" >> "$GITHUB_ENV"
+
+      - name: Run app + API iOS E2E tests
+        working-directory: apps/mobile
+        env:
+          E2E_POSTGRES_URL: postgresql://runner@127.0.0.1:5432/postgres
+        run: npm run test:e2e:ios:api
+
+      - name: Upload E2E logs, screenshots, and JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-api-e2e
+          path: apps/mobile/.e2e-artifacts/
+          include-hidden-files: true
+          if-no-files-found: warn

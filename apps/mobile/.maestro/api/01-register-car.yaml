@@ -1,0 +1,57 @@
+appId: app.cariq.mobile
+name: Register, add a car, and save suggested reminders
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- assertVisible: "Log in"
+- tapOn: "Don't have an account? Register"
+- tapOn: "Email"
+- inputText: ${E2E_SIGNUP_EMAIL}
+- tapOn: 'Password \(min 8 characters\)'
+- inputText: ${E2E_PASSWORD}
+- tapOn: "Confirm password"
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- tapOn: "United Kingdom"
+- tapOn: "Register"
+- assertVisible: "Enter details manually"
+- tapOn: "Enter details manually"
+- tapOn: "Make: Select make"
+- inputText: "Ford"
+- tapOn: "Ford"
+- tapOn: "Model: Select model"
+- inputText: "Focus"
+- tapOn: "Focus"
+- tapOn: "Year: Select year.*"
+- inputText: "2020"
+- tapOn: "2020"
+- tapOn: "Petrol"
+- scrollUntilVisible:
+    element: "Next"
+    direction: DOWN
+- tapOn: "Next"
+- assertVisible: "Service history"
+- tapOn: "e.g. 45000"
+- inputText: "45000"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Next"
+    direction: DOWN
+- tapOn: "Next"
+- assertVisible: "Review your car"
+- scrollUntilVisible:
+    element: "Create my car"
+    direction: DOWN
+- tapOn: "Create my car"
+- assertVisible: "Set up your reminders"
+- scrollUntilVisible:
+    element: "Track 5 reminders"
+    direction: DOWN
+- tapOn: "Track 5 reminders"
+- assertVisible: "Add reminder"
+- assertVisible: "MOT"
+- launchApp
+- assertVisible: ".*My Cars.*"
+- tapOn: ".*My Cars.*"
+- assertVisible: "Select 2020 Ford Focus"

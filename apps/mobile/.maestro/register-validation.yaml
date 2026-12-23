@@ -1,0 +1,17 @@
+appId: app.cariq.mobile
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- assertVisible: "Log in"
+- tapOn: "Don't have an account? Register"
+- assertVisible: "Create account"
+- tapOn: "Email"
+- inputText: "simulator-test@example.com"
+- tapOn: 'Password \(min 8 characters\)'
+- inputText: "correct-horse"
+- tapOn: "Confirm password"
+- inputText: "different-password"
+- hideKeyboard
+- tapOn: "Register"
+- assertVisible: "Passwords do not match."
