@@ -36,8 +36,13 @@ name: Reject invalid credentials, log in, update country, and restore session
 - tapOn: ".*My Cars.*"
 - assertVisible: "Select 2020 Toyota Corolla"
 - tapOn: "Select 2020 Toyota Corolla"
-- tapOn: ".*More.*"
-- assertVisible: ${E2E_LOGIN_EMAIL}
+# The Save Password sheet can arrive late on a slow runner and swallow the tap.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: ../subflows/dismiss-save-password-if-shown.yaml
+      - tapOn: ".*More.*"
+      - assertVisible: ${E2E_LOGIN_EMAIL}
 - tapOn: "Ireland"
 - stopApp
 - launchApp

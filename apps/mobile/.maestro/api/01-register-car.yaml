@@ -31,12 +31,20 @@ name: Register, add a car, and save suggested reminders
 - tapOn:
     text: "Ford"
     index: 1
+# The model list loads from the API after the make is chosen; the dropdown is
+# not tappable until then, which takes much longer on a CI runner.
+- extendedWaitUntil:
+    visible: "Model: Select model"
+    timeout: 60000
 - tapOn: "Model: Select model"
 - inputText: "Focus"
 # index 0 is the search box's own text; index 1 is the list row.
 - tapOn:
     text: "Focus"
     index: 1
+- extendedWaitUntil:
+    visible: "Year: Select year.*"
+    timeout: 60000
 - tapOn: "Year: Select year.*"
 - inputText: "2020"
 # index 0 is the search box's own text; index 1 is the list row.
