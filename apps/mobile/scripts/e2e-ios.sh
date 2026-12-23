@@ -87,6 +87,10 @@ if [ "${INSTALLED_ONLY}" = false ]; then
     pod install
   )
 
+  # Ad-hoc "Sign to Run Locally": no certificate needed, but the simulator gets the
+  # app's entitlements. An unsigned build has none, and expo-secure-store's keychain
+  # reads then fail with "A required entitlement isn't present", which leaves the
+  # app on its boot spinner.
   xcodebuild \
     -workspace ios/CarIQ.xcworkspace \
     -scheme CarIQ \
@@ -94,7 +98,9 @@ if [ "${INSTALLED_ONLY}" = false ]; then
     -destination "platform=iOS Simulator,id=${SIMULATOR_ID}" \
     -derivedDataPath ios/build \
     ONLY_ACTIVE_ARCH=YES \
-    CODE_SIGNING_ALLOWED=NO \
+    CODE_SIGN_IDENTITY=- \
+    CODE_SIGN_STYLE=Manual \
+    DEVELOPMENT_TEAM= \
     -quiet \
     build
 
@@ -117,10 +123,16 @@ if [ "${E2E_FLOW:-}" = ".maestro/api" ]; then
   : "${E2E_SIGNUP_EMAIL:?Run npm run test:e2e:ios:api to provision fixtures}"
   : "${E2E_LOGIN_EMAIL:?Missing login fixture}"
   : "${E2E_MAINTENANCE_EMAIL:?Missing maintenance fixture}"
+  : "${E2E_GARAGE_EMAIL:?Missing garage fixture}"
+  : "${E2E_GARAGE_LAT:?Missing garage search latitude}"
+  : "${E2E_GARAGE_LNG:?Missing garage search longitude}"
   : "${E2E_PASSWORD:?Missing test password}"
   MAESTRO_ARGS+=(--env "E2E_SIGNUP_EMAIL=${E2E_SIGNUP_EMAIL}"
     --env "E2E_LOGIN_EMAIL=${E2E_LOGIN_EMAIL}"
     --env "E2E_MAINTENANCE_EMAIL=${E2E_MAINTENANCE_EMAIL}"
+    --env "E2E_GARAGE_EMAIL=${E2E_GARAGE_EMAIL}"
+    --env "E2E_GARAGE_LAT=${E2E_GARAGE_LAT}"
+    --env "E2E_GARAGE_LNG=${E2E_GARAGE_LNG}"
     --env "E2E_PASSWORD=${E2E_PASSWORD}")
 fi
 if maestro "${MAESTRO_ARGS[@]}" "${E2E_FLOW:-.maestro/register-validation.yaml}"; then

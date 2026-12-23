@@ -1,0 +1,58 @@
+appId: app.cariq.mobile
+name: Garage finder - location rationale, typed-area error, and a GPS search
+---
+# Part 1: location permission not yet asked. The rationale screen must come first,
+# and declining it falls back to a typed area. Fixture mode geocodes no typed area,
+# so this exercises the "couldn't find that location" path.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      location: unset
+- tapOn: "Email"
+- inputText: ${E2E_GARAGE_EMAIL}
+- tapOn: "Password"
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Log in"
+    index: 1
+- runFlow: ../subflows/dismiss-save-password.yaml
+- assertVisible: ".*Garages.*"
+- tapOn: ".*Garages.*"
+- assertVisible: "Find a garage"
+- tapOn: "Find garages near me"
+- assertVisible: "Use your location?"
+- tapOn: "Enter a town or area instead"
+- assertNotVisible: "Use your location?"
+- tapOn: "Town or area"
+- inputText: "Rathmines"
+- hideKeyboard
+- tapOn: "Search this area"
+- assertVisible: ".*couldn't find that location.*"
+- tapOn: "Search a different area"
+- assertVisible: "Find a garage"
+
+# Part 2: location allowed and the simulator placed in central Dublin. The search
+# uses GPS and the API serves the committed Places fixture, nearest garage first.
+- setLocation:
+    latitude: ${E2E_GARAGE_LAT}
+    longitude: ${E2E_GARAGE_LNG}
+- stopApp
+- launchApp:
+    permissions:
+      location: inuse
+- assertVisible: ".*Garages.*"
+- tapOn: ".*Garages.*"
+- tapOn: "Find garages near me"
+- assertNotVisible: "Use your location?"
+- assertVisible: "Example Garage 13"
+- assertVisible: "13 Example Street, Dublin, Ireland"
+- assertVisible: "Directions to Example Garage 13"
+- assertVisible: "List"
+- scrollUntilVisible:
+    element: "Powered by Google"
+    direction: DOWN
+    timeout: 60000
+- tapOn: "Change area"
+- assertVisible: "Find a garage"

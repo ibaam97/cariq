@@ -15,17 +15,27 @@ name: Register, add a car, and save suggested reminders
 - hideKeyboard
 - tapOn: "United Kingdom"
 - tapOn: "Register"
+- runFlow: ../subflows/dismiss-save-password.yaml
 - assertVisible: "Enter details manually"
 - tapOn: "Enter details manually"
 - tapOn: "Make: Select make"
 - inputText: "Ford"
-- tapOn: "Ford"
+# index 0 is the search box's own text; index 1 is the list row.
+- tapOn:
+    text: "Ford"
+    index: 1
 - tapOn: "Model: Select model"
 - inputText: "Focus"
-- tapOn: "Focus"
+# index 0 is the search box's own text; index 1 is the list row.
+- tapOn:
+    text: "Focus"
+    index: 1
 - tapOn: "Year: Select year.*"
 - inputText: "2020"
-- tapOn: "2020"
+# index 0 is the search box's own text; index 1 is the list row.
+- tapOn:
+    text: "2020"
+    index: 1
 - tapOn: "Petrol"
 - scrollUntilVisible:
     element: "Next"
@@ -34,7 +44,9 @@ name: Register, add a car, and save suggested reminders
 - assertVisible: "Service history"
 - tapOn: "e.g. 45000"
 - inputText: "45000"
-- hideKeyboard
+# hideKeyboard leaves the number pad open on iOS 27; tapping plain text
+# dismisses it because the screen's ScrollView persists only handled taps.
+- tapOn: "Service history"
 - scrollUntilVisible:
     element: "Next"
     direction: DOWN

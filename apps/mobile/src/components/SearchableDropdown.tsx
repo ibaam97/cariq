@@ -4,7 +4,9 @@
 import { useMemo, useState } from 'react';
 import {
   FlatList,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -64,7 +66,10 @@ export default function SearchableDropdown({
       </Pressable>
 
       <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
-        <View style={styles.overlay}>
+        <KeyboardAvoidingView
+          style={styles.overlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
           <View style={styles.sheet}>
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{label}</Text>
@@ -80,6 +85,7 @@ export default function SearchableDropdown({
               value={query}
               onChangeText={setQuery}
               autoFocus
+              autoCorrect={false}
               clearButtonMode="while-editing"
             />
 
@@ -107,7 +113,7 @@ export default function SearchableDropdown({
               />
             )}
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

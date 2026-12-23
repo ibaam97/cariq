@@ -53,8 +53,8 @@ The Python runner:
    migrations, and seeds the vehicle catalogue.
 3. Starts the real FastAPI server on an unused loopback port, with a fresh JWT
    secret, disabled paid integrations, no telemetry, and a zero LLM spend cap.
-4. Seeds two accounts and cars through the real API, including an oil-change
-   schedule for the maintenance journey. A third account is registered by the UI.
+4. Seeds three accounts and cars through the real API, including an oil-change
+   schedule for the maintenance journey. A fourth account is registered by the UI.
 5. Builds and installs the Release app with that API URL, then runs Maestro.
 6. Reads back the UI-created/updated records through authenticated API endpoints,
    including cross-user 404 and unauthenticated 401 checks.
@@ -69,9 +69,16 @@ Covered journeys:
   Corolla, change country to Ireland, and restore the session after restarting.
 - Log in to the maintenance account, complete its oil-change schedule, read
   service history, and verify the completion mileage and next due date.
+- Log in to the garage account and open Garages: with location permission not yet
+  asked, the rationale screen appears before any OS prompt; choosing a typed area
+  shows the "couldn't find that location" error. Then, with location allowed and
+  the simulator placed in central Dublin, a GPS search lists the fixture garages
+  nearest first, with the Google attribution.
 
-These are real mobile-to-API tests, not Jest mocks. They do not exercise paid
-diagnosis, media upload, Google Maps, or live vehicle lookup integrations.
+These are real mobile-to-API tests, not Jest mocks. Garage search runs the real
+endpoint with Places in fixture mode (the committed fixture, no network call, no
+key). They do not exercise paid diagnosis, media upload, live Google Places or
+Maps, or live vehicle lookup integrations.
 
 Each run retains API logs, Maestro output/screenshots, a JUnit report, and a
 `result.json` under the ignored `apps/mobile/.e2e-artifacts/<run-id>/` directory.

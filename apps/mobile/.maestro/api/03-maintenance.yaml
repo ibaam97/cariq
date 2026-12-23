@@ -12,6 +12,7 @@ name: Complete a seeded maintenance schedule and read its history
 - tapOn:
     text: "Log in"
     index: 1
+- runFlow: ../subflows/dismiss-save-password.yaml
 - assertVisible: ".*My Cars.*"
 - tapOn: ".*My Cars.*"
 - tapOn: "Select 2020 Toyota Corolla"

@@ -28,6 +28,7 @@ from sqlalchemy.engine import make_url
 
 from app.schemas.auth import TokenPair, UserRead
 from app.schemas.cars import CarRead
+from app.schemas.garages import GarageSearchResponse
 from app.schemas.maintenance import MaintenanceEventRead, MaintenanceScheduleRead
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -38,6 +39,13 @@ POLL_SECONDS = 0.25
 CAR_LIST = TypeAdapter(list[CarRead])
 SCHEDULE_LIST = TypeAdapter(list[MaintenanceScheduleRead])
 EVENT_LIST = TypeAdapter(list[MaintenanceEventRead])
+# Garage journey: the simulator is placed in central Dublin and the API serves the
+# committed Places fixture (tests/fixtures/places_nearby_garages.json), whose nearest
+# garage to this point is "Example Garage 13" (about 285 m away).
+GARAGE_SEARCH_LAT = 53.3498
+GARAGE_SEARCH_LNG = -6.2603
+FIXTURE_GARAGE_COUNT = 20
+FIXTURE_NEAREST_GARAGE = "Example Garage 13"
 
 
 def run(command: list[str], *, env: dict[str, str] | None = None) -> None:
@@ -63,7 +71,9 @@ def test_environment(database_url: str) -> dict[str, str]:
         "R2_SECRET_KEY": "",
         "R2_BUCKET": "cariq-e2e",
         "DVLA_API_KEY": "",
-        "GOOGLE_PLACES_ENABLED": "false",
+        # Enabled only in fixture mode: searches read the committed fixture and make
+        # no network call, so there is no Places spend and no key is needed.
+        "GOOGLE_PLACES_ENABLED": "true",
         "GOOGLE_PLACES_USE_FIXTURE": "true",
         "GOOGLE_PLACES_API_KEY": "",
         "MOTORCHECK_ENABLED": "false",
@@ -202,6 +212,7 @@ class Fixtures:
     signup_email: str
     login_email: str
     maintenance_email: str
+    garage_email: str
     password: str
     login_car: CarRead
     maintenance_car: CarRead
@@ -212,6 +223,9 @@ class Fixtures:
             "E2E_SIGNUP_EMAIL": self.signup_email,
             "E2E_LOGIN_EMAIL": self.login_email,
             "E2E_MAINTENANCE_EMAIL": self.maintenance_email,
+            "E2E_GARAGE_EMAIL": self.garage_email,
+            "E2E_GARAGE_LAT": str(GARAGE_SEARCH_LAT),
+            "E2E_GARAGE_LNG": str(GARAGE_SEARCH_LNG),
             "E2E_PASSWORD": self.password,
         }
 
@@ -226,9 +240,9 @@ def login(client: httpx.Client, email: str, password: str) -> dict[str, str]:
 def seed_fixtures(client: httpx.Client) -> Fixtures:
     suffix = uuid4().hex
     password = secrets.token_urlsafe(24)
-    cars: list[CarRead] = []
+    cars: dict[str, CarRead] = {}
     schedule: MaintenanceScheduleRead | None = None
-    for role in ("login", "maintenance"):
+    for role in ("login", "maintenance", "garage"):
         email = f"{role}-{suffix}@example.com"
         response = client.post(
             "/auth/signup", json={"email": email, "password": password, "country": "GB"},
@@ -241,7 +255,7 @@ def seed_fixtures(client: httpx.Client) -> Fixtures:
         })
         response.raise_for_status()
         car = CarRead.model_validate(response.json())
-        cars.append(car)
+        cars[role] = car
         if role == "maintenance":
             response = client.post(f"/cars/{car.id}/maintenance", headers=headers, json={
                 "type": "oil_change", "known_next_due_date": date.today().isoformat(),
@@ -250,9 +264,35 @@ def seed_fixtures(client: httpx.Client) -> Fixtures:
             schedule = MaintenanceScheduleRead.model_validate(response.json())
     assert schedule is not None
     return Fixtures(
-        f"signup-{suffix}@example.com", f"login-{suffix}@example.com",
-        f"maintenance-{suffix}@example.com", password, cars[0], cars[1], schedule,
+        signup_email=f"signup-{suffix}@example.com",
+        login_email=f"login-{suffix}@example.com",
+        maintenance_email=f"maintenance-{suffix}@example.com",
+        garage_email=f"garage-{suffix}@example.com",
+        password=password,
+        login_car=cars["login"],
+        maintenance_car=cars["maintenance"],
+        schedule=schedule,
     )
+
+
+def verify_garage_search(client: httpx.Client, fixtures: Fixtures) -> None:
+    """The search the garage journey makes, through the real endpoint in fixture mode."""
+    headers = login(client, fixtures.garage_email, fixtures.password)
+    response = client.post("/garages/search", headers=headers, json={
+        "lat": GARAGE_SEARCH_LAT, "lng": GARAGE_SEARCH_LNG,
+    })
+    response.raise_for_status()
+    result = GarageSearchResponse.model_validate(response.json())
+    assert len(result.garages) == FIXTURE_GARAGE_COUNT
+    assert result.garages[0].name == FIXTURE_NEAREST_GARAGE
+    distances = [garage.distance_m for garage in result.garages if garage.distance_m is not None]
+    assert len(distances) == FIXTURE_GARAGE_COUNT, "Every fixture garage has a distance"
+    assert distances == sorted(distances), "Garages must be ordered nearest first"
+    response = client.post("/garages/search", headers=headers, json={"query": "Rathmines"})
+    assert response.status_code == 404, "Fixture mode geocodes no typed area"
+    assert client.post("/garages/search", json={
+        "lat": GARAGE_SEARCH_LAT, "lng": GARAGE_SEARCH_LNG,
+    }).status_code == 401
 
 
 def verify_fixtures(client: httpx.Client, fixtures: Fixtures, *, api_only: bool) -> None:
@@ -306,6 +346,8 @@ def verify_fixtures(client: httpx.Client, fixtures: Fixtures, *, api_only: bool)
         schedules = SCHEDULE_LIST.validate_python(response.json())
         assert len(schedules) == 1 and schedules[0].next_due_date is not None
         assert schedules[0].next_due_date > date.today()
+
+    verify_garage_search(client, fixtures)
 
     assert client.get("/cars").status_code == 401
     assert client.post("/auth/login", json={

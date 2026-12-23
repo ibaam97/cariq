@@ -36,7 +36,10 @@ def test_environment_never_inherits_live_credentials(monkeypatch: pytest.MonkeyP
     assert env["ANTHROPIC_API_KEY"] == ""
     assert env["OPENAI_API_KEY"] == ""
     assert env["R2_SECRET_KEY"] == ""
-    assert env["GOOGLE_PLACES_ENABLED"] == "false"
+    # Places is on only in fixture mode with no key: no network call, no spend.
+    assert env["GOOGLE_PLACES_ENABLED"] == "true"
+    assert env["GOOGLE_PLACES_USE_FIXTURE"] == "true"
+    assert env["GOOGLE_PLACES_API_KEY"] == ""
     assert env["MOTORCHECK_ENABLED"] == "false"
     assert env["DAILY_LLM_BUDGET_PENCE"] == "0"
     assert env["SENTRY_DSN"] == env["LOGFIRE_TOKEN"] == env["EXPO_PUBLIC_SENTRY_DSN"] == ""
