@@ -48,7 +48,7 @@ jobs:
 
   ios-e2e:
     name: Mobile + API iOS E2E
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
