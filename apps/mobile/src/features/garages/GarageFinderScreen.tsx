@@ -40,6 +40,8 @@ export default function GarageFinderScreen() {
 
   const submitSearch = useCallback(
     async (location: Pick<GarageSearchRequest, 'lat' | 'lng' | 'query'>) => {
+      // A slow map load on an earlier search shouldn't hide the map for this one.
+      setMapFailed(false);
       dispatch({ type: 'search_started' });
       const payload: GarageSearchRequest = {
         ...location,

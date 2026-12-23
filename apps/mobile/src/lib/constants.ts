@@ -31,6 +31,9 @@ export const SPACING = {
 
 export const GARAGE_DEFAULT_RADIUS_M = 15_000;
 export const LOCATION_REQUEST_TIMEOUT_MS = 10_000;
+// A first Google map load downloads tiles and can take well over 10 s on a slow
+// connection; only fall back to the list after this long.
+export const MAP_READY_TIMEOUT_MS = 20_000;
 export const METRES_PER_KILOMETRE = 1000;
 
 // Onboarding checklist order: the dates users know without looking anything up.

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
-import { COLORS, LOCATION_REQUEST_TIMEOUT_MS, SPACING } from '@/lib/constants';
+import { COLORS, MAP_READY_TIMEOUT_MS, SPACING } from '@/lib/constants';
 import type { components } from '@/types/api';
 
 import GarageCard from './GarageCard';
@@ -23,7 +23,7 @@ export default function GarageMap({ garages, searchCentre, active, onMapFailure 
 
   useEffect(() => {
     if (!active || mapReady) return undefined;
-    const timeoutId = setTimeout(onMapFailure, LOCATION_REQUEST_TIMEOUT_MS);
+    const timeoutId = setTimeout(onMapFailure, MAP_READY_TIMEOUT_MS);
     return () => clearTimeout(timeoutId);
   }, [active, mapReady, onMapFailure]);
 

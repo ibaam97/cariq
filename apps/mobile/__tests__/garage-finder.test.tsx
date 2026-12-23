@@ -93,7 +93,7 @@ import DiagnosisChat from '../src/features/diagnosis/DiagnosisChat';
 import type { DiagnosisResult } from '../src/features/diagnosis/types';
 import { useDiagnosisStream } from '../src/features/diagnosis/useDiagnosisStream';
 import GarageFinderScreen from '../src/features/garages/GarageFinderScreen';
-import { LOCATION_REQUEST_TIMEOUT_MS } from '../src/lib/constants';
+import { LOCATION_REQUEST_TIMEOUT_MS, MAP_READY_TIMEOUT_MS } from '../src/lib/constants';
 import { searchGarages, type GarageSearchResponse } from '../src/services/garages';
 import type { components } from '../src/types/api';
 
@@ -206,7 +206,7 @@ describe('GarageFinderScreen', () => {
 
   it('falls back to the list when the map does not finish loading', async () => {
     jest.mocked(searchGarages).mockResolvedValue(response);
-    const { getByLabelText, getByRole, getByText } = render(<GarageFinderScreen />);
+    const { getByLabelText, getByRole, getByText, queryByText } = render(<GarageFinderScreen />);
 
     fireEvent.changeText(getByLabelText('Town or area'), 'Cork');
     fireEvent.press(getByRole('button', { name: 'Search this area' }));
@@ -215,13 +215,39 @@ describe('GarageFinderScreen', () => {
     mockMapLoadFailure = true;
     jest.useFakeTimers();
     fireEvent.press(getByRole('tab', { name: 'Map' }));
+    // A slow first load is still within budget after the location timeout.
     await act(async () => {
       jest.advanceTimersByTime(LOCATION_REQUEST_TIMEOUT_MS);
+    });
+    expect(queryByText('Map unavailable — showing list instead.')).toBeNull();
+
+    await act(async () => {
+      jest.advanceTimersByTime(MAP_READY_TIMEOUT_MS - LOCATION_REQUEST_TIMEOUT_MS);
     });
 
     expect(getByText('Map unavailable — showing list instead.')).toBeTruthy();
     expect(getByRole('tab', { name: 'List' }).props.accessibilityState?.selected).toBe(true);
     jest.useRealTimers();
+  });
+
+  it('offers the map again on the next search after a failed load', async () => {
+    jest.mocked(searchGarages).mockResolvedValue(response);
+    const { getByLabelText, getByRole, getByText, queryByText } = render(<GarageFinderScreen />);
+
+    fireEvent.changeText(getByLabelText('Town or area'), 'Cork');
+    fireEvent.press(getByRole('button', { name: 'Search this area' }));
+    await waitFor(() => expect(getByRole('tab', { name: 'Map' })).toBeTruthy());
+    fireEvent.press(getByRole('tab', { name: 'Map' }));
+    fireEvent.press(getByRole('button', { name: 'Use list instead' }));
+    expect(getByRole('tab', { name: 'Map' }).props.accessibilityState?.disabled).toBe(true);
+
+    fireEvent.press(getByText('Change area'));
+    fireEvent.changeText(getByLabelText('Town or area'), 'Galway');
+    fireEvent.press(getByRole('button', { name: 'Search this area' }));
+    await waitFor(() => expect(getByRole('tab', { name: 'Map' })).toBeTruthy());
+
+    expect(queryByText('Map unavailable — showing list instead.')).toBeNull();
+    expect(getByRole('tab', { name: 'Map' }).props.accessibilityState?.disabled).toBeFalsy();
   });
 });
 
