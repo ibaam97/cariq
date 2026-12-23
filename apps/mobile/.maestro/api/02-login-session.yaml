@@ -4,8 +4,19 @@ name: Reject invalid credentials, log in, update country, and restore session
 - launchApp:
     clearState: true
     clearKeychain: true
-- tapOn: "Email"
-- inputText: ${E2E_LOGIN_EMAIL}
+# A cold simulator can still be animating the launch; wait for the login form.
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 60000
+# On a cold simulator the first keyboard can appear after the typing starts;
+# check the email landed and retype it if not.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: "Email"
+      - eraseText
+      - inputText: ${E2E_LOGIN_EMAIL}
+      - assertVisible: ${E2E_LOGIN_EMAIL}
 - tapOn: "Password"
 - inputText: "incorrect-password"
 - hideKeyboard

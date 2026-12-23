@@ -52,10 +52,34 @@ export class ApiAuthError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    /** Request field the API rejected, when it named one (e.g. "email"). */
+    public readonly field: string | null = null,
   ) {
     super(message);
     this.name = 'ApiAuthError';
   }
+}
+
+type ValidationError = components['schemas']['ValidationError'];
+
+// FastAPI sends `detail` as a string for HTTPExceptions and as a list of
+// validation errors for 422s; turn either into a readable message.
+export function authErrorFromResponse(status: number, bodyText: string): ApiAuthError {
+  let detail: unknown;
+  try {
+    detail = (JSON.parse(bodyText) as { detail?: unknown }).detail;
+  } catch {
+    return new ApiAuthError(status, bodyText || `HTTP ${status}`);
+  }
+  if (typeof detail === 'string') {
+    return new ApiAuthError(status, detail);
+  }
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0] as ValidationError;
+    const field = first.loc[0] === 'body' && first.loc.length > 1 ? String(first.loc[1]) : null;
+    return new ApiAuthError(status, first.msg, field);
+  }
+  return new ApiAuthError(status, `HTTP ${status}`);
 }
 
 type TokenResponse = {
@@ -71,14 +95,7 @@ async function postJson(path: string, body: Record<string, string>): Promise<Tok
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try {
-      const data = (await res.json()) as { detail?: string };
-      if (data.detail) message = data.detail;
-    } catch {
-      message = await res.text();
-    }
-    throw new ApiAuthError(res.status, message);
+    throw authErrorFromResponse(res.status, await res.text());
   }
   return res.json() as Promise<TokenResponse>;
 }

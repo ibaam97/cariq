@@ -6,8 +6,15 @@ name: Register, add a car, and save suggested reminders
     clearKeychain: true
 - assertVisible: "Log in"
 - tapOn: "Don't have an account? Register"
-- tapOn: "Email"
-- inputText: ${E2E_SIGNUP_EMAIL}
+# On a cold simulator the first keyboard can appear after the typing starts;
+# check the email landed and retype it if not.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: "Email"
+      - eraseText
+      - inputText: ${E2E_SIGNUP_EMAIL}
+      - assertVisible: ${E2E_SIGNUP_EMAIL}
 - tapOn: 'Password \(min 8 characters\)'
 - inputText: ${E2E_PASSWORD}
 - tapOn: "Confirm password"

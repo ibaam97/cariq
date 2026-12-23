@@ -72,11 +72,6 @@ export EXPO_PUBLIC_API_URL="${EXPO_PUBLIC_API_URL:-http://127.0.0.1:8000}"
 export MAESTRO_DRIVER_STARTUP_TIMEOUT="${MAESTRO_DRIVER_STARTUP_TIMEOUT:-300000}"
 
 echo "Using iOS simulator ${SIMULATOR_ID}"
-if [ "${SIMULATOR_STATE}" != Booted ]; then
-  xcrun simctl boot "${SIMULATOR_ID}"
-fi
-echo "Waiting for simulator boot to finish..."
-xcrun simctl bootstatus "${SIMULATOR_ID}" -b
 
 if [ "${INSTALLED_ONLY}" = false ]; then
   echo "Preparing and building the Release app (cached builds are reused)..."
@@ -103,7 +98,18 @@ if [ "${INSTALLED_ONLY}" = false ]; then
     DEVELOPMENT_TEAM= \
     -quiet \
     build
+fi
 
+# Boot only after the build. On CI a freshly booted simulator stalled every
+# xcrun/xcodebuild call in pod install for 13-40 minutes; building against a
+# shut-down device avoids that.
+if [ "${SIMULATOR_STATE}" != Booted ]; then
+  xcrun simctl boot "${SIMULATOR_ID}"
+fi
+echo "Waiting for simulator boot to finish..."
+xcrun simctl bootstatus "${SIMULATOR_ID}" -b
+
+if [ "${INSTALLED_ONLY}" = false ]; then
   xcrun simctl install "${SIMULATOR_ID}" "${APP_PATH}"
 fi
 

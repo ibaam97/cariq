@@ -59,7 +59,7 @@ export default function RegisterScreen() {
           : err instanceof Error
             ? err.message
             : 'Registration failed. Please try again.';
-      if (err instanceof ApiAuthError && (err.status === 400 || err.status === 422)) {
+      if (err instanceof ApiAuthError && err.field === 'country') {
         setCountryError(message);
       } else {
         setError(message);
