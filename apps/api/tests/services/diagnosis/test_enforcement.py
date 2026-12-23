@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from app.schemas.diagnosis import DiagnosisResult, GatheringTurn
 from app.services.diagnosis.enforcement import (
     MAX_QUESTIONS,
@@ -110,6 +112,73 @@ def test_detect_safety_triggers_for_each_category() -> None:
         assert detect_safety(trigger_examples[category]) is True
 
     assert detect_safety("Rear washer jet sprays weakly when cold.") is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "brake",
+        "my brakes squeal",
+        "braking distance has got longer",
+        "the handbrake won't hold on a hill",
+        "hand brake feels loose",
+        "worn brake pads",
+        "the pads are worn",
+        "warped discs",
+        "scored disc on the front left",
+        "brake rotors are rusty",
+        "ABS light is on",
+        "anti-lock braking light is on",
+        "antilock system fault",
+        "abs/traction lights came on together",
+        "steering rack is knocking",
+        "steering wheel pulls to the left",
+        "the rack is leaking fluid",
+        "tie rod end has play",
+        "track rod boot is split",
+        "tyres are wearing on the inside edge",
+        "flat tyre this morning",
+        "I think I have a flat tire",
+        "slow puncture in the rear",
+        "bulge in the sidewall",
+        "airbag warning light",
+        "air bag light is on",
+        "seat belt won't retract",
+        "seat-belt buckle is stuck",
+        "seatbelts click but don't lock",
+        "worn ball joint clunking over bumps",
+        "ball-joint boot torn",
+        "fuel leak under the car",
+        "petrol is leaking onto the drive",
+        "diesel leaking near the filter",
+        "crumpled subframe after the kerb",
+        "control arm bush is shot",
+        "BRAKES GRIND",
+    ],
+)
+def test_detect_safety_matches_real_safety_terms(text: str) -> None:
+    assert detect_safety(text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "my battery keeps getting discharged",
+        "absolutely no heat from the vents",
+        "there is a crack in the trim",
+        "I disconnected the radio",
+        "the keypad on the remote is sticky",
+        "the car feels like it will retire soon",
+        "the roof rack is rattling",
+        "bike rack mount is loose",
+        "tracking the fuel economy over a month",
+        "padding on the seat is worn",
+        "a discount on servicing",
+        "Rear washer jet sprays weakly when cold.",
+    ],
+)
+def test_detect_safety_ignores_words_that_only_contain_a_keyword(text: str) -> None:
+    assert detect_safety(text) is False
 
 
 def test_apply_safety_filter_non_safety_unchanged() -> None:
