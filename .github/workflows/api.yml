@@ -16,6 +16,21 @@ jobs:
   lint-and-test:
     name: Lint & Test
     runs-on: ubuntu-latest
+    services:
+      # Mirrors docker-compose.yml so .env.example's DATABASE_URL works unchanged.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cariq
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cariq"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     defaults:
       run:
         working-directory: apps/api
@@ -40,20 +55,11 @@ jobs:
       - name: Mypy type check
         run: uv run mypy app
 
+      - name: Configure test environment
+        run: cp .env.example .env
+
+      - name: Apply migrations
+        run: uv run alembic upgrade head
+
       - name: Pytest
         run: uv run pytest -v
-        env:
-          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:54322/postgres
-          SUPABASE_URL: http://127.0.0.1:54321
-          SUPABASE_ANON_KEY: placeholder
-          SUPABASE_SERVICE_KEY: placeholder
-          SUPABASE_JWT_SECRET: placeholder
-          ANTHROPIC_API_KEY: placeholder
-          OPENAI_API_KEY: placeholder
-          R2_ACCOUNT_ID: placeholder
-          R2_ACCESS_KEY: placeholder
-          R2_SECRET_KEY: placeholder
-          R2_BUCKET: cariq-media
-          GOOGLE_PLACES_API_KEY: placeholder
-          DVLA_API_KEY: placeholder
-          DAILY_LLM_BUDGET_PENCE: '10000'
