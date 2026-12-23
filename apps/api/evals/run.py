@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -461,11 +460,7 @@ def _print_summary(rows: list[dict[str, Any]], *, source: str) -> None:
 
 
 def _resolve_model_name() -> str:
-    configured = getattr(settings, "anthropic_diagnosis_model", "")
-    model = configured or os.getenv("ANTHROPIC_DIAGNOSIS_MODEL", "")
-    if not model:
-        raise RuntimeError("ANTHROPIC_DIAGNOSIS_MODEL must be set for live eval runs")
-    return model
+    return settings.diagnosis_model
 
 
 def _parse_args() -> argparse.Namespace:

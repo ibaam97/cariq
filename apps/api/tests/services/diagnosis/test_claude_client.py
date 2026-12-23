@@ -5,6 +5,7 @@ import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
 
+import anthropic
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
@@ -29,8 +30,10 @@ class _FakeMessagesClient:
     def __init__(self, response: object | None = None, error: Exception | None = None) -> None:
         self._response = response
         self._error = error
+        self.last_kwargs: dict[str, object] = {}
 
-    async def create(self, **_: object) -> object:
+    async def create(self, **kwargs: object) -> object:
+        self.last_kwargs = kwargs
         if self._error is not None:
             raise self._error
         return self._response
@@ -57,7 +60,16 @@ class _FakeProvider:
         self._result = result
         self._error = error
 
-    async def complete(self, *, system: str, messages: list[dict]) -> object:
+    async def complete(
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: list[dict],
+        max_tokens: int,
+        temperature: float | None,
+    ) -> object:
+        assert isinstance(model, str)
         assert isinstance(system, str)
         assert isinstance(messages, list)
         if self._error is not None:
@@ -86,6 +98,7 @@ async def test_call_diagnosis_model_success_returns_raw_text_usage_and_logs_once
 
     result = await claude_client.call_diagnosis_model(
         db=_NoopSession(),
+        model="claude-sonnet-4-6",
         system="system prompt",
         messages=[{"role": "user", "content": "My brakes are grinding."}],
         user_id=None,
@@ -121,6 +134,7 @@ async def test_call_diagnosis_model_error_logs_once_and_reraises(
     with pytest.raises(RuntimeError, match="anthropic boom"):
         await claude_client.call_diagnosis_model(
             db=_NoopSession(),
+            model="claude-sonnet-4-6",
             system="system prompt",
             messages=[{"role": "user", "content": "My brakes are grinding."}],
             user_id=None,
@@ -150,6 +164,7 @@ async def test_call_diagnosis_model_timeout_logs_timeout_and_reraises(
     with pytest.raises(asyncio.TimeoutError):
         await claude_client.call_diagnosis_model(
             db=_NoopSession(),
+            model="claude-sonnet-4-6",
             system="system prompt",
             messages=[{"role": "user", "content": "My brakes are grinding."}],
             user_id=None,
@@ -179,6 +194,7 @@ async def test_call_diagnosis_model_ignores_logging_failure_on_success(
 
     result = await claude_client.call_diagnosis_model(
         db=_FailingSession(),
+        model="claude-sonnet-4-6",
         system="system prompt",
         messages=[{"role": "user", "content": "My brakes are grinding."}],
         user_id=None,
@@ -217,6 +233,7 @@ async def test_call_diagnosis_model_ignores_logging_failure_on_error(
     with pytest.raises(RuntimeError, match="anthropic boom"):
         await claude_client.call_diagnosis_model(
             db=_FailingSession(),
+            model="claude-sonnet-4-6",
             system="system prompt",
             messages=[{"role": "user", "content": "My brakes are grinding."}],
             user_id=None,
@@ -249,6 +266,7 @@ async def test_call_model_and_parse_logs_parse_error_and_reraises(
     with pytest.raises(ValidationError):
         await claude_client.call_model_and_parse(
             db=_NoopSession(),
+            model="claude-sonnet-4-6",
             system="system prompt",
             messages=[{"role": "user", "content": "Engine light is on."}],
             parse=TypeAdapter(DiagnosisTurn).validate_json,
@@ -260,3 +278,47 @@ async def test_call_model_and_parse_logs_parse_error_and_reraises(
     assert calls[0]["error_type"] == "ValidationError"
     # The call itself succeeded, so its tokens and cost are still recorded.
     assert calls[0]["cost_pence"] == 237
+
+
+class _Usage:
+    input_tokens = 10
+    output_tokens = 5
+
+
+class _TextBlock:
+    text = "{}"
+
+
+class _Response:
+    id = "msg_1"
+    stop_reason = "end_turn"
+    usage = _Usage()
+    content = [_TextBlock()]
+
+
+@pytest.mark.parametrize(
+    ("model", "temperature"),
+    [("claude-sonnet-4-6", 0.0), ("claude-haiku-5-5", None)],
+)
+async def test_anthropic_provider_uses_per_call_model_and_optional_temperature(
+    model: str, temperature: float | None
+) -> None:
+    client = _FakeAnthropicClient(response=_Response())
+    provider = claude_client.AnthropicProvider(client=client)
+
+    result = await provider.complete(
+        model=model,
+        system="system",
+        messages=[{"role": "user", "content": "hi"}],
+        max_tokens=256,
+        temperature=temperature,
+    )
+
+    sent = client.messages.last_kwargs
+    assert sent["model"] == model
+    assert sent["max_tokens"] == 256
+    if temperature is None:
+        assert sent["temperature"] is anthropic.omit
+    else:
+        assert sent["temperature"] == temperature
+    assert result.model == model

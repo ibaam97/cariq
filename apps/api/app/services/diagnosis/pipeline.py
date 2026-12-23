@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.schemas.diagnosis import CompleteTurn, DiagnosisTurn, GatheringTurn
 from app.services.diagnosis.claude_client import LLMProvider, call_model_and_parse
 from app.services.diagnosis.context import build_messages, build_system_prompt
@@ -70,6 +71,7 @@ async def _call_turn(
 ) -> tuple[DiagnosisTurn, str]:
     llm_result, turn = await call_model_and_parse(
         db=db,
+        model=settings.diagnosis_model,
         system=system_prompt,
         messages=messages,
         parse=_parse_turn,

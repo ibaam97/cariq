@@ -24,7 +24,9 @@ class Settings(BaseSettings):
 
     # AI providers
     anthropic_api_key: str
-    anthropic_diagnosis_model: str
+    diagnosis_model: str
+    # Cheap model for the post-diagnosis safety judge.
+    judge_model: str
     openai_api_key: str
 
     # Cloudflare R2

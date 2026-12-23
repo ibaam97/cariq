@@ -8,11 +8,12 @@ from datetime import UTC, datetime
 from typing import Any, Protocol, cast
 from uuid import UUID
 
-from anthropic import AsyncAnthropic
+from anthropic import AsyncAnthropic, omit
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.constants import DIAGNOSIS_MAX_TOKENS, DIAGNOSIS_TEMPERATURE
 from app.core.llm_pricing import call_cost_pence
 from app.services.diagnosis.llm_logging import record_llm_call
 from app.services.diagnosis.prompt_loader import PROMPT_HASH, PROMPT_VERSION
@@ -32,37 +33,36 @@ class LLMProvider(Protocol):
     async def complete(
         self,
         *,
+        model: str,
         system: str,
         messages: list[dict[str, Any]],
+        max_tokens: int,
+        temperature: float | None,
     ) -> LLMResult: ...
 
 
-class AnthropicDiagnosisProvider:
-    def __init__(
-        self,
-        *,
-        client: Any | None = None,
-        model: str | None = None,
-        max_tokens: int = 1200,
-        temperature: float = 0,
-    ) -> None:
+class AnthropicProvider:
+    """Anthropic Messages API provider; the model is chosen per call."""
+
+    def __init__(self, *, client: Any | None = None) -> None:
         self._client = client or AsyncAnthropic(api_key=settings.anthropic_api_key)
-        self._model = model or settings.anthropic_diagnosis_model
-        self._max_tokens = max_tokens
-        self._temperature = temperature
 
     async def complete(
         self,
         *,
+        model: str,
         system: str,
         messages: list[dict[str, Any]],
+        max_tokens: int,
+        temperature: float | None,
     ) -> LLMResult:
         response = await self._client.messages.create(
-            model=self._model,
+            model=model,
             system=system,
-            max_tokens=self._max_tokens,
-            temperature=self._temperature,
+            max_tokens=max_tokens,
             messages=cast(Any, messages),
+            # Some models (e.g. Haiku 5.5) reject any explicit temperature; None omits it.
+            temperature=omit if temperature is None else temperature,
         )
 
         usage = getattr(response, "usage", None)
@@ -71,7 +71,7 @@ class AnthropicDiagnosisProvider:
 
         return LLMResult(
             raw_text=_extract_response_text(response),
-            model=self._model,
+            model=model,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             provider_response_id=getattr(response, "id", None),
@@ -91,8 +91,11 @@ def _extract_response_text(response: Any) -> str:
 async def call_diagnosis_model(
     *,
     db: AsyncSession,
+    model: str,
     system: str,
     messages: list[dict[str, Any]],
+    max_tokens: int = DIAGNOSIS_MAX_TOKENS,
+    temperature: float | None = DIAGNOSIS_TEMPERATURE,
     feature: str = "diagnosis",
     user_id: UUID | None = None,
     diagnosis_id: UUID | None = None,
@@ -105,9 +108,12 @@ async def call_diagnosis_model(
     del diagnosis_id
     result, _ = await call_model_and_parse(
         db=db,
+        model=model,
         system=system,
         messages=messages,
         parse=str,
+        max_tokens=max_tokens,
+        temperature=temperature,
         feature=feature,
         user_id=user_id,
         provider=provider,
@@ -121,9 +127,12 @@ async def call_diagnosis_model(
 async def call_model_and_parse[T](
     *,
     db: AsyncSession,
+    model: str,
     system: str,
     messages: list[dict[str, Any]],
     parse: Callable[[str], T],
+    max_tokens: int = DIAGNOSIS_MAX_TOKENS,
+    temperature: float | None = DIAGNOSIS_TEMPERATURE,
     feature: str = "diagnosis",
     user_id: UUID | None = None,
     provider: LLMProvider | None = None,
@@ -136,12 +145,12 @@ async def call_model_and_parse[T](
     A pydantic ValidationError from ``parse`` is logged with status "parse_error"
     and re-raised, so llm_calls shows schema failures, not just transport failures.
     """
-    resolved_provider = provider or AnthropicDiagnosisProvider()
+    resolved_provider = provider or AnthropicProvider()
     started_at = datetime.now(UTC)
     started = time.monotonic()
 
     provider_name = "anthropic"
-    model_name = settings.anthropic_diagnosis_model
+    model_name = model
     input_tokens = 0
     output_tokens = 0
     cost_pence = 0
@@ -150,7 +159,13 @@ async def call_model_and_parse[T](
     parsing = False
 
     try:
-        result = await resolved_provider.complete(system=system, messages=messages)
+        result = await resolved_provider.complete(
+            model=model,
+            system=system,
+            messages=messages,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
         model_name = result.model
         input_tokens = result.input_tokens
         output_tokens = result.output_tokens
@@ -195,28 +210,24 @@ async def call_claude_diagnosis(
     feature: str,
     system_prompt: str,
     messages: list[dict[str, str]],
+    model: str,
     prompt_version: str = PROMPT_VERSION,
     prompt_hash: str = PROMPT_HASH,
-    model: str | None = None,
     anthropic_client: Any | None = None,
     trace_id: str | None = None,
-    max_tokens: int = 1200,
-    temperature: float = 0,
+    max_tokens: int = DIAGNOSIS_MAX_TOKENS,
+    temperature: float | None = DIAGNOSIS_TEMPERATURE,
 ) -> LLMResult:
-    provider = AnthropicDiagnosisProvider(
-        client=anthropic_client,
-        model=model,
-        max_tokens=max_tokens,
-        temperature=temperature,
-    )
-
     return await call_diagnosis_model(
         db=db,
+        model=model,
         system=system_prompt,
         messages=messages,
+        max_tokens=max_tokens,
+        temperature=temperature,
         feature=feature,
         user_id=user_id,
-        provider=provider,
+        provider=AnthropicProvider(client=anthropic_client),
         trace_id=trace_id,
         prompt_version=prompt_version,
         prompt_hash=prompt_hash,

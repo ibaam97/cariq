@@ -189,7 +189,7 @@ just eval-diagnosis-cached          # replay latest results file (no API calls)
 
 Notes:
 
-- Live runs require `ANTHROPIC_API_KEY` and `ANTHROPIC_DIAGNOSIS_MODEL` in `apps/api/.env`.
+- Live runs require `ANTHROPIC_API_KEY` and `DIAGNOSIS_MODEL` in `apps/api/.env`.
 - Results are written to `apps/api/evals/results/<UTC>_<prompt-hash>.jsonl`.
 
 ## Database workflow
@@ -251,7 +251,8 @@ Notes:
 | `ACCESS_TOKEN_TTL_MINUTES` | Default `60` |
 | `REFRESH_TOKEN_TTL_DAYS` | Default `30` |
 | `ANTHROPIC_API_KEY` | console.anthropic.com |
-| `ANTHROPIC_DIAGNOSIS_MODEL` | Anthropic model id for diagnosis evals (e.g. `claude-sonnet-4-6`) |
+| `DIAGNOSIS_MODEL` | Anthropic model id for diagnosis (e.g. `claude-sonnet-4-6`) |
+| `JUDGE_MODEL` | Cheaper model id for the safety judge (e.g. `claude-haiku-5-5`); needs an `llm_prices` row |
 | `OPENAI_API_KEY` | platform.openai.com |
 | `R2_ACCOUNT_ID` | Cloudflare dashboard |
 | `R2_ACCESS_KEY` | Cloudflare R2 API tokens |

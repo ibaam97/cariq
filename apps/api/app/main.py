@@ -1,11 +1,15 @@
 # CarIQ FastAPI application entry point.
 
+from datetime import UTC, datetime
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.core.llm_pricing import validate_models_priced
 from app.core.logging import configure_logging
 from app.core.observability import init_logfire, init_sentry
+from app.db.session import AsyncSessionLocal
 from app.routers import (
     auth,
     cars,
@@ -51,15 +55,21 @@ app.include_router(vehicle_catalogue.router)
 app.include_router(vehicle_lookup.router)
 
 
-def run_startup_validations() -> None:
+async def run_startup_validations() -> None:
     # Keep prompt placeholder checks fail-fast at boot.
     _ = prompt_loader.PROMPT_HASH
     validate_renewal_strategies()
+    async with AsyncSessionLocal() as session:
+        await validate_models_priced(
+            session,
+            [settings.diagnosis_model, settings.judge_model],
+            at=datetime.now(UTC),
+        )
 
 
 @app.on_event("startup")
 async def startup_validate_configuration() -> None:
-    run_startup_validations()
+    await run_startup_validations()
 
 @app.get("/debug-sentry")
 async def debug_sentry() -> None:

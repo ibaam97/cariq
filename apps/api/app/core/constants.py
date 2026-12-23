@@ -23,3 +23,7 @@ SAFETY_CRITICAL_SYSTEMS = ["brake", "steering", "tyre", "tire", "airbag", "seatb
 TOKENS_PER_MTOK = 1_000_000
 # Prices added with SQL take effect in running processes within this window.
 LLM_PRICE_CACHE_TTL_S = 300.0
+
+# Diagnosis model request settings (unchanged from the former provider defaults)
+DIAGNOSIS_MAX_TOKENS = 1200
+DIAGNOSIS_TEMPERATURE = 0.0

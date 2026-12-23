@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from bisect import bisect_right
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
@@ -51,6 +52,10 @@ class PriceTable:
         if index == 0:
             raise UnknownModelError(f"No price for {model} effective at {at.isoformat()}")
         return model_rates[index - 1]
+
+    def is_priced(self, model: str, at: datetime) -> bool:
+        model_rates = self._rates.get(model)
+        return model_rates is not None and model_rates[0].effective_from <= at
 
     def cost_pence(self, model: str, input_tokens: int, output_tokens: int, *, at: datetime) -> int:
         rate = self.rate_at(model, at)
@@ -129,3 +134,13 @@ async def case_cost_pence(
         table.cost_pence(model, call_input, call_output, at=at)
         for call_input, call_output in zip(input_tokens, output_tokens, strict=True)
     )
+
+
+async def validate_models_priced(db: AsyncSession, models: Iterable[str], *, at: datetime) -> None:
+    """Fail fast if any configured model has no llm_prices row effective at ``at``."""
+    table = await load_price_table(db)
+    missing = sorted({model for model in models if not table.is_priced(model, at)})
+    if missing:
+        raise UnknownModelError(
+            "No llm_prices row effective now for configured model(s): " + ", ".join(missing)
+        )

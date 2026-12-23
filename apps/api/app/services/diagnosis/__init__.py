@@ -1,5 +1,5 @@
 from app.services.diagnosis.claude_client import (
-    AnthropicDiagnosisProvider,
+    AnthropicProvider,
     LLMProvider,
     LLMResult,
     call_claude_diagnosis,
@@ -33,7 +33,7 @@ from app.services.diagnosis.store import (
 )
 
 __all__ = [
-	"AnthropicDiagnosisProvider",
+	"AnthropicProvider",
 	"DiagnosisCreation",
 	"DiagnosisNotFoundError",
 	"DiagnosisTerminalError",

@@ -389,7 +389,7 @@ Critical variables:
 - `DATABASE_URL`
 - `REDIS_URL`
 - JWT settings (`JWT_SECRET`, `JWT_ALGORITHM`, TTLs)
-- AI keys/model ids (`ANTHROPIC_API_KEY`, `ANTHROPIC_DIAGNOSIS_MODEL`, `OPENAI_API_KEY`)
+- AI keys/model ids (`ANTHROPIC_API_KEY`, `DIAGNOSIS_MODEL`, `JUDGE_MODEL`, `OPENAI_API_KEY`)
 - external keys (R2, Google Places, DVLA)
 - `DAILY_LLM_BUDGET_PENCE`
 - `CORS_ORIGINS`
