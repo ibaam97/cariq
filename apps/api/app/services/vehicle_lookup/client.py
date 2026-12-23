@@ -30,7 +30,8 @@ async def fetch_identity(
 ) -> dict[str, object]:
     if settings.motorcheck_use_fixture:
         logger.info("MotorCheck fixture mode is active; no lookup will be spent")
-        return json.loads(FIXTURE_PATH.read_text())
+        fixture: dict[str, object] = json.loads(FIXTURE_PATH.read_text())
+        return fixture
 
     # only /identity/vin is available on our account.
     url = (

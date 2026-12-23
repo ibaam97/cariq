@@ -10,6 +10,10 @@ def _first(*values: object) -> object | None:
     return next((value for value in values if value not in (None, "")), None)
 
 
+def _text(*values: object) -> str | None:
+    return next((value for value in values if isinstance(value, str) and value), None)
+
+
 def _mapping(raw: dict[str, object], key: str) -> dict[str, Any]:
     value = raw.get(key)
     return value if isinstance(value, dict) else {}
@@ -57,18 +61,18 @@ def map_identity_response(raw: dict[str, object], *, reg_normalised: str) -> Veh
 
     return VehicleLookupResult(
         reg_normalised=reg_normalised,
-        make=_first(vehicle.get("make")),
-        model=_first(vehicle.get("model")),
-        version=_first(vehicle.get("version")),
+        make=_text(vehicle.get("make")),
+        model=_text(vehicle.get("model")),
+        version=_text(vehicle.get("version")),
         reg_date=reg_date,
         year=_integer(vehicle.get("year_of_manufacture")) or (reg_date.year if reg_date else None),
-        fuel_type=_first(vehicle.get("fuel"), vehicle.get("fuel_type")),
-        body=_first(vehicle.get("body"), vehicle.get("body_type")),
+        fuel_type=_text(vehicle.get("fuel"), vehicle.get("fuel_type")),
+        body=_text(vehicle.get("body"), vehicle.get("body_type")),
         doors=_integer(vehicle.get("doors")),
-        colour=_first(vehicle.get("colour"), vehicle.get("color")),
+        colour=_text(vehicle.get("colour"), vehicle.get("color")),
         transmission=_normalise_transmission(_first(vehicle.get("transmission"))),
         engine_cc=_integer(_first(vehicle.get("engine_cc"), vehicle.get("engineCc"))),
-        vin=_first(vehicle.get("chassis_no"), vehicle.get("vin"), vehicle.get("VIN")),
+        vin=_text(vehicle.get("chassis_no"), vehicle.get("vin"), vehicle.get("VIN")),
         nct_expiry=nct_expiry,
         tax_expiry=tax_expiry,
         insurance_expiry=insurance_expiry,
