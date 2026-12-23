@@ -321,7 +321,7 @@ async def list_diagnoses(db: AsyncSession, user_id: str) -> list[DiagnosisListIt
     return [
         DiagnosisListItemOut(
             id=row.id,
-            status=str(row.status),
+            status=row.status.value,
             likely_cause=row.likely_cause,
             created_at=row.created_at,
             car_id=row.car_id,
@@ -403,7 +403,7 @@ async def get_home(db: AsyncSession, user_id: str) -> DiagnosisHomeOut:
     recent = [
         HomeRecentItemOut(
             id=row.id,
-            status=str(row.status),
+            status=row.status.value,
             likely_cause=row.likely_cause,
             safety_critical=bool(row.safety_critical),
             created_at=row.created_at,

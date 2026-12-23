@@ -19,6 +19,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
+from app.models.types import StrEnumText
 
 
 class DiagnosisStatus(StrEnum):
@@ -61,7 +62,7 @@ class Diagnosis(Base):
         comment="Car this diagnosis is about; nulled if the car is later deleted.",
     )
     status: Mapped[DiagnosisStatus] = mapped_column(
-        Text,
+        StrEnumText(DiagnosisStatus),
         nullable=False,
         server_default=text("'active'"),
         comment="Diagnosis status: active, complete, or closed.",

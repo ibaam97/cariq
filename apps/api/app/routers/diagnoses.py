@@ -184,7 +184,7 @@ async def get_diagnosis_state_endpoint(
 
 	return DiagnosisStateOut(
 		id=diagnosis.id,
-		status=str(diagnosis.status),
+		status=diagnosis.status.value,
 		car_id=diagnosis.car_id,
 		car_make=car.make if car else None,
 		car_model=car.model if car else None,
@@ -209,7 +209,7 @@ async def abandon_diagnosis_endpoint(
 		)
 
 	abandoned = await abandon_diagnosis(db, user_id, diagnosis_id)
-	return AbandonDiagnosisResponse(id=abandoned.id, status=str(abandoned.status))
+	return AbandonDiagnosisResponse(id=abandoned.id, status=abandoned.status.value)
 
 
 @account_router.get("/usage", response_model=UsageOut)
