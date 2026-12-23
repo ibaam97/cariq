@@ -49,7 +49,8 @@ jobs:
   ios-e2e:
     name: Mobile + API iOS E2E
     runs-on: xcode-27
-    timeout-minutes: 45
+    # Cold runs download React Native, Hermes and Pods, then do a Release build.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -111,6 +112,19 @@ jobs:
         run: |
           brew tap mobile-dev-inc/tap
           brew install mobile-dev-inc/tap/maestro
+
+      # pod install stalled silently for 40 minutes at ExpoModulesJSI, whose
+      # prepare_command makes the job's first compiler call. Finish Xcode's
+      # first-launch setup up front so a hang fails here, named and bounded.
+      - name: Prepare Xcode
+        timeout-minutes: 10
+        run: |
+          xcodebuild -version
+          sudo xcodebuild -license accept
+          sudo xcodebuild -runFirstLaunch
+          xcrun --sdk macosx clang --version
+          xcrun --sdk iphonesimulator --show-sdk-path
+          echo "" | xcrun --sdk macosx clang -x c - -dynamiclib -o "$RUNNER_TEMP/xcode-smoke.dylib"
 
       - name: Select available CI simulator
         run: |
