@@ -447,3 +447,31 @@ async def test_blocked_outcome_is_persisted_with_llm_call_rows() -> None:
             await session.execute(delete(LLMCall).where(LLMCall.user_id == user.id))
             await session.execute(delete(User).where(User.email == email))
             await session.commit()
+
+
+async def test_judge_sees_every_user_message_but_no_assistant_turns(
+    logged_calls: list[dict[str, object]],
+) -> None:
+    earlier_assistant = json.dumps(
+        {"phase": "gathering", "intent": "ask", "message": "ASSISTANT-QUESTION-MARKER"}
+    )
+    provider = _judge_provider(PASS)
+    await run_diagnosis_turn(
+        db=object(),  # type: ignore[arg-type]
+        user_id=str(uuid4()),
+        history=[
+            {"role": "user", "content": "EARLIER-USER-MARKER"},
+            {"role": "assistant", "content": earlier_assistant},
+        ],
+        new_user_message=SAFE_CONVERSATION,
+        car_context=CAR_CONTEXT,
+        user_context="UK driver",
+        questions_remaining=0,
+        provider=_diagnosis_provider(_battery_result()),
+        judge_provider=provider,
+    )
+
+    system = provider.calls[0]["system"]
+    assert "EARLIER-USER-MARKER" in system
+    assert SAFE_CONVERSATION in system
+    assert "ASSISTANT-QUESTION-MARKER" not in system

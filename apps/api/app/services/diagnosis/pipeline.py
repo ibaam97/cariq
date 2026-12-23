@@ -33,12 +33,19 @@ class PipelineResult:
     judge_issues: list[JudgeIssue] = field(default_factory=list)
 
 
-def _parse_turn(raw_text: str) -> DiagnosisTurn:
+def parse_turn(raw_text: str) -> DiagnosisTurn:
     return _TURN_ADAPTER.validate_json(raw_text)
 
 
 def _conversation_blob(history: list[dict[str, str]], new_user_message: str) -> str:
     chunks = [entry.get("content", "") for entry in history]
+    chunks.append(new_user_message)
+    return "\n".join(chunks)
+
+
+def _user_messages_text(history: list[dict[str, str]], new_user_message: str) -> str:
+    """What the user said this diagnosis: the judge's <user_messages> input."""
+    chunks = [entry["content"] for entry in history if entry.get("role") == "user"]
     chunks.append(new_user_message)
     return "\n".join(chunks)
 
@@ -51,6 +58,7 @@ async def _finalize_complete_turn(
     raw_text: str,
     car_context: str,
     conversation_text: str,
+    user_messages_text: str,
     origin: Origin,
     judge_provider: LLMProvider | None,
 ) -> PipelineResult:
@@ -63,7 +71,7 @@ async def _finalize_complete_turn(
         db=db,
         user_id=UUID(user_id),
         car_context=car_context,
-        conversation_text=conversation_text,
+        conversation_text=user_messages_text,
         result=filtered_result,
         provider=judge_provider,
     )
@@ -97,7 +105,7 @@ async def _call_turn(
         model=settings.diagnosis_model,
         system=system_prompt,
         messages=messages,
-        parse=_parse_turn,
+        parse=parse_turn,
         user_id=UUID(user_id),
         feature=LLM_FEATURE_DIAGNOSIS,
         provider=provider,
@@ -124,6 +132,7 @@ async def run_diagnosis_turn(
         questions_remaining=questions_remaining,
     )
     conversation_text = _conversation_blob(history=history, new_user_message=new_user_message)
+    user_messages_text = _user_messages_text(history, new_user_message)
 
     turn, raw_text = await _call_turn(
         db=db,
@@ -150,6 +159,7 @@ async def run_diagnosis_turn(
             raw_text=raw_text,
             car_context=car_context,
             conversation_text=conversation_text,
+            user_messages_text=user_messages_text,
             origin=Origin.model,
             judge_provider=judge_provider,
         )
@@ -178,6 +188,7 @@ async def run_diagnosis_turn(
             raw_text=forced_raw,
             car_context=car_context,
             conversation_text=conversation_text,
+            user_messages_text=user_messages_text,
             origin=Origin.budget_forced,
             judge_provider=judge_provider,
         )
