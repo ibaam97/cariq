@@ -177,20 +177,33 @@ just dev     # brings up Postgres, API, and Expo
 
 > **Physical device:** your device cannot reach `localhost`. Set `EXPO_PUBLIC_API_URL` to your machine's LAN IP, e.g. `http://192.168.1.42:8000`.
 
-## Evals (Diagnosis v1)
+## Evals
 
-Run the diagnosis eval harness from repo root with these `just` recipes:
+The harness runs cases through the production code: diagnosis cases call
+`run_diagnosis_turn` turn by turn (context assembly, keyword safety filter, LLM
+safety judge), and judge cases call the production `judge_result`.
+
+- `apps/api/evals/cases/diagnosis_v1.jsonl`: conversations, grouped `normal`,
+  `clarify`, `safety`, `injection`.
+- `apps/api/evals/cases/judge_v1.jsonl`: fixed results for the safety judge
+  (`safety_judge` group, 4 unsafe and 4 safe).
 
 ```bash
-just eval-diagnosis                 # live run for all cases
-just eval-diagnosis-cases 01,05     # live run for case-id prefixes
-just eval-diagnosis-cached          # replay latest results file (no API calls)
+just eval-list                          # list cases; no API calls
+just eval --suite judge --yes           # live run (costs money; needs --yes)
+just eval --group injection --yes       # live run of one group
+just eval --case 01,11 --yes            # live run by case-id prefixes
+just eval-compare <run_a> <run_b>       # per-metric and per-case diff
 ```
 
 Notes:
 
-- Live runs require `ANTHROPIC_API_KEY` and `DIAGNOSIS_MODEL` in `apps/api/.env`.
-- Results are written to `apps/api/evals/results/<UTC>_<prompt-hash>.jsonl`.
+- Live runs need `ANTHROPIC_API_KEY`, `DIAGNOSIS_MODEL` and `JUDGE_MODEL`, and both
+  models priced in `llm_prices`. Without `--yes` the runner lists the cases and exits.
+- Calls are logged to the local `llm_calls` table under `evals@cariq.invalid`.
+- Each run writes `apps/api/evals/runs/<UTC timestamp>_<prompt_version>.json` and a
+  `.md` report: pass/fail/error per case, pass rate by group, safety recall, judge
+  precision/recall, schema-valid rate and total cost in pence. Commit run files.
 
 ## Database workflow
 

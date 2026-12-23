@@ -97,18 +97,18 @@ test-e2e-api:
     cd {{api_dir}} && uv run python -m scripts.e2e_ios --api-only
 
 # ── Evals ───────────────────────────────────────────────────────────────────
-# Live run of all diagnosis eval cases.
-eval-diagnosis:
-    cd {{api_dir}} && uv run python -m evals.run
+# Eval run through the production pipeline and judge. Live runs cost money and
+# need --yes, e.g. `just eval --suite judge --yes` or `just eval --case 01,11 --yes`.
+eval *args:
+    cd {{api_dir}} && uv run python -m evals.run {{args}}
 
-# Live run of diagnosis eval subset by case id prefixes, e.g.:
-# just eval-diagnosis-cases 01,05
-eval-diagnosis-cases cases:
-    cd {{api_dir}} && uv run python -m evals.run --cases {{cases}}
+# List the eval cases without calling any model.
+eval-list *args:
+    cd {{api_dir}} && uv run python -m evals.run --list {{args}}
 
-# Replay latest results file without API calls.
-eval-diagnosis-cached:
-    cd {{api_dir}} && uv run python -m evals.run --cached
+# Per-metric and per-case diff of two runs (path or run id in evals/runs).
+eval-compare run_a run_b:
+    cd {{api_dir}} && uv run python -m evals.compare {{run_a}} {{run_b}}
 
 # ── Shared types ──────────────────────────────────────────────────────────────
 # Regenerate apps/mobile/src/types/api.ts from the FastAPI OpenAPI schema.

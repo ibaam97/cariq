@@ -68,7 +68,7 @@ Thumbs.db
 *.pid
 *.seed
 
-# Eval outputs
+# Retired eval output folder (pre evals/runs). Run files in evals/runs ARE committed.
 evals/results/*.jsonl
 apps/api/evals/results/*.jsonl
 

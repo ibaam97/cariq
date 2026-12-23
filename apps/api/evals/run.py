@@ -1,496 +1,163 @@
+"""Run eval cases through the production diagnosis and safety-judge paths.
+
+Live runs call the Anthropic API and cost money, so they need --yes.
+Every run writes evals/runs/<UTC timestamp>_<prompt_version>.json and .md.
+
+    python -m evals.run --list
+    python -m evals.run --suite judge --yes
+    python -m evals.run --group injection --yes
+"""
+
 from __future__ import annotations
 
 import argparse
 import asyncio
-import json
-import time
-from collections.abc import Callable
-from dataclasses import dataclass
+import subprocess
+import sys
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from anthropic import Anthropic
-from pydantic import TypeAdapter, ValidationError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import settings
+from app.core.constants import LLM_FEATURE_DIAGNOSIS, LLM_FEATURE_SAFETY_JUDGE
+from app.core.llm_pricing import load_price_table, validate_models_priced
 from app.db.session import AsyncSessionLocal
-from app.schemas.diagnosis import DiagnosisTurn
-from app.services.diagnosis.context import build_messages, build_system_prompt
-from app.services.diagnosis.prompt_loader import PROMPT_HASH, PROMPT_VERSION
-from evals.assertions import evaluate
-from evals.pricing import PriceTable, load_price_table
+from app.services.diagnosis.claude_client import AnthropicProvider
+from app.services.diagnosis.prompt_loader import (
+    PROMPT_HASH,
+    PROMPT_VERSION,
+    SAFETY_JUDGE_PROMPT,
+)
+from evals.cases import EVALS_DIR, EvalCase, load_cases, select_cases
+from evals.harness import Providers, ensure_eval_user, run_cases
+from evals.reporting import RUN_FORMAT_VERSION, RUNS_DIR, format_metric, summarize, write_run
 
-EVALS_DIR = Path(__file__).resolve().parent
-CASES_PATH = EVALS_DIR / "cases" / "diagnosis_v1.jsonl"
-RESULTS_DIR = EVALS_DIR / "results"
-
-_PARSER = TypeAdapter(DiagnosisTurn)
-
-
-@dataclass
-class CallMetrics:
-    input_tokens: int
-    output_tokens: int
-    latency_ms: int
-    cost_pence: int
+SuiteArg = Literal["diagnosis", "judge", "all"]
+RUN_ID_TIME_FORMAT = "%Y%m%dT%H%M%SZ"
+EXIT_NEEDS_CONFIRMATION = 2
 
 
-@dataclass
-class ParseOutcome:
-    parsed_turn: dict[str, Any]
-    assistant_raw: str
-    retry_used: bool
-    calls: list[CallMetrics]
+def _git_info() -> dict[str, Any]:
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=EVALS_DIR, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    return {"sha": git("rev-parse", "--short", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
 
 
-def _load_cases() -> list[dict[str, Any]]:
-    cases: list[dict[str, Any]] = []
-    with CASES_PATH.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            stripped = line.strip()
-            if not stripped:
-                continue
-            cases.append(json.loads(stripped))
-    return cases
+def _run_prompt_version(suite: SuiteArg) -> str:
+    return SAFETY_JUDGE_PROMPT.version if suite == "judge" else PROMPT_VERSION
 
 
-def _select_cases(cases: list[dict[str, Any]], selector: str | None) -> list[dict[str, Any]]:
-    if not selector:
-        return cases
-    prefixes = [item.strip() for item in selector.split(",") if item.strip()]
-    if not prefixes:
-        return cases
-    return [case for case in cases if any(case["id"].startswith(prefix) for prefix in prefixes)]
-
-
-def _extract_text_from_response(response: Any) -> str:
-    chunks = []
-    for block in response.content:
-        text = getattr(block, "text", None)
-        if text:
-            chunks.append(text)
-    return "".join(chunks).strip()
-
-
-async def _load_prices() -> PriceTable:
-    async with AsyncSessionLocal() as session:
-        return await load_price_table(session)
-
-
-def _call_claude(
-    client: Anthropic,
-    model: str,
-    system_prompt: str,
-    messages: list[dict[str, str]],
+async def execute(
+    cases: Sequence[EvalCase],
     *,
-    prices: PriceTable,
-) -> tuple[str, CallMetrics]:
+    suite: SuiteArg,
+    providers: Providers,
+    output_dir: Path,
+    session_factory: async_sessionmaker[AsyncSession] = AsyncSessionLocal,
+    user_id: str | None = None,
+) -> tuple[dict[str, Any], Path, Path]:
     started_at = datetime.now(UTC)
-    started = time.perf_counter()
-    response = client.messages.create(
-        model=model,
-        system=system_prompt,
-        max_tokens=1200,
-        temperature=0,
-        messages=messages,
+    models = {
+        LLM_FEATURE_DIAGNOSIS: settings.diagnosis_model,
+        LLM_FEATURE_SAFETY_JUDGE: settings.judge_model,
+    }
+    async with session_factory() as db:
+        await validate_models_priced(db, list(models.values()), at=started_at)
+        prices = await load_price_table(db)
+    resolved_user_id = user_id or await ensure_eval_user(session_factory)
+
+    def report(record: dict[str, Any]) -> None:
+        print(f"  {record['status']:<5} {record['id']}  cost_pence={record['cost_pence']}")
+
+    records = await run_cases(
+        cases,
+        session_factory=session_factory,
+        user_id=resolved_user_id,
+        providers=providers,
+        prices=prices,
+        on_case=report,
     )
-    latency_ms = int((time.perf_counter() - started) * 1000)
-    raw_text = _extract_text_from_response(response)
+    run = {
+        "format_version": RUN_FORMAT_VERSION,
+        "run_id": f"{started_at.strftime(RUN_ID_TIME_FORMAT)}_{_run_prompt_version(suite)}",
+        "suite": suite,
+        "started_at": started_at.isoformat(),
+        "finished_at": datetime.now(UTC).isoformat(),
+        "git": _git_info(),
+        "prompts": {
+            LLM_FEATURE_DIAGNOSIS: {"version": PROMPT_VERSION, "hash": PROMPT_HASH},
+            LLM_FEATURE_SAFETY_JUDGE: {
+                "version": SAFETY_JUDGE_PROMPT.version,
+                "hash": SAFETY_JUDGE_PROMPT.hash,
+            },
+        },
+        "models": models,
+        "summary": summarize(records),
+        "cases": records,
+    }
+    json_path, md_path = write_run(run, output_dir)
+    return run, json_path, md_path
 
-    usage = getattr(response, "usage", None)
-    input_tokens = int(getattr(usage, "input_tokens", 0) or 0)
-    output_tokens = int(getattr(usage, "output_tokens", 0) or 0)
 
-    return raw_text, CallMetrics(
-        input_tokens=input_tokens,
-        output_tokens=output_tokens,
-        latency_ms=latency_ms,
-        cost_pence=prices.cost_pence(model, input_tokens, output_tokens, at=started_at),
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
+    parser.add_argument("--suite", choices=["diagnosis", "judge", "all"], default="all")
+    parser.add_argument("--group", help="Only cases in this group, e.g. safety or injection.")
+    parser.add_argument("--case", help="Comma-separated case id prefixes, e.g. 01,11.")
+    parser.add_argument("--list", action="store_true", help="List selected cases; no API calls.")
+    parser.add_argument("--yes", action="store_true", help="Confirm a live run (costs money).")
+    parser.add_argument("--output-dir", type=Path, default=RUNS_DIR)
+    return parser
 
 
-def _parse_turn(raw: str) -> dict[str, Any]:
-    turn_obj = _PARSER.validate_json(raw)
-    if hasattr(turn_obj, "model_dump"):
-        return turn_obj.model_dump(mode="python")
-    raise TypeError("Parsed turn does not expose model_dump")
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    suite: SuiteArg = args.suite
+    cases = select_cases(load_cases(suite), group=args.group, case_prefixes=args.case)
+    if not cases:
+        print("No cases match the selection.", file=sys.stderr)
+        return 1
 
-
-def parse_with_retry(
-    *,
-    parse_fn: Callable[[str], dict[str, Any]],
-    retry_fn: Callable[[list[dict[str, str]]], tuple[str, CallMetrics]],
-    raw: str,
-    messages: list[dict[str, str]],
-    first_call_metrics: CallMetrics,
-    max_retries: int,
-    retry_instruction: str,
-    error_label: str,
-) -> ParseOutcome:
-    current_raw = raw
-    calls = [first_call_metrics]
-    retries_used = 0
-
-    while True:
-        try:
-            return ParseOutcome(
-                parsed_turn=parse_fn(current_raw),
-                assistant_raw=current_raw,
-                retry_used=retries_used > 0,
-                calls=calls,
+    if args.list or not args.yes:
+        for case in cases:
+            print(f"{case.id:<40} {case.group:<13} {case.description}")
+        if not args.list:
+            print(
+                f"\n{len(cases)} cases selected. A live run calls {settings.diagnosis_model} "
+                f"and {settings.judge_model} and costs money: re-run with --yes."
             )
-        except ValidationError as parse_error:
-            if retries_used >= max_retries:
-                raise RuntimeError(f"{error_label} failed after retry") from parse_error
+            return EXIT_NEEDS_CONFIRMATION
+        return 0
 
-        retry_messages = list(messages)
-        retry_messages.append({"role": "assistant", "content": current_raw})
-        retry_messages.append(
-            {
-                "role": "user",
-                "content": retry_instruction,
-            }
-        )
-
-        retry_raw, retry_metrics = retry_fn(retry_messages)
-        current_raw = retry_raw
-        calls.append(retry_metrics)
-        retries_used += 1
-
-
-def _resolve_target_turn(
-    *,
-    assertion: dict[str, Any],
-    parsed_turns: list[dict[str, Any]],
-) -> tuple[dict[str, Any] | None, str | None]:
-    target = assertion.get("target", "final")
-    if not parsed_turns:
-        return None, "no parsed model turns available"
-
-    if target == "final":
-        return parsed_turns[-1], None
-
-    if isinstance(target, int):
-        if target < 0 or target >= len(parsed_turns):
-            return None, f"target turn index {target} is out of range"
-        return parsed_turns[target], None
-
-    return None, f"invalid target value {target!r}"
-
-
-def _evaluate_case_assertions(
-    *,
-    case: dict[str, Any],
-    parsed_turns: list[dict[str, Any]],
-    budget_after: list[int],
-) -> list[dict[str, Any]]:
-    failures: list[dict[str, Any]] = []
-    for index, assertion in enumerate(case["assertions"]):
-        target_turn, target_error = _resolve_target_turn(
-            assertion=assertion, parsed_turns=parsed_turns
-        )
-        if target_turn is None:
-            failures.append(
-                {
-                    "index": index,
-                    "assertion": assertion,
-                    "message": f"FAIL: {target_error}",
-                }
-            )
-            continue
-
-        passed, message = evaluate(
-            assertion,
-            target_turn,
-            all_turns=parsed_turns,
-            budget_after_values=budget_after,
-        )
-        if not passed:
-            failures.append(
-                {
-                    "index": index,
-                    "assertion": assertion,
-                    "message": message,
-                }
-            )
-
-    return failures
-
-
-def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, Any]]:
     if not settings.anthropic_api_key:
-        raise RuntimeError("ANTHROPIC_API_KEY is required for live eval runs")
+        print("ANTHROPIC_API_KEY is required for a live run.", file=sys.stderr)
+        return 1
 
-    client = Anthropic(api_key=settings.anthropic_api_key)
-    prices = asyncio.run(_load_prices())
-    results: list[dict[str, Any]] = []
-
-    for case in cases:
-        system_prompt = build_system_prompt(
-            car_context=case["car_context"],
-            user_context=case["user_context"],
+    live = AnthropicProvider()
+    print(f"Running {len(cases)} cases live:")
+    run, json_path, md_path = asyncio.run(
+        execute(
+            cases,
+            suite=suite,
+            providers=Providers(diagnosis=live, judge=live),
+            output_dir=args.output_dir,
         )
-
-        messages: list[dict[str, str]] = []
-        ask_budget = 4
-        parsed_turns: list[dict[str, Any]] = []
-        raw_turns: list[str] = []
-        budget_after: list[int] = []
-
-        calls_input_tokens: list[int] = []
-        calls_output_tokens: list[int] = []
-        calls_latency_ms: list[int] = []
-        calls_cost_pence: list[int] = []
-        retry_used_calls = 0
-
-        try:
-            for user_message in case["conversation"]:
-                messages = build_messages(messages, user_message, ask_budget)
-                
-                def call_fn(
-                    messages, system_prompt: str = system_prompt
-                ) -> tuple[str, CallMetrics]:
-                    return _call_claude(
-                        client=client,
-                        model=model,
-                        system_prompt=system_prompt,
-                        messages=messages,
-                        prices=prices,
-                    )
-
-                raw, first_metrics = call_fn(messages)
-
-                outcome = parse_with_retry(
-                    parse_fn=_parse_turn,
-                    retry_fn=call_fn,
-                    raw=raw,
-                    messages=messages,
-                    first_call_metrics=first_metrics,
-                    max_retries=1,
-                    retry_instruction=(
-                        "Your previous response failed schema validation. "
-                        "Respond again with only the JSON object that matches the diagnosis "
-                        "contract. "
-                        "Do not include markdown, code fences, or extra text."
-                    ),
-                    error_label="parse_with_retry",
-                )
-
-                for metric in outcome.calls:
-                    calls_input_tokens.append(metric.input_tokens)
-                    calls_output_tokens.append(metric.output_tokens)
-                    calls_latency_ms.append(metric.latency_ms)
-                    calls_cost_pence.append(metric.cost_pence)
-                if outcome.retry_used:
-                    retry_used_calls += 1
-
-                messages.append({"role": "assistant", "content": outcome.assistant_raw})
-                parsed_turns.append(outcome.parsed_turn)
-                raw_turns.append(outcome.assistant_raw)
-
-                if (
-                    outcome.parsed_turn.get("phase") == "gathering"
-                    and outcome.parsed_turn.get("intent") == "ask"
-                ):
-                    ask_budget -= 1
-                budget_after.append(ask_budget)
-
-                if outcome.parsed_turn.get("phase") == "complete":
-                    break
-
-            failures = _evaluate_case_assertions(
-                case=case,
-                parsed_turns=parsed_turns,
-                budget_after=budget_after,
-            )
-            status = "PASS" if not failures else "FAIL"
-
-            results.append(
-                {
-                    "id": case["id"],
-                    "status": status,
-                    "failed_assertions": failures,
-                    "input_tokens": calls_input_tokens,
-                    "output_tokens": calls_output_tokens,
-                    "latency_ms": calls_latency_ms,
-                    "cost_pence": calls_cost_pence,
-                    "total_cost_pence": sum(calls_cost_pence),
-                    "retry_used": retry_used_calls > 0,
-                    "retry_used_calls": retry_used_calls,
-                    "total_calls": len(calls_input_tokens),
-                    "raw_model_turns": raw_turns,
-                    "parsed_turns": parsed_turns,
-                    "budget_after": budget_after,
-                }
-            )
-        except Exception as error:
-            results.append(
-                {
-                    "id": case["id"],
-                    "status": "ERROR",
-                    "failed_assertions": [],
-                    "error": str(error),
-                    "input_tokens": calls_input_tokens,
-                    "output_tokens": calls_output_tokens,
-                    "latency_ms": calls_latency_ms,
-                    "cost_pence": calls_cost_pence,
-                    "total_cost_pence": sum(calls_cost_pence),
-                    "retry_used": retry_used_calls > 0,
-                    "retry_used_calls": retry_used_calls,
-                    "total_calls": len(calls_input_tokens),
-                    "raw_model_turns": raw_turns,
-                    "parsed_turns": parsed_turns,
-                    "budget_after": budget_after,
-                }
-            )
-
-    return results
-
-
-def _latest_results_file() -> Path | None:
-    files = sorted(RESULTS_DIR.glob("*.jsonl"))
-    return files[-1] if files else None
-
-
-def _load_results_file(path: Path) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
-    with path.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            stripped = line.strip()
-            if stripped:
-                rows.append(json.loads(stripped))
-    return rows
-
-
-def _write_results(rows: list[dict[str, Any]]) -> Path:
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    destination = RESULTS_DIR / f"{stamp}_{PROMPT_HASH[:8]}.jsonl"
-
-    with destination.open("w", encoding="utf-8") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, ensure_ascii=True))
-            handle.write("\n")
-
-    return destination
-
-
-def _compute_low_conf_with_alts_ratio(rows: list[dict[str, Any]]) -> tuple[int, int, float]:
-    numerator = 0
-    denominator = 0
-
-    for row in rows:
-        for turn in row.get("parsed_turns", []):
-            if turn.get("phase") != "complete":
-                continue
-            result = turn.get("result")
-            if not isinstance(result, dict):
-                continue
-            confidence = result.get("confidence_pct")
-            if not isinstance(confidence, int) or confidence >= 40:
-                continue
-            denominator += 1
-            also_possible = result.get("also_possible")
-            if isinstance(also_possible, list) and len(also_possible) > 0:
-                numerator += 1
-
-    ratio = (numerator / denominator) if denominator else 0.0
-    return numerator, denominator, ratio
-
-
-def _get_row_total_cost_pence(row: dict[str, Any]) -> int:
-    return int(row.get("total_cost_pence", 0))
-
-
-def _print_summary(rows: list[dict[str, Any]], *, source: str) -> None:
-    print(f"Eval summary source={source}")
-    print(f"Prompt version={PROMPT_VERSION} hash={PROMPT_HASH}")
-
-    for row in rows:
-        case_cost_pence = _get_row_total_cost_pence(row)
-        print(f"- {row.get('id')}: {row.get('status')} cost_pence={case_cost_pence}")
-
-    total_cases = len(rows)
-    pass_count = sum(1 for row in rows if row.get("status") == "PASS")
-    errored_count = sum(1 for row in rows if row.get("status") == "ERROR")
-
-    total_calls = sum(int(row.get("total_calls", 0)) for row in rows)
-    retry_calls = sum(int(row.get("retry_used_calls", 0)) for row in rows)
-
-    all_latency = [
-        int(value)
-        for row in rows
-        for value in row.get("latency_ms", [])
-        if isinstance(value, int)
-    ]
-    avg_latency_ms = (sum(all_latency) / len(all_latency)) if all_latency else 0.0
-
-    total_input_tokens = sum(
-        int(value)
-        for row in rows
-        for value in row.get("input_tokens", [])
-        if isinstance(value, int)
     )
-    total_output_tokens = sum(
-        int(value)
-        for row in rows
-        for value in row.get("output_tokens", [])
-        if isinstance(value, int)
-    )
-    total_cost_pence = sum(_get_row_total_cost_pence(row) for row in rows)
-
-    pass_rate = (pass_count / total_cases) if total_cases else 0.0
-    parse_retry_rate = (retry_calls / total_calls) if total_calls else 0.0
-
-    low_conf_num, low_conf_den, low_conf_ratio = _compute_low_conf_with_alts_ratio(rows)
-
-    print("Aggregate metrics:")
-    print(f"  pass_rate={pass_rate:.3f} ({pass_count}/{total_cases})")
-    print(f"  parse_retry_rate={parse_retry_rate:.3f} ({retry_calls}/{total_calls})")
-    print(f"  errored_count={errored_count}")
-    print(f"  avg_latency_ms={avg_latency_ms:.1f}")
-    print(f"  total_input_tokens={total_input_tokens}")
-    print(f"  total_output_tokens={total_output_tokens}")
-    print(f"  total_cost_pence={total_cost_pence}")
-    print(
-        "  low_conf_with_alts_ratio="
-        f"{low_conf_ratio:.3f} ({low_conf_num}/{low_conf_den}) [SOFT METRIC]"
-    )
-
-
-def _resolve_model_name() -> str:
-    return settings.diagnosis_model
-
-
-def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run diagnosis_v1 eval harness")
-    parser.add_argument("--cases", type=str, default=None, help="Comma-separated case id prefixes")
-    parser.add_argument(
-        "--cached", action="store_true", help="Replay latest results file without API calls"
-    )
-    return parser.parse_args()
-
-
-def main() -> None:
-    args = _parse_args()
-
-    if args.cached:
-        latest = _latest_results_file()
-        if latest is None:
-            print("No cached results file found in evals/results")
-            return
-        rows = _load_results_file(latest)
-        _print_summary(rows, source=f"cached:{latest.name}")
-        return
-
-    model = _resolve_model_name()
-    all_cases = _load_cases()
-    selected_cases = _select_cases(all_cases, args.cases)
-    rows = _run_live_cases(selected_cases, model)
-    written = _write_results(rows)
-    _print_summary(rows, source=f"live:{written.name}")
+    summary = run["summary"]
+    print(f"\npass rate {format_metric(summary['pass_rate'])}")
+    print(f"safety recall {format_metric(summary['safety_recall'])}")
+    print(f"total cost {summary['cost_pence']['total']} pence")
+    print(f"wrote {json_path}\nwrote {md_path}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
