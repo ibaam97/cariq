@@ -8,7 +8,7 @@ from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.schemas.diagnosis import CompleteTurn, DiagnosisTurn, GatheringTurn
-from app.services.diagnosis.claude_client import LLMProvider, call_diagnosis_model
+from app.services.diagnosis.claude_client import LLMProvider, call_model_and_parse
 from app.services.diagnosis.context import build_messages, build_system_prompt
 from app.services.diagnosis.enforcement import (
     BudgetEnforcementError,
@@ -68,15 +68,16 @@ async def _call_turn(
     messages: list[dict[str, str]],
     provider: LLMProvider | None,
 ) -> tuple[DiagnosisTurn, str]:
-    llm_result = await call_diagnosis_model(
+    llm_result, turn = await call_model_and_parse(
         db=db,
         system=system_prompt,
         messages=messages,
+        parse=_parse_turn,
         user_id=UUID(user_id),
         feature="diagnosis",
         provider=provider,
     )
-    return _parse_turn(llm_result.raw_text), llm_result.raw_text
+    return turn, llm_result.raw_text
 
 
 async def run_diagnosis_turn(

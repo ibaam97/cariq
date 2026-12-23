@@ -9,6 +9,7 @@ from app.models.diagnosis import (
     UsageCounter,
 )
 from app.models.garage_search_counter import GarageSearchUserCounter
+from app.models.llm_price import LLMPrice
 from app.models.maintenance import (
     MaintenanceEvent,
     MaintenanceSchedule,
@@ -35,6 +36,7 @@ __all__ = [
     "ExternalAPICall",
     "GarageSearchUserCounter",
     "LLMCall",
+    "LLMPrice",
     "MaintenanceEvent",
     "MaintenanceSchedule",
     "Message",

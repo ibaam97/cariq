@@ -1,10 +1,28 @@
 from __future__ import annotations
 
 import asyncio
+import time
+from collections.abc import Iterator
+from datetime import UTC, datetime
 
 import pytest
+from pydantic import TypeAdapter, ValidationError
 
+from app.core import llm_pricing
+from app.core.llm_pricing import PriceRate, PriceTable
+from app.schemas.diagnosis import DiagnosisTurn
 from app.services.diagnosis import claude_client, llm_logging
+
+
+@pytest.fixture(autouse=True)
+def _cached_sonnet_price() -> Iterator[None]:
+    # These tests use a no-op session, so serve prices from a primed cache.
+    llm_pricing._cache.table = PriceTable(
+        [("claude-sonnet-4-6", PriceRate(datetime(2026, 6, 26, tzinfo=UTC), 237, 1185))]
+    )
+    llm_pricing._cache.loaded_at_monotonic = time.monotonic()
+    yield
+    llm_pricing.clear_price_cache()
 
 
 class _FakeMessagesClient:
@@ -208,3 +226,37 @@ async def test_call_diagnosis_model_ignores_logging_failure_on_error(
 
     assert len(captured) == 1
     assert isinstance(captured[0], RuntimeError)
+
+async def test_call_model_and_parse_logs_parse_error_and_reraises(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    async def _fake_record_llm_call(*_: object, **kwargs: object) -> None:
+        calls.append(dict(kwargs))
+
+    monkeypatch.setattr(claude_client, "record_llm_call", _fake_record_llm_call)
+
+    malformed = claude_client.LLMResult(
+        raw_text='{"phase":"not-a-phase"}',
+        model="claude-sonnet-4-6",
+        input_tokens=1_000_000,
+        output_tokens=0,
+        provider_response_id="msg_bad",
+        stop_reason="end_turn",
+    )
+
+    with pytest.raises(ValidationError):
+        await claude_client.call_model_and_parse(
+            db=_NoopSession(),
+            system="system prompt",
+            messages=[{"role": "user", "content": "Engine light is on."}],
+            parse=TypeAdapter(DiagnosisTurn).validate_json,
+            provider=_FakeProvider(result=malformed),
+        )
+
+    assert len(calls) == 1
+    assert calls[0]["status"] == "parse_error"
+    assert calls[0]["error_type"] == "ValidationError"
+    # The call itself succeeded, so its tokens and cost are still recorded.
+    assert calls[0]["cost_pence"] == 237

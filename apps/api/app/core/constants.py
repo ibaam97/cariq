@@ -18,3 +18,8 @@ GARAGE_QUERY_ROUNDING_DECIMALS = 2
 
 # Safety-critical system prompt keyword list (used by post-filter)
 SAFETY_CRITICAL_SYSTEMS = ["brake", "steering", "tyre", "tire", "airbag", "seatbelt", "structural"]
+
+# LLM pricing (rates live in the llm_prices table)
+TOKENS_PER_MTOK = 1_000_000
+# Prices added with SQL take effect in running processes within this window.
+LLM_PRICE_CACHE_TTL_S = 300.0

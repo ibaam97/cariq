@@ -1,52 +1,131 @@
+"""LLM cost calculation. Prices live only in the llm_prices table."""
+
 from __future__ import annotations
 
+import time
+from bisect import bisect_right
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.constants import LLM_PRICE_CACHE_TTL_S, TOKENS_PER_MTOK
+from app.models.llm_price import LLMPrice
 
 
 class UnknownModelError(ValueError):
-    """Raised when an LLM model is missing from the static app pricing table."""
+    """Raised when a model has no llm_prices row effective at the requested time."""
 
 
-# PRICES VERIFIED 2026-06-26 — source: https://www.anthropic.com/pricing
-# TODO: prices are manually maintained; verify before trusting cost trends.
-MODEL_PRICING_PENCE_PER_MTOK: dict[str, dict[str, int]] = {
-    "claude-sonnet-4-6": {
-        "input_per_mtok_pence": 237,
-        "output_per_mtok_pence": 1185,
-    },
-}
-
-PRICING_VERIFIED_DATE = "2026-06-26"
-PRICING_SOURCE_URL = "https://www.anthropic.com/pricing"
+@dataclass(frozen=True)
+class PriceRate:
+    effective_from: datetime
+    input_pence_per_mtok: int
+    output_pence_per_mtok: int
 
 
-def _model_rates_pence(model: str) -> tuple[int, int]:
-    rates = MODEL_PRICING_PENCE_PER_MTOK.get(model)
-    if rates is None:
-        raise UnknownModelError(f"Unknown pricing model: {model}")
-    return rates["input_per_mtok_pence"], rates["output_per_mtok_pence"]
+class PriceTable:
+    """Immutable snapshot of llm_prices, indexed by model and effective_from."""
+
+    def __init__(self, rates: list[tuple[str, PriceRate]]) -> None:
+        by_model: dict[str, list[PriceRate]] = defaultdict(list)
+        for model, rate in rates:
+            by_model[model].append(rate)
+        self._rates = {
+            model: sorted(model_rates, key=lambda rate: rate.effective_from)
+            for model, model_rates in by_model.items()
+        }
+
+    @property
+    def models(self) -> frozenset[str]:
+        return frozenset(self._rates)
+
+    def rate_at(self, model: str, at: datetime) -> PriceRate:
+        model_rates = self._rates.get(model)
+        if model_rates is None:
+            raise UnknownModelError(f"Unknown pricing model: {model}")
+        index = bisect_right([rate.effective_from for rate in model_rates], at)
+        if index == 0:
+            raise UnknownModelError(f"No price for {model} effective at {at.isoformat()}")
+        return model_rates[index - 1]
+
+    def cost_pence(self, model: str, input_tokens: int, output_tokens: int, *, at: datetime) -> int:
+        rate = self.rate_at(model, at)
+        unrounded_total_pence = (
+            (Decimal(input_tokens) * Decimal(rate.input_pence_per_mtok))
+            + (Decimal(output_tokens) * Decimal(rate.output_pence_per_mtok))
+        ) / Decimal(TOKENS_PER_MTOK)
+        return int(unrounded_total_pence.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
-def call_cost_pence(model: str, input_tokens: int, output_tokens: int) -> int:
-    input_rate_pence, output_rate_pence = _model_rates_pence(model)
-
-    unrounded_total_pence = (
-        (Decimal(input_tokens) * Decimal(input_rate_pence))
-        + (Decimal(output_tokens) * Decimal(output_rate_pence))
-    ) / Decimal(1_000_000)
-
-    return int(unrounded_total_pence.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+@dataclass
+class _CacheState:
+    table: PriceTable | None = None
+    loaded_at_monotonic: float = 0.0
 
 
-def case_cost_pence(model: str, input_tokens: list[int], output_tokens: list[int]) -> int:
+_cache = _CacheState()
+
+
+async def load_price_table(db: AsyncSession) -> PriceTable:
+    rows = (await db.execute(select(LLMPrice))).scalars().all()
+    return PriceTable(
+        [
+            (
+                row.model,
+                PriceRate(
+                    effective_from=row.effective_from,
+                    input_pence_per_mtok=row.input_pence_per_mtok,
+                    output_pence_per_mtok=row.output_pence_per_mtok,
+                ),
+            )
+            for row in rows
+        ]
+    )
+
+
+async def get_price_table(db: AsyncSession) -> PriceTable:
+    """Return the cached price table, reloading it after LLM_PRICE_CACHE_TTL_S."""
+    now = time.monotonic()
+    if _cache.table is None or now - _cache.loaded_at_monotonic >= LLM_PRICE_CACHE_TTL_S:
+        _cache.table = await load_price_table(db)
+        _cache.loaded_at_monotonic = now
+    return _cache.table
+
+
+def clear_price_cache() -> None:
+    _cache.table = None
+    _cache.loaded_at_monotonic = 0.0
+
+
+async def call_cost_pence(
+    db: AsyncSession,
+    model: str,
+    input_tokens: int,
+    output_tokens: int,
+    *,
+    at: datetime,
+) -> int:
+    table = await get_price_table(db)
+    return table.cost_pence(model, input_tokens, output_tokens, at=at)
+
+
+async def case_cost_pence(
+    db: AsyncSession,
+    model: str,
+    input_tokens: list[int],
+    output_tokens: list[int],
+    *,
+    at: datetime,
+) -> int:
     if len(input_tokens) != len(output_tokens):
         raise ValueError("input_tokens and output_tokens must have the same length")
 
-    total = 0
-    for call_input_tokens, call_output_tokens in zip(input_tokens, output_tokens, strict=True):
-        total += call_cost_pence(
-            model=model,
-            input_tokens=call_input_tokens,
-            output_tokens=call_output_tokens,
-        )
-    return total
+    table = await get_price_table(db)
+    return sum(
+        table.cost_pence(model, call_input, call_output, at=at)
+        for call_input, call_output in zip(input_tokens, output_tokens, strict=True)
+    )

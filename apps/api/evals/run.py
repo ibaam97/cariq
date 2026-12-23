@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import os
 import time
@@ -14,10 +15,12 @@ from anthropic import Anthropic
 from pydantic import TypeAdapter, ValidationError
 
 from app.core.config import settings
+from app.db.session import AsyncSessionLocal
 from app.schemas.diagnosis import DiagnosisTurn
 from app.services.diagnosis.context import build_messages, build_system_prompt
 from app.services.diagnosis.prompt_loader import PROMPT_HASH, PROMPT_VERSION
 from evals.assertions import evaluate
+from evals.pricing import PriceTable, load_price_table
 
 EVALS_DIR = Path(__file__).resolve().parent
 CASES_PATH = EVALS_DIR / "cases" / "diagnosis_v1.jsonl"
@@ -31,9 +34,7 @@ class CallMetrics:
     input_tokens: int
     output_tokens: int
     latency_ms: int
-    input_cost_usd: float
-    output_cost_usd: float
-    total_cost_usd: float
+    cost_pence: int
 
 
 @dataclass
@@ -73,14 +74,9 @@ def _extract_text_from_response(response: Any) -> str:
     return "".join(chunks).strip()
 
 
-def _resolve_pricing_usd_per_million_tokens() -> tuple[float, float]:
-    input_rate = float(os.getenv("ANTHROPIC_DIAGNOSIS_INPUT_USD_PER_MTOK", "3.0"))
-    output_rate = float(os.getenv("ANTHROPIC_DIAGNOSIS_OUTPUT_USD_PER_MTOK", "15.0"))
-    return input_rate, output_rate
-
-
-def _compute_cost_usd(tokens: int, usd_per_million_tokens: float) -> float:
-    return (tokens / 1_000_000) * usd_per_million_tokens
+async def _load_prices() -> PriceTable:
+    async with AsyncSessionLocal() as session:
+        return await load_price_table(session)
 
 
 def _call_claude(
@@ -89,9 +85,9 @@ def _call_claude(
     system_prompt: str,
     messages: list[dict[str, str]],
     *,
-    input_usd_per_million_tokens: float,
-    output_usd_per_million_tokens: float,
+    prices: PriceTable,
 ) -> tuple[str, CallMetrics]:
+    started_at = datetime.now(UTC)
     started = time.perf_counter()
     response = client.messages.create(
         model=model,
@@ -107,17 +103,11 @@ def _call_claude(
     input_tokens = int(getattr(usage, "input_tokens", 0) or 0)
     output_tokens = int(getattr(usage, "output_tokens", 0) or 0)
 
-    input_cost_usd = _compute_cost_usd(input_tokens, input_usd_per_million_tokens)
-    output_cost_usd = _compute_cost_usd(output_tokens, output_usd_per_million_tokens)
-    total_cost_usd = input_cost_usd + output_cost_usd
-
     return raw_text, CallMetrics(
         input_tokens=input_tokens,
         output_tokens=output_tokens,
         latency_ms=latency_ms,
-        input_cost_usd=input_cost_usd,
-        output_cost_usd=output_cost_usd,
-        total_cost_usd=total_cost_usd,
+        cost_pence=prices.cost_pence(model, input_tokens, output_tokens, at=started_at),
     )
 
 
@@ -234,9 +224,7 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
         raise RuntimeError("ANTHROPIC_API_KEY is required for live eval runs")
 
     client = Anthropic(api_key=settings.anthropic_api_key)
-    input_usd_per_million_tokens, output_usd_per_million_tokens = (
-        _resolve_pricing_usd_per_million_tokens()
-    )
+    prices = asyncio.run(_load_prices())
     results: list[dict[str, Any]] = []
 
     for case in cases:
@@ -254,7 +242,7 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
         calls_input_tokens: list[int] = []
         calls_output_tokens: list[int] = []
         calls_latency_ms: list[int] = []
-        calls_total_cost_usd: list[float] = []
+        calls_cost_pence: list[int] = []
         retry_used_calls = 0
 
         try:
@@ -269,8 +257,7 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
                         model=model,
                         system_prompt=system_prompt,
                         messages=messages,
-                        input_usd_per_million_tokens=input_usd_per_million_tokens,
-                        output_usd_per_million_tokens=output_usd_per_million_tokens,
+                        prices=prices,
                     )
 
                 raw, first_metrics = call_fn(messages)
@@ -295,7 +282,7 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
                     calls_input_tokens.append(metric.input_tokens)
                     calls_output_tokens.append(metric.output_tokens)
                     calls_latency_ms.append(metric.latency_ms)
-                    calls_total_cost_usd.append(metric.total_cost_usd)
+                    calls_cost_pence.append(metric.cost_pence)
                 if outcome.retry_used:
                     retry_used_calls += 1
 
@@ -328,15 +315,11 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
                     "input_tokens": calls_input_tokens,
                     "output_tokens": calls_output_tokens,
                     "latency_ms": calls_latency_ms,
-                    "cost_usd": [round(value, 8) for value in calls_total_cost_usd],
-                    "total_cost_usd": round(sum(calls_total_cost_usd), 8),
+                    "cost_pence": calls_cost_pence,
+                    "total_cost_pence": sum(calls_cost_pence),
                     "retry_used": retry_used_calls > 0,
                     "retry_used_calls": retry_used_calls,
                     "total_calls": len(calls_input_tokens),
-                    "pricing_usd_per_mtok": {
-                        "input": input_usd_per_million_tokens,
-                        "output": output_usd_per_million_tokens,
-                    },
                     "raw_model_turns": raw_turns,
                     "parsed_turns": parsed_turns,
                     "budget_after": budget_after,
@@ -352,15 +335,11 @@ def _run_live_cases(cases: list[dict[str, Any]], model: str) -> list[dict[str, A
                     "input_tokens": calls_input_tokens,
                     "output_tokens": calls_output_tokens,
                     "latency_ms": calls_latency_ms,
-                    "cost_usd": [round(value, 8) for value in calls_total_cost_usd],
-                    "total_cost_usd": round(sum(calls_total_cost_usd), 8),
+                    "cost_pence": calls_cost_pence,
+                    "total_cost_pence": sum(calls_cost_pence),
                     "retry_used": retry_used_calls > 0,
                     "retry_used_calls": retry_used_calls,
                     "total_calls": len(calls_input_tokens),
-                    "pricing_usd_per_mtok": {
-                        "input": input_usd_per_million_tokens,
-                        "output": output_usd_per_million_tokens,
-                    },
                     "raw_model_turns": raw_turns,
                     "parsed_turns": parsed_turns,
                     "budget_after": budget_after,
@@ -421,16 +400,8 @@ def _compute_low_conf_with_alts_ratio(rows: list[dict[str, Any]]) -> tuple[int, 
     return numerator, denominator, ratio
 
 
-def _get_row_total_cost_usd(row: dict[str, Any]) -> float:
-    explicit_total = row.get("total_cost_usd")
-    if isinstance(explicit_total, int | float):
-        return float(explicit_total)
-
-    per_call = row.get("cost_usd", [])
-    if isinstance(per_call, list):
-        return sum(float(value) for value in per_call if isinstance(value, int | float))
-
-    return 0.0
+def _get_row_total_cost_pence(row: dict[str, Any]) -> int:
+    return int(row.get("total_cost_pence", 0))
 
 
 def _print_summary(rows: list[dict[str, Any]], *, source: str) -> None:
@@ -438,8 +409,8 @@ def _print_summary(rows: list[dict[str, Any]], *, source: str) -> None:
     print(f"Prompt version={PROMPT_VERSION} hash={PROMPT_HASH}")
 
     for row in rows:
-        case_cost_usd = _get_row_total_cost_usd(row)
-        print(f"- {row.get('id')}: {row.get('status')} cost_usd={case_cost_usd:.6f}")
+        case_cost_pence = _get_row_total_cost_pence(row)
+        print(f"- {row.get('id')}: {row.get('status')} cost_pence={case_cost_pence}")
 
     total_cases = len(rows)
     pass_count = sum(1 for row in rows if row.get("status") == "PASS")
@@ -468,7 +439,7 @@ def _print_summary(rows: list[dict[str, Any]], *, source: str) -> None:
         for value in row.get("output_tokens", [])
         if isinstance(value, int)
     )
-    total_cost_usd = sum(_get_row_total_cost_usd(row) for row in rows)
+    total_cost_pence = sum(_get_row_total_cost_pence(row) for row in rows)
 
     pass_rate = (pass_count / total_cases) if total_cases else 0.0
     parse_retry_rate = (retry_calls / total_calls) if total_calls else 0.0
@@ -482,7 +453,7 @@ def _print_summary(rows: list[dict[str, Any]], *, source: str) -> None:
     print(f"  avg_latency_ms={avg_latency_ms:.1f}")
     print(f"  total_input_tokens={total_input_tokens}")
     print(f"  total_output_tokens={total_output_tokens}")
-    print(f"  total_cost_usd={total_cost_usd:.6f}")
+    print(f"  total_cost_pence={total_cost_pence}")
     print(
         "  low_conf_with_alts_ratio="
         f"{low_conf_ratio:.3f} ({low_conf_num}/{low_conf_den}) [SOFT METRIC]"
